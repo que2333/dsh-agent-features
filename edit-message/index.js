@@ -40,30 +40,60 @@ export function apply(ctx) {
   const cacheRoot = path.join(dshHome, 'storages', 'session_projcache', 'sessions')
   const rewrites = new Map()
 
+  function isSessionNotFound(error) {
+    return (
+      (error instanceof RewriteFailure && error.code === 'NOT_FOUND') ||
+      error?.code === 'SESSION_QUERY_SESSION_NOT_FOUND' ||
+      error?.name === 'SessionPersistenceNotFoundError'
+    )
+  }
+
   /**
    * DSH 0.2.1 exposed sessionController.inspect(). DSH 0.2.2 moved the same
    * behavior to an owned sessionQuery observation, so support both hosts.
    */
   async function inspectSession(id) {
-    if (typeof ctx.sessionController.inspect === 'function') {
+    const query = ctx.get('sessionQuery') ?? sessionQuery
+    if (typeof query?.observeSession === 'function') {
+      const observation = await query.observeSession(id, { projectionMode: 'none' })
+      try {
+        if (observation?.header?.cwd === undefined) {
+          throw new RewriteFailure('NOT_FOUND', `session "${id}" was not found`)
+        }
+        return {
+          meta: observation.header,
+          inheritedEventCount: observation.inheritedEventCount,
+          events: [...observation.events],
+        }
+      } finally {
+        const dispose = observation?.[Symbol.dispose]
+        if (typeof dispose === 'function') dispose.call(observation)
+      }
+    }
+    if (typeof ctx.sessionController?.inspect === 'function') {
       return ctx.sessionController.inspect(id)
     }
-    if (typeof sessionQuery?.observeSession !== 'function') {
-      throw new RewriteFailure('UNAVAILABLE', 'session query is unavailable')
-    }
-    const observation = await sessionQuery.observeSession(id, { projectionMode: 'none' })
-    try {
-      if (observation?.header?.cwd === undefined) {
+    if (typeof query?.readSession === 'function') {
+      const loaded = await query.readSession(id)
+      if (loaded?.session?.cwd === undefined) {
         throw new RewriteFailure('NOT_FOUND', `session "${id}" was not found`)
       }
       return {
-        meta: observation.header,
-        inheritedEventCount: observation.inheritedEventCount,
-        events: [...observation.events],
+        meta: loaded.session,
+        inheritedEventCount: loaded.inheritedEventCount,
+        events: loaded.events,
       }
-    } finally {
-      const dispose = observation?.[Symbol.dispose]
-      if (typeof dispose === 'function') dispose.call(observation)
+    }
+    throw new RewriteFailure('UNAVAILABLE', 'session query is unavailable')
+  }
+
+  async function inspectSessionOrNotFound(id) {
+    try {
+      return await inspectSession(id)
+    } catch (error) {
+      if (error instanceof RewriteFailure) throw error
+      if (!isSessionNotFound(error)) throw error
+      throw new RewriteFailure('NOT_FOUND', `session "${id}" was not found`, { cause: error })
     }
   }
 
@@ -458,13 +488,7 @@ export function apply(ctx) {
       throw new RewriteFailure('FORBIDDEN', 'session access denied')
     }
 
-    let inspected
-    try {
-      inspected = await inspectSession(id)
-    } catch (error) {
-      const reason = error instanceof Error ? error.message : String(error)
-      throw new RewriteFailure('NOT_FOUND', `session "${id}" was not found: ${reason}`, { cause: error })
-    }
+    const inspected = await inspectSessionOrNotFound(id)
     planRewrite(inspected.events, userSeq, { messageId, messageRpcId })
 
     if (!(await releaseLiveSession(id))) throw new RewriteFailure('BUSY', `session "${id}" is busy`)

@@ -51,6 +51,10 @@ if recovery itself fails.
   selection is pending) into the rewound log before resuming the Agent. A pending
   switch survives a late request from the old model; default reasoning effort stays
   implicit. Rewinding message history therefore does not rewind the model picker.
+- On DSH 0.2.2 and newer, the Host reads history through
+  `sessionQuery.observeSession(id, { projectionMode: 'none' })`; it falls back to the
+  legacy `sessionController.inspect()` or `sessionQuery.readSession()` APIs. Only the
+  typed `SESSION_QUERY_SESSION_NOT_FOUND` failure is reported as a missing session.
 - The inline row reuses the shipped `conversation.chat.user.content` Factory, so text,
   images, files, and reference summaries render as before.
 - The action is shown only when the current client allows `session/fork`, matching the

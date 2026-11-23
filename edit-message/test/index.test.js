@@ -102,7 +102,10 @@ async function makeHarness({
   followupFails = false,
   followupSync = false,
   events = INITIAL_EVENTS,
-  modernSessionQuery = false,
+  legacyInspect = false,
+  sessionQueryAvailable = true,
+  sessionQueryError = null,
+  sessionQueryMode = 'observe',
 } = {}) {
   const home = await mkdtemp(path.join(tmpdir(), 'edit-message-test-'))
   const sessionsRoot = path.join(home, 'sessions')
@@ -118,6 +121,7 @@ async function makeHarness({
   let appendedEvents
   let route
   let cacheDeletes = 0
+  let sessionReads = 0
 
   const persistence = {
     root: sessionsRoot,
@@ -137,22 +141,55 @@ async function makeHarness({
   }
 
   const session = { id: SESSION_ID }
-  const inspect = async () => {
-    return {
-      meta: {
-        type: 'session',
-        version: 4,
-        id: SESSION_ID,
-        createdAt: 1,
-        cwd: path.join(home, 'project'),
-        isSeeded: false,
-      },
-      inheritedEventCount: 0,
-      events,
-    }
+  const meta = {
+    type: 'session',
+    version: 4,
+    id: SESSION_ID,
+    createdAt: 1,
+    cwd: path.join(home, 'project'),
+    isSeeded: false,
   }
+  const inspect = async () => ({
+    meta,
+    inheritedEventCount: 0,
+    events,
+  })
+  const sessionQuery = sessionQueryAvailable
+    ? {
+        ...(sessionQueryMode === 'observe'
+          ? {
+              async observeSession(sessionId, options) {
+                sessionReads += 1
+                assert.equal(sessionId, SESSION_ID)
+                assert.deepEqual(options, { projectionMode: 'none' })
+                if (sessionQueryError !== null) throw sessionQueryError
+                const inspection = await inspect()
+                return {
+                  header: inspection.meta,
+                  inheritedEventCount: inspection.inheritedEventCount,
+                  events: inspection.events,
+                  [Symbol.dispose]() {},
+                }
+              },
+            }
+          : {}),
+        ...(sessionQueryMode === 'observe' || sessionQueryMode === 'read'
+          ? {
+              async readSession(sessionId) {
+                sessionReads += 1
+                assert.equal(sessionId, SESSION_ID)
+                if (sessionQueryError !== null) throw sessionQueryError
+                return {
+                  session: meta,
+                  inheritedEventCount: 0,
+                  events,
+                }
+              },
+            }
+          : {}),
+      }
+    : undefined
   const sessionController = {
-    ...(modernSessionQuery ? {} : { inspect }),
     async resolveAgent() {
       const agent = {
         id: SESSION_ID,
@@ -185,22 +222,13 @@ async function makeHarness({
       return { agent }
     },
   }
-
-  const sessionQuery = modernSessionQuery
-    ? {
-        async observeSession(sessionId, options) {
-          assert.equal(sessionId, SESSION_ID)
-          assert.deepEqual(options, { projectionMode: 'none' })
-          const inspection = await inspect()
-          return {
-            header: inspection.meta,
-            inheritedEventCount: inspection.inheritedEventCount,
-            events: inspection.events,
-            [Symbol.dispose]() {},
-          }
-        },
-      }
-    : undefined
+  if (legacyInspect) {
+    sessionController.inspect = async () => ({
+      meta,
+      inheritedEventCount: 0,
+      events,
+    })
+  }
 
   const ctx = {
     registry: new Map(),
@@ -221,8 +249,8 @@ async function makeHarness({
     },
     get(name) {
       if (name === 'sessionPersistence') return persistence
-      if (name === 'sessionQuery') return sessionQuery
       if (name === 'agents') return agents
+      if (name === 'sessionQuery') return sessionQueryAvailable ? sessionQuery : undefined
       if (name === 'sessionProjectionCache') {
         return {
           table: {
@@ -283,6 +311,9 @@ async function makeHarness({
     get cacheDeletes() {
       return cacheDeletes
     },
+    get sessionReads() {
+      return sessionReads
+    },
     async cleanup() {
       await rm(home, { recursive: true, force: true })
     },
@@ -312,6 +343,7 @@ test('rewinds the containing turn and resends with the original attachment', asy
     })
     assert.equal(harness.followed.source.kind, 'user')
     assert.equal(await readFile(harness.logPath, 'utf8'), 'rewritten-log')
+    assert.ok(harness.sessionReads >= 2)
     assert.ok(harness.cacheDeletes >= 1)
   } finally {
     await harness.cleanup()
@@ -319,7 +351,7 @@ test('rewinds the containing turn and resends with the original attachment', asy
 })
 
 test('uses the DSH 0.2.2 session query when inspect is removed', async () => {
-  const harness = await makeHarness({ modernSessionQuery: true })
+  const harness = await makeHarness()
   try {
     const response = await harness.request({
       sessionId: SESSION_ID,
@@ -333,6 +365,93 @@ test('uses the DSH 0.2.2 session query when inspect is removed', async () => {
     assert.deepEqual(response.body, { ok: true, sessionId: SESSION_ID })
     assert.equal(harness.followed.content[0].text, 'edited with session query')
     assert.equal(await readFile(harness.logPath, 'utf8'), 'rewritten-log')
+    assert.ok(harness.sessionReads >= 2)
+  } finally {
+    await harness.cleanup()
+  }
+})
+
+test('uses the legacy sessionController inspector when sessionQuery is unavailable', async () => {
+  const harness = await makeHarness({ legacyInspect: true, sessionQueryAvailable: false })
+  try {
+    const response = await harness.request({
+      sessionId: SESSION_ID,
+      userSeq: 4,
+      messageId: 'old-2',
+      messageRpcId: 'rpc-2',
+      text: 'edited through legacy inspection',
+    })
+
+    assert.equal(response.status, 200)
+    assert.deepEqual(response.body, { ok: true, sessionId: SESSION_ID })
+    assert.equal(harness.sessionReads, 0)
+    assert.equal(harness.followed.content[0].text, 'edited through legacy inspection')
+  } finally {
+    await harness.cleanup()
+  }
+})
+
+test('falls back to readSession when observeSession is unavailable', async () => {
+  const harness = await makeHarness({ sessionQueryMode: 'read' })
+  try {
+    const response = await harness.request({
+      sessionId: SESSION_ID,
+      userSeq: 4,
+      messageId: 'old-2',
+      messageRpcId: 'rpc-2',
+      text: 'edited through readSession',
+    })
+
+    assert.equal(response.status, 200)
+    assert.deepEqual(response.body, { ok: true, sessionId: SESSION_ID })
+    assert.ok(harness.sessionReads >= 2)
+    assert.equal(harness.followed.content[0].text, 'edited through readSession')
+  } finally {
+    await harness.cleanup()
+  }
+})
+
+test('does not report an unexpected session-read failure as a missing session', async () => {
+  const harness = await makeHarness({
+    sessionQueryError: new Error('session query failed'),
+  })
+  try {
+    const response = await harness.request({
+      sessionId: SESSION_ID,
+      userSeq: 4,
+      messageId: 'old-2',
+      messageRpcId: 'rpc-2',
+      text: 'must not be applied',
+    })
+
+    assert.equal(response.status, 500)
+    assert.deepEqual(response.body, { ok: false, code: 'INTERNAL' })
+    assert.equal(harness.followed, undefined)
+    assert.equal(await readFile(harness.logPath, 'utf8'), 'original-log')
+  } finally {
+    await harness.cleanup()
+  }
+})
+
+test('maps the typed session-not-found error to a missing session', async () => {
+  const harness = await makeHarness({
+    sessionQueryError: Object.assign(new Error('session not found'), {
+      code: 'SESSION_QUERY_SESSION_NOT_FOUND',
+    }),
+  })
+  try {
+    const response = await harness.request({
+      sessionId: SESSION_ID,
+      userSeq: 4,
+      messageId: 'old-2',
+      messageRpcId: 'rpc-2',
+      text: 'must not be applied',
+    })
+
+    assert.equal(response.status, 404)
+    assert.deepEqual(response.body, { ok: false, code: 'NOT_FOUND' })
+    assert.equal(harness.followed, undefined)
+    assert.equal(await readFile(harness.logPath, 'utf8'), 'original-log')
   } finally {
     await harness.cleanup()
   }
