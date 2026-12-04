@@ -1,12 +1,12 @@
 {
   "format": 1,
   "title": {
-    "zh": "DSH Agent 会话工具",
-    "en": "DSH Agent Session Tools"
+    "zh": "DSH Powertools",
+    "en": "DSH Powertools"
   },
   "description": {
-    "zh": "归档会话管理和消息编辑功能。",
-    "en": "Archived-session management and message editing for DeepSeek Harness."
+    "zh": "DSH 外观、侧栏、会话增强与统计工具。",
+    "en": "Appearance, sidebar, conversation enhancements and telemetry for DSH."
   },
   "metadata": {
     "categories": {
@@ -45,12 +45,12 @@
     {
       "name": "@que2333/dsh-agent-features",
       "title": {
-        "zh": "Agent功能",
-        "en": "Agent Features"
+        "zh": "dsh-powertools",
+        "en": "dsh-powertools"
       },
       "description": {
-        "zh": "统一入口包含已归档聊天和消息编辑，两个组件可独立启停。",
-        "en": "One installable bundle with independently toggleable archived chats and message editing."
+        "zh": "左侧 Powertools 设置入口，统一外观、侧栏、会话增强、统计与进度，内含已归档聊天和消息编辑，各功能独立开关。",
+        "en": "A sidebar settings hub for appearance, layout, conversations and telemetry, with integrated archived chats and message editing."
       },
       "author": "que2333",
       "homepage": "https://github.com/que2333/dsh-agent-features",
@@ -60,9 +60,12 @@
       "metadata": {
         "category": "agent-tools",
         "keywords": [
-          "codex",
+          "powertools",
           "deepseek",
           "deepseek harness",
+          "sidebar",
+          "appearance",
+          "telemetry",
           "archived sessions",
           "edit message"
         ],
@@ -71,10 +74,19 @@
           "message-editing"
         ],
         "sortKeys": {
-          "published": 1795407880
+          "published": 1796381090
         }
       },
       "versions": [
+        {
+          "version": "2.0.0",
+          "publishTimestamp": 1796381090,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/que2333/dsh-agent-features",
+            "commit": "61a3105015e8b67118bb1647507e58a71b8d4d8e"
+          }
+        },
         {
           "version": "1.7.1",
           "publishTimestamp": 1795407880,
