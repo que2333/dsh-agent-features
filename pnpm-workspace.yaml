@@ -1,7 +1,7 @@
 packages:
+  - powertools
   - edit-message
   - session-delete
 
 overrides:
-  '@que2333/dsh-edit-message': link:edit-message
-  '@que2333/dsh-session-delete': link:session-delete
+  '@que2333/dsh-powertools': link:powertools

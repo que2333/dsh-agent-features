@@ -1,9 +1,9 @@
 {
   "name": "@que2333/dsh-agent-features",
-  "version": "1.7.1",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Archived chat management and in-place user message editing for DeepSeek Harness.",
+  "description": "dsh-powertools: appearance, sidebar, conversation enhancements and telemetry.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -12,12 +12,6 @@
   "main": "./index.js",
   "exports": {
     ".": "./index.js",
-    "./session-delete": "./session-delete/index.js",
-    "./edit-message": "./edit-message/index.js",
-    "./session-delete/locale/*.json": "./session-delete/locale/*.json",
-    "./edit-message/locale/*.json": "./edit-message/locale/*.json",
-    "./session-delete/icon": "./session-delete/icon.svg",
-    "./edit-message/icon": "./edit-message/icon.svg",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
@@ -25,20 +19,7 @@
   "files": [
     "index.js",
     "cordis.patch.yml",
-    "session-delete/index.js",
-    "session-delete/client.js",
-    "session-delete/cordis.patch.yml",
-    "session-delete/locale/*.json",
-    "session-delete/icon.svg",
-    "session-delete/package.json",
-    "session-delete/README.md",
-    "edit-message/index.js",
-    "edit-message/client.js",
-    "edit-message/cordis.patch.yml",
-    "edit-message/locale/*.json",
-    "edit-message/icon.svg",
-    "edit-message/package.json",
-    "edit-message/README.md",
+    "powertools",
     "locale/*.json",
     "icon.svg",
     "README.md"
@@ -50,16 +31,20 @@
     }
   },
   "dependencies": {
-    "@que2333/dsh-edit-message": "1.2.4",
-    "@que2333/dsh-session-delete": "1.1.0"
+    "@que2333/dsh-powertools": "2.0.0"
   },
   "bundleDependencies": [
-    "@que2333/dsh-edit-message",
-    "@que2333/dsh-session-delete"
+    "@que2333/dsh-powertools"
   ],
   "packageManager": "pnpm@11.28.5",
   "scripts": {
-    "sync-bundle": "node scripts/sync-bundled-packages.mjs",
-    "test": "node --test test/*.test.js edit-message/test/*.test.js && pnpm -r --if-present test"
+    "build": "node scripts/build-powertools.mjs",
+    "sync-bundle": "node scripts/build-powertools.mjs",
+    "test": "node scripts/build-powertools.mjs && node --test test/*.test.js edit-message/test/*.test.js session-delete/test/*.test.js"
+  },
+  "devDependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "jsdom": "26.1.0"
   }
 }

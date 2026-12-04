@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Agent Features",
-    "description": "Manage archived chats and in-place user message editing."
+    "title": "dsh-powertools",
+    "description": "Appearance, sidebar, conversations and telemetry, including archive management and message editing."
   }
 }

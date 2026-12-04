@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Agent功能",
-    "description": "管理已归档聊天会话和用户消息编辑。"
+    "title": "dsh-powertools",
+    "description": "外观、侧栏、会话增强和统计。包含已归档聊天与消息编辑。"
   }
 }

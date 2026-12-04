@@ -1,99 +1,54 @@
-# DSH Agent Features
+# dsh-powertools
 
-为 DeepSeek Harness 提供已归档聊天管理和消息编辑功能，包含两个可独立启停的组件。
+为 DeepSeek Harness 提供外观、侧栏、会话操作和统计增强。安装后从左侧栏 **Powertools** 进入设置。
 
-## 安装
-
-### DSH 插件市场
-
-在 DSH 的插件市场设置中添加以下自定义索引：
-
-```text
-https://raw.githubusercontent.com/que2333/dsh-agent-features/main/plugin-market.json
-```
-
-如果当前网络无法访问 `raw.githubusercontent.com`，可改用 jsDelivr 镜像：
-
-```text
-https://cdn.jsdelivr.net/gh/que2333/dsh-agent-features@main/plugin-market.json
-```
-
-然后在“发现”中搜索 `Agent功能` 并安装。安装后插件页只显示两个组件，
-可分别启停。
-
-### Git 安装
-
-仓库根目录本身就是可直接安装的 DSH bundle：
-
-```text
-https://github.com/que2333/dsh-agent-features
-```
-
-不需要填写 `&path:` 子目录。市场索引会自动使用与发布版本对应的固定 commit，避免分支
-更新造成版本漂移。两个组件作为根包的 `bundleDependencies` 随同一次 Git 安装分发；
-不需要手动安装 Git 子目录、GitHub Release 资产或 npm 包。
+界面设计参考 [agy-powertools](https://github.com/WhiteBr1ck/agy-powertools)，使用 DSH 原生服务、插槽和主题变量实现，支持 DSH **0.2.2-rc.5**。
 
 ## 功能
 
-- **已归档的聊天**：在设置中查看已归档会话，支持取消归档、永久删除和全部删除。
-- **编辑消息**：编辑用户历史消息，在保留原附件的情况下回退同一会话并重新发送。
-
-### 1.7.1 更新
-
-- 编辑消息组件更新为 `1.2.4`，优先使用 DSH `0.2.2` 的
-  `sessionQuery.observeSession()`，同时保留旧版检查器和 `readSession()` 回退。
-- 只有 DSH 明确返回 `SESSION_QUERY_SESSION_NOT_FOUND` 时才显示“找不到这条会话”；
-  其他读取故障会按内部错误返回，不再被误报为会话不存在。
-
-### 1.7.0 更新
-
-- 编辑消息组件更新为 `1.2.3`，兼容 DSH `0.2.2-rc.1`。新版移除了
-  `sessionController.inspect()`，插件现在改用 `sessionQuery.observeSession()`，同时保留
-  DSH `0.2.1` 的旧接口回退。
-
-### 1.6.1 更新
-
-- 编辑旧消息并发送时保留当前已选择的供应商、模型和思考强度，避免回退到历史模型。
-- 修复反向代理部署下编辑接口的同源校验，支持通过 HTTPS 域名访问的 DSH。
-- 编辑消息组件更新为 `1.2.2`，原有附件保留和失败回滚行为不变。
-
-## 包结构
-
-| 包 | 作用 |
+| 分类 | 内容 |
 | --- | --- |
-| `@que2333/dsh-agent-features` | 根目录安装入口与 Bundle 清单 |
-| `@que2333/dsh-session-delete` | 已归档会话管理 |
-| `@que2333/dsh-edit-message` | 用户消息编辑与重发 |
+| 常规与外观 | 总开关、本地字体与字重、紧凑排版、气泡配色、标题栏快捷入口、自定义 CSS |
+| 侧栏与布局 | 运行与待处理会话监控、保留已读/未读会话、每项目会话数量、会话大纲、右侧概览、窄屏概览、标题未读数 |
+| 会话增强 | 已归档聊天管理、原位编辑与重发、原生分支按钮、全文搜索、长文本粘贴为附件 |
+| 统计与进度 | 替换原生统计与任务进度、上下文圆环、Token/缓存/速度/耗时、每轮统计、子智能体可用数据 |
 
-根包的 `cordis.patch.yml` 只挂载两个完整组件包。它们随根包一起分发，并可由 DSH 的
-Profile 依赖递归解析，因此宿主与客户端扫描器都能读取其 `dsh.client`。根包自身没有
-客户端入口，不会在插件页额外显示根包组件。
+设置在当前浏览器或桌面客户端自动保存，刷新后保留，不在不同客户端之间同步。各功能可独立开关；总开关暂停增强并保留选项。卸载或关闭时移除插槽替换、监听和样式。
 
-## 兼容性
+上下文来自 DSH token-meter，速度使用实际输出 Token / 解码耗时，缺少数据时显示“—”。会话目录和每轮数据受 DSH 已加载历史窗口限制；全文搜索使用 DSH 的服务端搜索接口。分支使用 DSH 自带的已完成轮次边界和权限控制。文件右键操作继续使用 DSH 原生能力。
 
-- 插件不会修改模型协议、推理摘要或输出详细程度。
-- 两个功能均可在插件页独立启停。
+归档删除保留确认步骤。编辑沿用原插件已验证的重写、附件保留、模型选择保留、失败回滚和客户端同步逻辑；运行中隐藏编辑入口。
+
+不包含装饰动效、账号额度、API 费用、系统提示词改写、强制协议、协议轮询或自动批准权限。不会修改 DSH 的 app.asar 或安装代码。少数未开放插槽的外观/侧栏行为通过可清理的 DOM/CSS 适配实现。
+
+## 安装与更新
+
+在 DSH 插件管理中通过仓库根目录安装：
+
+`https://github.com/que2333/dsh-agent-features`
+
+发现索引：
+
+- `https://raw.githubusercontent.com/que2333/dsh-agent-features/main/plugin-market.json`
+- `https://cdn.jsdelivr.net/gh/que2333/dsh-agent-features@main/plugin-market.json`
+
+为使旧用户能直接更新，仓库地址和根安装包标识 `@que2333/dsh-agent-features` 保持兼容；显示名称及实际功能组件已改为 **dsh-powertools**。2.0 起只加载一个组件，归档和编辑在 Powertools 内独立控制。更新包后按 DSH 提示重启。
 
 ## 开发
 
-需要 Node.js 22+ 和 pnpm 10+。
-
-```powershell
+```sh
 pnpm install
-pnpm sync-bundle
+pnpm build
 pnpm test
+npm pack --ignore-scripts
 ```
 
-也可以在仓库根目录分别检查各包：
+- `powertools/core.js`：设置校验、持久化与统计计算。
+- `powertools/ui.js` / `style.css`：设置页及 DSH 插槽组件。
+- `powertools/dom.js`：可撤销的外观、侧栏和粘贴适配。
+- `edit-message` / `session-delete`：原有宿主逻辑及回归测试。
+- `scripts/build-powertools.mjs`：生成客户端和可从根目录直接安装的 bundled component。
 
-```powershell
-node --check index.js
-node --check edit-message/index.js
-node --check edit-message/client.js
-node --check session-delete/index.js
-node --check session-delete/client.js
-```
+提交前重新运行 build，确保 node_modules 中捆绑的是实际文件，且生成文件与源码一致。测试覆盖设置读写、组件开关清理、统计计算、归档删除和编辑失败回滚。
 
-## 目录说明
-
-该仓库既可作为 DSH 本地开发插件的源码目录，也可通过自定义市场安装。通过 `link:` 安装时，源码修改会直接生效；通过 Git 安装后，由 DSH 和 pnpm 锁定版本。
+License: MIT.

@@ -1,7 +1,7 @@
 **/node_modules/*
 !/node_modules/@que2333/
-!/node_modules/@que2333/dsh-edit-message/
-!/node_modules/@que2333/dsh-session-delete/
+/node_modules/@que2333/*
+!/node_modules/@que2333/dsh-powertools/
 *.tgz
 !dist/*.tgz
 *.log
