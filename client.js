@@ -494,6 +494,8 @@ function createPowertools(require, archivePlugin, editPlugin) {
     inject: ['slots', 'layout', 'locale', 'sessions', 'workspaces', 'uiWorkspace', 'sidebarRight', 'sidebarRightTabs'],
     apply(ctx) {
       context = ctx
+      let contextMenus
+      try { contextMenus = ctx.contextMenus } catch { contextMenus = undefined }
       ctx.effect(() => {
         const style = document.createElement('style'); style.dataset.dshPowertools = ''; style.textContent = UI_CSS; document.head.append(style)
         const featureStyle = document.createElement('style'); featureStyle.dataset.dshPowertoolsFeatures = ''; document.head.append(featureStyle)
@@ -556,14 +558,14 @@ function createPowertools(require, archivePlugin, editPlugin) {
         control('quick', on('titlebarQuickPanel'), () => slot('conversation.session.header.utilities', 'powertools.quick', () => button(h(Icon), () => openPanel(), { className: 'pt-icon-button', title: 'Powertools', 'aria-label': 'Powertools' })))
         control('searchPage', on('sessionSearch'), () => ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: 'powertools.search' }, SearchPanel)))
         control('search', on('sessionSearch'), () => slot('conversation.session.header.utilities', 'powertools.search', () => button(h(SearchIcon), () => ctx.layout.selectPanel('powertools.search'), { className: 'pt-icon-button', title: '全文搜索会话', 'aria-label': '全文搜索会话' })))
-        control('fileContextMenu', on('fileContextMenu') && !!ctx.contextMenus, () => {
-          const register = (target, id) => ctx.contextMenus.register({
+        control('fileContextMenu', on('fileContextMenu') && !!contextMenus, () => {
+          const register = (target, id) => contextMenus.register({
             id, target, order: 60,
             resolve: async value => {
               const actions = [
                 { id: 'copy-path', label: '复制文件路径', run: async () => {
                 await navigator.clipboard.writeText(value.path)
-                ctx.contextMenus.notify('文件路径已复制', true)
+                contextMenus.notify('文件路径已复制', true)
                 } },
                 { id: 'open-file', label: '打开文件', run: async () => {
                 const result = await ctx.remote.session.openWorkspacePath({ path: value.path })
