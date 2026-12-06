@@ -7,7 +7,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 test('existing installs upgrade to a single Powertools component', async () => {
  const manifest = JSON.parse(await readFile(path.join(root, 'package.json')))
  assert.equal(manifest.name, '@que2333/dsh-agent-features')
- assert.equal(manifest.version, '2.1.4')
+ assert.equal(manifest.version, '2.1.5')
  assert.deepEqual(manifest.bundleDependencies, ['@que2333/dsh-powertools'])
  assert.equal(manifest.dsh.client.platform, 'web')
  assert.equal(manifest.dsh.client.immediately, true)
