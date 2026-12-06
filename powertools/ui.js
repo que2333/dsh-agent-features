@@ -7,7 +7,6 @@ function createPowertools(require, archivePlugin, editPlugin) {
   const primitives = require('@deepseek-ai/dsh-client-ui-primitives')
   const Icon = primitives.IconSlidersTwoOutlineRegular
   const SearchIcon = primitives.IconSearchOutlineRegular
-  const ArchiveIcon = primitives.IconArchiveOutlineRegular
   const store = createSettingsStore(localStorage)
   const useSettings = () => useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot)
   const PANEL = 'dsh-powertools'
@@ -117,12 +116,11 @@ function createPowertools(require, archivePlugin, editPlugin) {
         feedback && h('div', { className: 'pt-css-hint', role: 'status' }, feedback)))
   }
 
-  function SettingRow({ item, settings, update, openArchive }) {
+  function SettingRow({ item, settings, update }) {
     const [category, section, key, label] = item
     let control
     if (key === 'font') control = h(LocalFontPicker, { settings, update })
     else if (key === 'customCssEnabled') control = h(CssEditor, { settings, update })
-    else if (key === 'archiveChats') control = h('div', { className: 'pt-composite-control' }, switchControl(key, label, settings, update), button('管理', openArchive, { disabled: !settings.enabled || !settings.archiveChats, className: 'pt-field' }))
     else if (typeof DEFAULTS[key] === 'boolean') control = switchControl(key, label, settings, update)
     else if (key === 'sidebarProjectLimit') control = valueSelect(label, settings[key], [[0, '默认 (6)'], [1, '1 条'], [2, '2 条'], [3, '3 条'], [4, '4 条'], [5, '5 条'], [10, '10 条'], [-1, '全部展开']], value => update({ [key]: Number(value) }))
     else if (key === 'tokenUnit') control = valueSelect(label, settings[key], [['compact', 'K / M / B (国际通用)'], ['zh', '万 / 亿 (中文计数)']], value => update({ [key]: value }))
@@ -146,18 +144,16 @@ function createPowertools(require, archivePlugin, editPlugin) {
     const normalizedQuery = query.trim().toLocaleLowerCase()
     const matches = definitions.filter(item => !normalizedQuery ? item[0] === page : item.slice(1).join(' ').toLocaleLowerCase().includes(normalizedQuery))
     const groups = [...new Set(matches.map(item => `${item[0]}\u0000${item[1]}`))]
-    const openArchive = () => { if (settings.enabled && settings.archiveChats) { setPage('archive'); setQuery('') } }
     const searchInput = h('div', { className: 'pt-search pt-settings-search' }, h(SearchIcon, { 'aria-hidden': true }), field('搜索设置', query, setQuery, { placeholder: '搜索设置…', type: 'search', onKeyDown: event => { if (event.key === 'Escape' && query) setQuery('') } }), query && button('×', () => setQuery(''), { className: 'pt-settings-search-clear', 'aria-label': '清除搜索' }))
     return h('div', { className: 'pt-panel', 'data-testid': 'powertools-settings' },
       h('header', { className: 'pt-heading' }, h('h1', null, 'Powertools')),
-      h('div', { className: 'pt-settings-nav' }, page === 'archive' ? h('div', { className: 'pt-archive-nav' }, button('‹ 设置', () => setPage('chat'), { className: 'pt-tab' }), h('strong', null, '已归档聊天')) : h('nav', { className: 'pt-tabs', role: 'tablist', 'aria-label': '设置分类' }, categories.map(([id, label]) => button(label, () => { setPage(id); setQuery('') }, { key: id, className: 'pt-tab', role: 'tab', 'aria-selected': page === id && !normalizedQuery, 'aria-current': page === id && !normalizedQuery ? 'page' : undefined }))), searchInput),
+      h('div', { className: 'pt-settings-nav' }, h('nav', { className: 'pt-tabs', role: 'tablist', 'aria-label': '设置分类' }, categories.map(([id, label]) => button(label, () => { setPage(id); setQuery('') }, { key: id, className: 'pt-tab', role: 'tab', 'aria-selected': page === id && !normalizedQuery, 'aria-current': page === id && !normalizedQuery ? 'page' : undefined }))), searchInput),
       error && h('div', { className: 'pt-error', role: 'alert' }, error),
-      page === 'archive' ? settings.enabled && settings.archiveChats ? props.renderSlot('powertools.archive', {}) : h('p', { className: 'pt-empty' }, '启用已归档聊天后可在这里管理会话。') :
-        h('div', { className: 'pt-settings-panel' }, groups.length ? groups.map(group => {
+      h('div', { className: 'pt-settings-panel' }, groups.length ? groups.map(group => {
           const [category, section] = group.split('\u0000')
-          return h('section', { className: 'pt-settings-section', key: group }, h('h2', null, section), h('div', { className: 'pt-card', 'data-section': section }, matches.filter(item => item[0] === category && item[1] === section).map(item => h(SettingRow, { key: item[2], item, settings, update, openArchive }))))
+          return h('section', { className: 'pt-settings-section', key: group }, h('h2', null, section), h('div', { className: 'pt-card', 'data-section': section }, matches.filter(item => item[0] === category && item[1] === section).map(item => h(SettingRow, { key: item[2], item, settings, update }))))
         }) : h('div', { className: 'pt-empty', role: 'status' }, '未找到匹配的设置项')),
-      page !== 'archive' && h('footer', { className: 'pt-footer' }, button('恢复默认', () => setConfirmReset(true))),
+      h('footer', { className: 'pt-footer' }, button('恢复默认', () => setConfirmReset(true))),
       confirmReset && createPortal(h('div', { className: 'pt-modal-backdrop', onMouseDown: event => { if (event.target === event.currentTarget) setConfirmReset(false) } }, h('section', { className: 'pt-modal-card', role: 'alertdialog', 'aria-modal': true, 'aria-labelledby': 'pt-reset-title', 'aria-describedby': 'pt-reset-description' }, h('h2', { id: 'pt-reset-title' }, '恢复全部默认设置？'), h('p', { id: 'pt-reset-description', className: 'pt-muted' }, '所有 Powertools 开关和外观选项将恢复默认值。此操作不会删除会话或其他 DSH 数据。'), h('div', { className: 'pt-modal-actions' }, button('取消', () => setConfirmReset(false)), button('恢复默认', () => { update(DEFAULTS); setConfirmReset(false); setPage('general') }, { className: 'pt-primary-button' })))), document.body))
   }
 
@@ -332,7 +328,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
         const cleanupDom = installDomEnhancements(store, ctx)
         return () => { unsubscribe(); unsubscribeHost(); cleanupDom(); window.removeEventListener('storage', storage); featureStyle.remove(); style.remove() }
       }, 'powertools: presentation lifetime')
-      ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: PANEL, children: { 'powertools.archive': { kind: 'single', scope: 'root' } } }, SettingsPanel))
+      ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: PANEL }, SettingsPanel))
       ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({ name: 'sidebar.panellist', id: PANEL, order: 15, label: 'Powertools' }, props => h(Icon, { width: props.size, height: props.size })))
       ctx.slots.inject('shell.overlay', () => ctx.slots.register({ name: 'shell.overlay', id: 'powertools.monitor' }, RunningSessions))
       const features = new Map()

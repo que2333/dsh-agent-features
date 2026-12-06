@@ -58,6 +58,6 @@ test('built client exposes one module with no protocol or prompt hooks', () => {
   assert.equal(module.id, '@que2333/dsh-agent-features')
   assert.equal(typeof module.factory, 'function')
   assert.doesNotMatch(source, /setInterval\(|reasoning\.summary|text\.verbosity|\/v1\/responses|autoAllow/)
-  assert.match(source, /powertools\.archive/)
-  assert.doesNotMatch(source, /name: 'settings.section'/)
+  assert.match(source, /id: 'archived-sessions'/)
+  assert.match(source, /name: 'settings.section'/)
 })

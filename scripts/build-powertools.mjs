@@ -10,8 +10,6 @@ function factory(source) {
   return `(function(require) {${source.slice(begin + 'factory(require) {'.length, end)}\n})(require)`
 }
 let archive = await read('session-delete/client.js')
-// The archive implementation stays intact; its view now belongs to Powertools.
-archive = archive.replaceAll("'settings.section'", "'powertools.archive'")
 const edit = await read('edit-message/client.js')
 const core = (await read('powertools/core.js')).replaceAll(/^export /gm, '')
 const dom = await read('powertools/dom.js')
