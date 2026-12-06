@@ -16,7 +16,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
   const button = (label, onClick, props = {}) => h('button', { type: 'button', onClick, ...props }, label)
   const field = (label, value, onChange, props = {}) => h('input', { 'aria-label': label, value, onChange: e => onChange(e.target.value), ...props })
   const select = (label, value, values, onChange) => h('select', { 'aria-label': label, value, onChange: e => onChange(e.target.value) }, values.map(([v, text]) => h('option', { key: v, value: v }, text)))
-  const categories = [['general', '常规与外观'], ['sidebar', '侧栏与布局'], ['chat', '会话增强'], ['stats', '统计与进度']]
+  const categories = [['general', '常规与外观'], ['sidebar', '侧栏与布局'], ['features', '统计与增强']]
   const definitions = [
     ['general', '基础设置', 'enabled', '启用 Powertools', '关闭后暂停全部增强，重新开启即可恢复已保存的设置。'],
     ['general', '常规与外观', 'font', '本地字体', '替换界面、代码块与代码预览字体及字重。'],
@@ -30,24 +30,24 @@ function createPowertools(require, archivePlugin, editPlugin) {
     ['sidebar', '侧栏与布局', 'keepTurnOutline', '始终显示会话目录', '在输入框上方显示当前会话的轮次导航。'],
     ['sidebar', '侧栏与布局', 'keepOverviewOpen', '切换会话时保持概览', '在切换不同会话时保持右侧概览面板展开。'],
     ['sidebar', '侧栏与布局', 'pinOverview', '窄窗口固定概览面板', '窗口变窄时仍保持右侧概览面板展开。'],
-    ['chat', '会话增强', 'sessionSearch', '原生搜索支持全文检索', '使用 DSH 原生会话搜索，匹配正文、代码块和命令。'],
-    ['chat', '会话增强', 'stageUpdates', '阶段汇报', '在任务执行过程中向用户简要说明进度。'],
-    ['chat', '会话增强', 'bundledRules', '内置会话规则', '为新请求添加 Powertools 的会话统计与原生分支规则。'],
-    ['chat', '会话增强', 'responseBranch', '分支会话功能', '显示 DSH 原生分支操作，从已完成轮次创建会话分支。'],
-    ['chat', '会话增强', 'messageEdit', '消息编辑功能', '在回复完成后编辑已发送的消息并重新生成。'],
-    ['chat', '会话增强', 'fileContextMenu', '文件右键菜单', '右键文件引用可复制路径、打开文件或在文件管理器中显示。'],
-    ['chat', '会话增强', 'efficientIO', '并行检索与读取', '引导 Agent 合并互相独立的文件搜索和读取操作，减少来回调用。'],
-    ['chat', '会话增强', 'pasteCollapse', '粘贴长文本自动转为附件', '将输入框中的长纯文本粘贴转换为可移除的 .txt 附件。'],
-    ['chat', '会话增强', 'archiveChats', '已归档聊天', '管理已归档会话，可恢复或永久删除。'],
-    ['stats', '统计与进度', 'tokenUnit', 'Token 计数单位', '选择 K / M / B 或中文万 / 亿的显示方式。'],
-    ['stats', '统计与进度', 'contextRing', '上下文圆环', '在输入框旁显示上下文占用比例。'],
-    ['stats', '统计与进度', 'speedStats', '速度与统计', '替换原生统计栏，展示 Token、生成速度和耗时。'],
-    ['stats', '统计与进度', 'composerIndicatorTone', '底栏指标样式', '选择语义彩色或静谧灰。'],
-    ['stats', '统计与进度', 'composerIndicatorCompact', '仅显示图标', '折叠底栏数字，点击指标查看统计。'],
-    ['stats', '统计与进度', 'progress', '原生任务进度替换', '以 Powertools 进度栏显示当前步骤和完成比例。'],
-    ['stats', '统计与进度', 'subagentTelemetry', '子智能体上下文与统计', '在会话概览中显示子智能体状态和可用 Token 数据。'],
-    ['stats', '统计与进度', 'timing', '每轮用时', '显示每轮模型处理时间。'],
-    ['stats', '统计与进度', 'turnMeta', '每轮底栏统计', '显示每轮模型、输出 Token 和生成速度。'],
+    ['features', '统计与进度', 'tokenUnit', 'Token 计数单位', '切换 Token 与请求计数的缩写单位，支持国际 K / M / B 或中文万 / 亿。'],
+    ['features', '统计与进度', 'contextRing', '上下文圆环', '在输入框旁显示当前会话的上下文使用比例。'],
+    ['features', '统计与进度', 'speedStats', '速度与统计', '替换输入框上方的原生统计信息，显示 Token、缓存命中率、生成速度与耗时。'],
+    ['features', '统计与进度', 'composerIndicatorTone', '底栏指标样式', '选择底栏统计指标的颜色样式。'],
+    ['features', '统计与进度', 'composerIndicatorCompact', '仅显示图标', '收起底栏统计数字，点击指标仍可查看详情。'],
+    ['features', '统计与进度', 'progress', '原生任务进度替换', '使用 Powertools 的进度栏显示当前任务步骤与完成情况。'],
+    ['features', '统计与进度', 'subagentTelemetry', '子智能体上下文与统计', '在会话概览中显示子智能体状态与可用 Token 数据。'],
+    ['features', '统计与进度', 'timing', '每轮用时', '在每轮已完成的回复顶部展示总耗时。'],
+    ['features', '统计与进度', 'turnMeta', '每轮底栏统计', '在每条回复底部显示所用模型、Token 与生成速度。'],
+    ['features', '会话增强', 'sessionSearch', '原生搜索支持全文检索', '原生会话搜索同步检索正文、代码块与终端命令，点击直达对应轮次。'],
+    ['features', '会话增强', 'stageUpdates', '阶段汇报', '类似 Codex Agent，在任务执行过程中实时汇报当前进度。'],
+    ['features', '会话增强', 'bundledRules', '内置会话规则', '为新请求添加会话统计、分支和工具调用规则。'],
+    ['features', '会话增强', 'responseBranch', '分支会话功能', '在侧栏菜单与每条回复底部提供分支会话入口；支持调用过子智能体的会话，并按序号重命名分支。'],
+    ['features', '会话增强', 'messageEdit', '消息编辑功能', '在已发消息原位打开原生输入框，修改并重新生成回答。'],
+    ['features', '会话增强', 'fileContextMenu', '文件右键菜单', '右键文件链接或文件树可用本机应用打开（含行号）、引用、定位或复制路径。'],
+    ['features', '会话增强', 'efficientIO', '并行检索与读取', '引导 Agent 在同一轮合并搜索与读取相关文件，减少来回调用轮次、加快响应速度。'],
+    ['features', '会话增强', 'pasteCollapse', '粘贴长文本自动转为附件', '默认关闭。长纯文本会转为 .txt 附件；较大的文本以文件引用插入。'],
+    ['features', '会话增强', 'archiveChats', '已归档聊天', '开启后可从 DSH 设置侧栏打开已归档列表，并恢复或永久删除会话。'],
   ]
 
   const valueSelect = (label, value, values, onChange, className = 'pt-field') => h('select', { 'aria-label': label, value, className, onChange: e => onChange(e.target.value) }, values.map(([v, text]) => h('option', { key: v, value: v }, text)))
@@ -117,7 +117,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
   }
 
   function SettingRow({ item, settings, update }) {
-    const [category, section, key, label] = item
+    const [category, section, key, label, description] = item
     let control
     if (key === 'font') control = h(LocalFontPicker, { settings, update })
     else if (key === 'customCssEnabled') control = h(CssEditor, { settings, update })
@@ -132,26 +132,46 @@ function createPowertools(require, archivePlugin, editPlugin) {
     if (key === 'pasteCollapse' && settings.pasteCollapse) nested = h('div', { className: 'pt-nested' }, h('div', { className: 'pt-subrow' }, h('div', { className: 'pt-bubble-meta' }, h('div', { className: 'pt-bubble-title' }, '触发阈值')), valueSelect('触发阈值', settings.pasteCollapseThreshold, [[1000, '1000 字符'], [2000, '2000 字符'], [4000, '4000 字符'], [8000, '8000 字符']], value => update({ pasteCollapseThreshold: Number(value) }), 'pt-field')))
     if (key === 'timing' && settings.timing) nested = h('div', { className: 'pt-nested' }, subToggle('toolDetails', '点击用时展开工具', '点击每轮用时标签展开或收起工具调用详情。', settings, update))
     return h('div', { className: `pt-setting${nested ? ' pt-setting-has-nested' : ''}`, 'data-setting': key, 'data-category': category },
-      h('div', { className: 'pt-setting-main' }, h('div', { className: 'pt-setting-copy' }, h('div', { className: 'pt-label' }, label)), h('div', { className: 'pt-setting-control' }, control)),
+      h('div', { className: 'pt-setting-main' }, h('div', { className: 'pt-setting-copy' }, h('div', { className: 'pt-label' }, label), description && h('div', { className: 'pt-setting-description' }, description)), h('div', { className: 'pt-setting-control' }, control)),
       nested)
   }
 
   function SettingsPanel(props) {
     const settings = useSettings()
     const [page, setPage] = useState('general'), [query, setQuery] = useState(''), [error, setError] = useState(''), [confirmReset, setConfirmReset] = useState(false)
+    const settingsId = 'powertools-settings'
+    const tabRefs = useRef([])
     useEffect(() => { changePage = setPage; return () => { changePage = () => {} } }, [])
     const update = patch => { try { store.update(patch); setError('') } catch { setError('设置未保存：客户端本地存储不可用，请检查存储空间后重试。') } }
     const normalizedQuery = query.trim().toLocaleLowerCase()
     const matches = definitions.filter(item => !normalizedQuery ? item[0] === page : item.slice(1).join(' ').toLocaleLowerCase().includes(normalizedQuery))
     const groups = [...new Set(matches.map(item => `${item[0]}\u0000${item[1]}`))]
+    const activateCategory = id => { setPage(id); setQuery('') }
+    const navigateTabs = (event, index) => {
+      let next = index
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % categories.length
+      else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (index - 1 + categories.length) % categories.length
+      else if (event.key === 'Home') next = 0
+      else if (event.key === 'End') next = categories.length - 1
+      else return
+      event.preventDefault()
+      const id = categories[next][0]
+      activateCategory(id)
+      tabRefs.current[next]?.focus()
+    }
     const searchInput = h('div', { className: 'pt-search pt-settings-search' }, h(SearchIcon, { 'aria-hidden': true }), field('搜索设置', query, setQuery, { placeholder: '搜索设置…', type: 'search', onKeyDown: event => { if (event.key === 'Escape' && query) setQuery('') } }), query && button('×', () => setQuery(''), { className: 'pt-settings-search-clear', 'aria-label': '清除搜索' }))
     return h('div', { className: 'pt-panel', 'data-testid': 'powertools-settings' },
-      h('header', { className: 'pt-heading' }, h('h1', null, 'Powertools')),
-      h('div', { className: 'pt-settings-nav' }, h('nav', { className: 'pt-tabs', role: 'tablist', 'aria-label': '设置分类' }, categories.map(([id, label]) => button(label, () => { setPage(id); setQuery('') }, { key: id, className: 'pt-tab', role: 'tab', 'aria-selected': page === id && !normalizedQuery, 'aria-current': page === id && !normalizedQuery ? 'page' : undefined }))), searchInput),
+      h('header', { className: 'pt-heading' }, h('span', { className: 'pt-heading-icon', 'aria-hidden': true }, h(Icon)), h('h1', null, 'Powertools')),
+      h('div', { className: 'pt-settings-nav', 'data-testid': 'agy-settings-nav' },
+        h('nav', { className: 'pt-tabs pt-settings-tabs', role: 'tablist', 'aria-label': '设置分类', 'data-testid': 'agy-settings-categories' }, categories.map(([id, label], index) => button(label, () => activateCategory(id), {
+          key: id, ref: node => { tabRefs.current[index] = node }, id: `${settingsId}-${id}`, className: 'pt-tab', role: 'tab', tabIndex: page === id ? 0 : -1,
+          'aria-selected': page === id, 'aria-current': page === id ? 'page' : undefined, 'aria-controls': `${settingsId}-panel`, 'data-testid': `agy-settings-cat-${id}`,
+          onKeyDown: event => navigateTabs(event, index)
+        }))), searchInput),
       error && h('div', { className: 'pt-error', role: 'alert' }, error),
-      h('div', { className: 'pt-settings-panel' }, groups.length ? groups.map(group => {
+      h('div', { className: 'pt-settings-panel', id: `${settingsId}-panel`, role: 'tabpanel', 'aria-labelledby': `${settingsId}-${page}`, 'data-testid': 'agy-settings-panel' }, groups.length ? groups.map(group => {
           const [category, section] = group.split('\u0000')
-          return h('section', { className: 'pt-settings-section', key: group }, h('h2', null, section), h('div', { className: 'pt-card', 'data-section': section }, matches.filter(item => item[0] === category && item[1] === section).map(item => h(SettingRow, { key: item[2], item, settings, update }))))
+          return h('section', { className: 'pt-settings-section', key: group }, h('h2', { className: 'pt-section-title' }, section), h('div', { className: 'pt-card', 'data-section': section }, matches.filter(item => item[0] === category && item[1] === section).map(item => h(SettingRow, { key: item[2], item, settings, update }))))
         }) : h('div', { className: 'pt-empty', role: 'status' }, '未找到匹配的设置项')),
       h('footer', { className: 'pt-footer' }, button('恢复默认', () => setConfirmReset(true))),
       confirmReset && createPortal(h('div', { className: 'pt-modal-backdrop', onMouseDown: event => { if (event.target === event.currentTarget) setConfirmReset(false) } }, h('section', { className: 'pt-modal-card', role: 'alertdialog', 'aria-modal': true, 'aria-labelledby': 'pt-reset-title', 'aria-describedby': 'pt-reset-description' }, h('h2', { id: 'pt-reset-title' }, '恢复全部默认设置？'), h('p', { id: 'pt-reset-description', className: 'pt-muted' }, '所有 Powertools 开关和外观选项将恢复默认值。此操作不会删除会话或其他 DSH 数据。'), h('div', { className: 'pt-modal-actions' }, button('取消', () => setConfirmReset(false)), button('恢复默认', () => { update(DEFAULTS); setConfirmReset(false); setPage('general') }, { className: 'pt-primary-button' })))), document.body))
