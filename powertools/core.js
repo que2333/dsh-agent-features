@@ -1,15 +1,16 @@
 // Pure settings and telemetry helpers, shared by the client build and tests.
 export const DEFAULTS = Object.freeze({
   enabled: true, customFont: '', customFontWeight: 0, compact: true,
-  userBubbleTint: false, userBubbleColor: '#2f75c3', userBubbleStrength: 20,
+  userBubbleTint: false, userBubblePreset: 'accent', userBubbleColor: '#2f75c3', userBubbleStrength: 20,
   customCssEnabled: false, customCss: '', titlebarQuickPanel: false,
   sidebarRunningGroup: true, keepUnread: true, keepRead: false,
   sidebarProjectLimit: 0, keepTurnOutline: true, keepOverviewOpen: false,
   pinOverview: false, taskbarBadge: true,
   archiveChats: true, messageEdit: true, responseBranch: true, sessionSearch: true,
+  fileContextMenu: true, efficientIO: false, bundledRules: true,
   pasteCollapse: false, pasteCollapseThreshold: 2000,
   contextRing: true, speedStats: true, progress: true, subagentTelemetry: true,
-  timing: true, turnMeta: false, tokenUnit: 'compact',
+  timing: true, toolDetails: true, turnMeta: false, tokenUnit: 'compact',
   composerIndicatorTone: 'semantic', composerIndicatorCompact: false,
 })
 
@@ -21,6 +22,7 @@ export function normalizeSettings(input = {}) {
   }
   if (typeof input.customFont === 'string') result.customFont = input.customFont.replace(/[\x00-\x1f<>;{}]/g, '').slice(0, 128).trim()
   if ([0, 300, 400, 500, 600, 700].includes(input.customFontWeight)) result.customFontWeight = input.customFontWeight
+  if (['accent', 'slate', 'ocean', 'sage', 'sand', 'plum', 'custom'].includes(input.userBubblePreset)) result.userBubblePreset = input.userBubblePreset
   if (/^#[\da-f]{6}$/i.test(input.userBubbleColor ?? '')) result.userBubbleColor = input.userBubbleColor
   for (const [key, min, max] of [['userBubbleStrength', 10, 100], ['pasteCollapseThreshold', 200, 100000]]) {
     if (Number.isFinite(input[key])) result[key] = Math.min(max, Math.max(min, Math.round(input[key])))

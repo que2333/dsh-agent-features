@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import vm from 'node:vm'
-import { normalizeSettings, createSettingsStore, contextReading, usageReading, speedReading, formatTokens } from '../powertools/core.js'
+import { DEFAULTS, normalizeSettings, createSettingsStore, contextReading, usageReading, speedReading, formatTokens } from '../powertools/core.js'
 
 test('invalid persisted settings cannot inject CSS through font/color controls', () => {
   const s = normalizeSettings({ enabled: 'false', customFont: 'Arial;}body{display:none}', userBubbleColor: 'url(evil)', userBubbleStrength: 1000, pasteCollapseThreshold: -1, customFontWeight: 123, obsoleteProtocol: 'responses' })
@@ -29,6 +29,15 @@ test('persistence preserves disabled settings and reports storage failure', () =
   const failed = createSettingsStore({ getItem: () => null, setItem: () => { throw Error('full') } })
   assert.throws(() => failed.update({ enabled: false }), /full/)
   assert.equal(failed.getSnapshot().enabled, true)
+})
+test('settings expose supported session enhancements without unsafe placeholders', () => {
+  assert.equal(DEFAULTS.toolDetails, true)
+  assert.equal(DEFAULTS.fileContextMenu, true)
+  assert.equal(DEFAULTS.efficientIO, false)
+  assert.equal(DEFAULTS.bundledRules, true)
+  for (const key of ['stageUpdates', 'autoAllow', 'sshCommandPaste', 'sidebarFolderDrop']) {
+    assert.equal(Object.hasOwn(DEFAULTS, key), false)
+  }
 })
 test('context, cache and speed reflect provider values without inventing missing readings', () => {
   assert.equal(contextReading({ contextWindow: 0, projectedTokens: 12 }), null)

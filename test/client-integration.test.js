@@ -13,16 +13,25 @@ test('settings render, archive mounts, and disabling restores native slots and s
   for (const key of ['window', 'document', 'navigator', 'HTMLElement', 'MutationObserver']) { saved.set(key, Object.getOwnPropertyDescriptor(globalThis, key)); Object.defineProperty(globalThis, key, { configurable: true, value: dom.window[key] }) }
   globalThis.IS_REACT_ACT_ENVIRONMENT = true
   let client
-  const entries = [], dictionaries = new Map(), effects = []
+  const entries = [], dictionaries = new Map(), effects = [], menuContributions = [], hostSettings = []
   const list = { ids: [], byId: {} }, workspaces = { items: [], archivedSessionIds: [] }
   const session = { running: false, id: 'session-test' }
-  const chat = { navigation: { items: () => [] }, legacy: { nodes: [] } }
+  const chat = { navigation: { items: () => [] }, legacy: { nodes: [
+    { kind: 'assistant', seq: 1, turn: 1, usage: { outputTokens: 4 }, timing: { stepStartTime: 0, completedTime: 10, firstTokenTime: 1 } },
+    { kind: 'tool-result', seq: 2, callTime: 10000, time: 30000, name: 'rg', call: { name: 'rg' } },
+    { kind: 'assistant', seq: 3, turn: 1, usage: { outputTokens: 8 }, timing: { stepStartTime: 31, completedTime: 41, firstTokenTime: 32 } },
+  ] } }
   const projections = { contextPressure: { projectedTokens: 12800, contextWindow: 128000 }, tokenUsage: { uncachedInputTokens: 10, cacheReadTokens: 90, outputTokens: 40 }, sessionStats: { turns: 1, steps: 1, llmMs: 2200, toolMs: 300, ttftMs: 200, ttftSteps: 1, decodeMs: 2000, decodeTokens: 40 }, todos: [{ content: '读取项目', status: 'completed' }, { content: '验证界面', status: 'in_progress' }] }
   const common = { sessionId: 'session-test', useSession: fn => fn(session), useSessions: fn => fn(list), useWorkspaces: fn => fn(workspaces), useSessionStatus: fn => fn(new Map()), useChat: fn => fn(chat), useProjection: name => projections[name] }
   const makeContext = (cleanup = effects) => {
     const ctx = {
       sessions: { list: { getSnapshot: () => list } }, workspaces: { list: { getSnapshot: () => workspaces } },
       uiWorkspace: { unarchiveSession() {}, openSession() {} },
+      contextMenus: { register(entry) { menuContributions.push(entry); return () => { const i = menuContributions.indexOf(entry); if (i >= 0) menuContributions.splice(i, 1) } }, notify() {} },
+      remote: { session: {
+        openWorkspacePath: async request => { ctx.lastOpenedPath = request; return { opened: true } },
+        workspacePathApplications: async () => [{ id: 'editor', name: 'Editor', default: true, icon: null }],
+      } },
       sidebarRightTabs: { register: () => () => {} },
       sidebarRight: { tabsIn: () => [], closeIn() {}, openTab() {} },
       layout: { selectPanel() {}, panelInfo: { getSnapshot: () => ({ activePanelId: null }) } },
@@ -36,6 +45,7 @@ test('settings render, archive mounts, and disabling restores native slots and s
     }
     return ctx
   }
+  dom.window.fetch = async (url, options) => { hostSettings.push({ url, ...JSON.parse(options.body) }); return { ok: true } }
   dom.window.__ModuleLoader__ = { load(module) { client = module.factory(id => id === 'react' ? React : id === 'react-dom' ? ReactDOM : new Proxy({}, { get: () => props => React.createElement('svg', { ...props, 'aria-hidden': true }) })) } }
   vm.runInContext(readFileSync(new URL('../powertools/client.js', import.meta.url), 'utf8'), dom.getInternalVMContext())
   const ctx = makeContext()
@@ -47,9 +57,32 @@ test('settings render, archive mounts, and disabling restores native slots and s
     await act(async () => root.render(React.createElement(main.component, { ...common, renderSlot })))
     assert.match(document.body.textContent, /常规与外观/)
     assert.ok(document.querySelector('[role=switch][aria-label="启用 Powertools"]'))
+    assert.equal(menuContributions.length, 2)
+    const fileActions = await menuContributions.find(entry => entry.target === 'file').resolve({ sessionId: 'session-test', path: 'C:/repo/file.txt' })
+    await fileActions[1].run()
+    assert.equal(ctx.lastOpenedPath.path, 'C:/repo/file.txt')
+    assert.equal(ctx.lastOpenedPath.action, undefined)
+    assert.equal(fileActions[2].children[0].label, 'Editor')
+    await fileActions[2].children[0].run()
+    assert.equal(ctx.lastOpenedPath.application, 'editor')
+    await fileActions[3].run()
+    assert.equal(ctx.lastOpenedPath.action, 'reveal')
+    await act(async () => Promise.resolve())
+    assert.deepEqual(hostSettings.at(-1), { url: '/powertools/settings', efficientIO: false, bundledRules: true })
+    assert.equal(ctx.lastOpenedPath.action, 'reveal')
+    const customCssToggle = document.querySelector('[role=switch][aria-label="启用自定义样式"]')
+    await act(async () => customCssToggle.click())
+    assert.ok(document.querySelector('[aria-label="自定义 CSS 编辑器"]'))
+    await act(async () => document.querySelector('[role=switch][aria-label="启用自定义样式"]').click())
+    assert.equal(document.querySelector('[aria-label="自定义 CSS 编辑器"]'), null)
+    await act(async () => document.querySelector('[role=switch][aria-label="用户消息气泡着色"]').click())
+    await act(async () => document.querySelector('[aria-label="石墨青灰"]').click())
+    assert.match(document.querySelector('style[data-dsh-powertools-features]').textContent, /#52647a/)
     const click = async label => { const target = [...document.querySelectorAll('button')].find(e => e.textContent === label || e.getAttribute('aria-label') === label); assert.ok(target, label); await act(async () => target.click()) }
-    await click('已归档聊天')
+    await click('会话增强')
+    await click('管理')
     assert.match(document.body.textContent, /已归档/)
+    await click('‹ 设置')
     await click('常规与外观')
     await click('启用 Powertools')
     assert.equal(entries.some(e => e.options.name === 'conversation.chat.node' && e.options.key === 'user'), false)
@@ -69,6 +102,25 @@ test('settings render, archive mounts, and disabling restores native slots and s
     await act(async () => root.render(React.createElement(progress.component, common)))
     assert.equal(document.querySelector('[role=progressbar]').getAttribute('aria-valuenow'), '1')
     assert.match(document.body.textContent, /验证界面/)
+    const timing = entries.find(e => e.options.id === 'powertools.timing')
+    await act(async () => root.render(React.createElement(timing.component, { ...common, turn: 1 })))
+    const timeButton = [...document.querySelectorAll('button')].find(e => e.textContent.startsWith('模型用时'))
+    assert.ok(timeButton)
+    await act(async () => timeButton.click())
+    assert.match(document.body.textContent, /rg/)
+    assert.match(document.body.textContent, /20\.0s/)
+    await act(async () => root.render(React.createElement(main.component, { ...common, renderSlot })))
+    await click('会话增强')
+    await click('并行检索与读取')
+    await act(async () => Promise.resolve())
+    assert.equal(hostSettings.at(-1).efficientIO, true)
+    await click('内置会话规则')
+    await act(async () => Promise.resolve())
+    assert.equal(hostSettings.at(-1).bundledRules, false)
+    await click('文件右键菜单')
+    assert.equal(menuContributions.length, 0)
+    await click('文件右键菜单')
+    assert.equal(menuContributions.length, 2)
     await act(async () => root.unmount())
     effects.reverse().forEach(fn => fn())
     assert.equal(document.querySelector('style[data-dsh-powertools]'), null)

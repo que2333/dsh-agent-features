@@ -17,87 +17,154 @@ function createPowertools(require, archivePlugin, editPlugin) {
   const button = (label, onClick, props = {}) => h('button', { type: 'button', onClick, ...props }, label)
   const field = (label, value, onChange, props = {}) => h('input', { 'aria-label': label, value, onChange: e => onChange(e.target.value), ...props })
   const select = (label, value, values, onChange) => h('select', { 'aria-label': label, value, onChange: e => onChange(e.target.value) }, values.map(([v, text]) => h('option', { key: v, value: v }, text)))
-  const categories = [['general', '常规与外观'], ['sidebar', '侧栏与布局'], ['chat', '会话增强'], ['stats', '统计与进度'], ['archive', '已归档聊天']]
+  const categories = [['general', '常规与外观'], ['sidebar', '侧栏与布局'], ['chat', '会话增强'], ['stats', '统计与进度']]
   const definitions = [
-    ['general', 'enabled', '启用 Powertools', '暂停增强时保留当前设置。'],
-    ['general', 'font', '本地字体与字重', '替换界面、代码块与代码预览字体；内置终端沿用客户端字体。'],
-    ['general', 'compact', '紧凑排版', '收紧聊天行高、段落留白与工具行间距，字号跟随 DSH 设置。'],
-    ['general', 'userBubbleTint', '用户消息气泡着色', '为提问添加柔和底色，在长对话中更容易区分提问与回复。'],
-    ['general', 'bubble', '气泡颜色', '选择颜色与混合强度，预览即时更新。'],
-    ['general', 'titlebarQuickPanel', '标题栏快捷入口', '在会话标题旁打开 Powertools，无需翻找设置。'],
-    ['general', 'customCssEnabled', '自定义 CSS', '应用你填写的界面样式。关闭总开关或卸载插件会移除样式。'],
-    ['general', 'css', '样式内容', '在下方编辑并保存 CSS。'],
-    ['sidebar', 'sidebarRunningGroup', '运行中会话监控', '在工作区上方集中显示运行中、等待审批或等待回答的会话。'],
-    ['sidebar', 'keepUnread', '保留未读完成的会话', '任务结束后留在监控区，打开会话后移除。'],
-    ['sidebar', 'keepRead', '保留已读会话', '监控过的会话继续保留，可手动从监控区移除。'],
-    ['sidebar', 'sidebarProjectLimit', '每个项目默认显示会话数', '可展开查看全部会话；当前会话和运行中的会话保持可见。'],
-    ['sidebar', 'keepTurnOutline', '常驻会话大纲', '在输入框上方展开当前会话的提问目录，点击跳转到对应轮次。'],
-    ['sidebar', 'keepOverviewOpen', '保持右侧概览展开', '切换会话时继续打开右侧概览，展示上下文、Token 和耗时。'],
-    ['sidebar', 'pinOverview', '窄窗口保留概览', '窄窗口也自动展开概览，沿用 DSH 的窄屏面板布局。'],
-    ['sidebar', 'taskbarBadge', '窗口标题未读计数', '在窗口和浏览器标签标题显示未读完成数量。'],
-    ['chat', 'archiveChats', '已归档聊天', '集中查找、恢复或永久删除已归档会话。'],
-    ['chat', 'messageEdit', '消息编辑', '回复完成后编辑已发送的消息，并从该位置重新生成。'],
-    ['chat', 'responseBranch', '分支会话', '显示 DSH 原生分支按钮，从已完成轮次的最后一条回复创建分支。'],
-    ['chat', 'sessionSearch', '全文会话搜索', '在会话标题栏提供搜索入口，检索消息正文、代码与命令。'],
-    ['chat', 'pasteCollapse', '长文本粘贴为附件', '把粘贴到输入框的长纯文本转换为 .txt 附件，可在发送前移除。'],
-    ['chat', 'pasteCollapseThreshold', '长文本阈值', '达到此字符数时转为附件。'],
-    ['stats', 'tokenUnit', 'Token 计数单位', '切换 K / M / B 与中文万 / 亿。'],
-    ['stats', 'contextRing', '上下文圆环', '替换 DSH 原生上下文显示，展示占用比例及完整数值。'],
-    ['stats', 'speedStats', '速度与统计', '替换原生统计栏；生成速度基于模型实际输出 Token 与解码耗时。'],
-    ['stats', 'composerIndicatorTone', '底栏指标样式', '语义彩色或静谧灰。'],
-    ['stats', 'composerIndicatorCompact', '仅显示图标', '收起内联数字，点击指标查看完整统计。'],
-    ['stats', 'progress', '任务进度', '替换原生任务清单，显示完成比例和当前执行步骤。'],
-    ['stats', 'subagentTelemetry', '子智能体统计', '在概览中显示已加载的子智能体状态和可用的 Token 数据。'],
-    ['stats', 'timing', '每轮用时', '在回复底部显示该轮模型处理时间。'],
-    ['stats', 'turnMeta', '每轮底栏统计', '显示当前轮次的输出 Token、模型和生成速度。'],
+    ['general', '基础设置', 'enabled', '启用 Powertools', '关闭后暂停全部增强，重新开启即可恢复已保存的设置。'],
+    ['general', '常规与外观', 'font', '本地字体', '替换界面、代码块与代码预览字体及字重。'],
+    ['general', '常规与外观', 'compact', '紧凑排版', '收紧聊天行高、段落留白与工具行高，字号跟随客户端设置。'],
+    ['general', '常规与外观', 'userBubbleTint', '用户消息气泡着色', '为用户消息添加低饱和底色与细边框，便于区分提问和回复。'],
+    ['general', '常规与外观', 'titlebarQuickPanel', '标题栏快捷概览', '在会话标题栏显示 Powertools 快捷入口。'],
+    ['general', '常规与外观', 'customCssEnabled', '自定义样式 (CSS)', '本地保存自定义 CSS，启用后即时应用。'],
+    ['sidebar', '侧栏与布局', 'sidebarRunningGroup', '运行中会话监控', '在侧栏顶部显示运行中、等待审批或等待回答的会话。'],
+    ['sidebar', '侧栏与布局', 'sidebarProjectLimit', '项目默认显示会话数', '设置侧栏每个项目默认显示的会话数量。'],
+    ['sidebar', '侧栏与布局', 'taskbarBadge', '任务栏未读提醒', '后台会话完成后，在窗口标题前显示未读数字。'],
+    ['sidebar', '侧栏与布局', 'keepTurnOutline', '始终显示会话目录', '在输入框上方显示当前会话的轮次导航。'],
+    ['sidebar', '侧栏与布局', 'keepOverviewOpen', '切换会话时保持概览', '在切换不同会话时保持右侧概览面板展开。'],
+    ['sidebar', '侧栏与布局', 'pinOverview', '窄窗口固定概览面板', '窗口变窄时仍保持右侧概览面板展开。'],
+    ['chat', '会话增强', 'sessionSearch', '原生搜索支持全文检索', '使用 DSH 原生会话搜索，匹配正文、代码块和命令。'],
+    ['chat', '会话增强', 'bundledRules', '内置会话规则', '为新请求添加 Powertools 的会话统计与原生分支规则。'],
+    ['chat', '会话增强', 'responseBranch', '分支会话功能', '显示 DSH 原生分支操作，从已完成轮次创建会话分支。'],
+    ['chat', '会话增强', 'messageEdit', '消息编辑功能', '在回复完成后编辑已发送的消息并重新生成。'],
+    ['chat', '会话增强', 'fileContextMenu', '文件右键菜单', '右键文件引用可复制路径、打开文件或在文件管理器中显示。'],
+    ['chat', '会话增强', 'efficientIO', '并行检索与读取', '引导 Agent 合并互相独立的文件搜索和读取操作，减少来回调用。'],
+    ['chat', '会话增强', 'pasteCollapse', '粘贴长文本自动转为附件', '将输入框中的长纯文本粘贴转换为可移除的 .txt 附件。'],
+    ['chat', '会话增强', 'archiveChats', '已归档聊天', '管理已归档会话，可恢复或永久删除。'],
+    ['stats', '统计与进度', 'tokenUnit', 'Token 计数单位', '选择 K / M / B 或中文万 / 亿的显示方式。'],
+    ['stats', '统计与进度', 'contextRing', '上下文圆环', '在输入框旁显示上下文占用比例。'],
+    ['stats', '统计与进度', 'speedStats', '速度与统计', '替换原生统计栏，展示 Token、生成速度和耗时。'],
+    ['stats', '统计与进度', 'composerIndicatorTone', '底栏指标样式', '选择语义彩色或静谧灰。'],
+    ['stats', '统计与进度', 'composerIndicatorCompact', '仅显示图标', '折叠底栏数字，点击指标查看统计。'],
+    ['stats', '统计与进度', 'progress', '原生任务进度替换', '以 Powertools 进度栏显示当前步骤和完成比例。'],
+    ['stats', '统计与进度', 'subagentTelemetry', '子智能体上下文与统计', '在会话概览中显示子智能体状态和可用 Token 数据。'],
+    ['stats', '统计与进度', 'timing', '每轮用时', '显示每轮模型处理时间。'],
+    ['stats', '统计与进度', 'turnMeta', '每轮底栏统计', '显示每轮模型、输出 Token 和生成速度。'],
   ]
 
-  function SettingRow({ item, settings, update }) {
-    const [, key, label, description] = item
-    const [draft, setDraft] = useState(settings.customCss)
+  const valueSelect = (label, value, values, onChange, className = 'pt-field') => h('select', { 'aria-label': label, value, className, onChange: e => onChange(e.target.value) }, values.map(([v, text]) => h('option', { key: v, value: v }, text)))
+  const switchControl = (key, label, settings, update) => h('button', { type: 'button', className: 'pt-switch', role: 'switch', 'aria-checked': settings[key], 'aria-label': label, onClick: () => update({ [key]: !settings[key] }) }, h('span'))
+  const subToggle = (key, label, description, settings, update) => h('div', { className: 'pt-subrow', key }, h('div', { className: 'pt-bubble-meta' }, h('div', { className: 'pt-bubble-title' }, label), h('div', { className: 'pt-muted' }, description)), switchControl(key, label, settings, update))
+
+  function LocalFontPicker({ settings, update }) {
+    const [open, setOpen] = useState(false), [query, setQuery] = useState(''), [fonts, setFonts] = useState(null), [error, setError] = useState(''), [loading, setLoading] = useState(false)
+    const trigger = useRef(null), popup = useRef(null)
+    const loadFonts = async () => {
+      setLoading(true); setError('')
+      try {
+        if (typeof window.queryLocalFonts !== 'function') throw new Error('此客户端不支持读取本地字体。')
+        const result = await window.queryLocalFonts()
+        setFonts([...new Set(result.map(font => font.family).filter(Boolean))].sort((a, b) => a.localeCompare(b)))
+      } catch (cause) { setError(cause?.message || '读取字体失败，请检查字体访问权限后重试。') } finally { setLoading(false) }
+    }
+    useEffect(() => {
+      if (!open) return
+      const outside = event => { if (!popup.current?.contains(event.target) && !trigger.current?.contains(event.target)) setOpen(false) }
+      const escape = event => { if (event.key === 'Escape') { event.preventDefault(); setOpen(false); trigger.current?.focus() } }
+      document.addEventListener('pointerdown', outside, true); window.addEventListener('keydown', escape, true)
+      return () => { document.removeEventListener('pointerdown', outside, true); window.removeEventListener('keydown', escape, true) }
+    }, [open])
+    const visibleFonts = (fonts ?? []).filter(font => font.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
+    const choose = font => { update({ customFont: font, customFontWeight: 0 }); setOpen(false) }
+    return h('div', { className: 'pt-font-control' },
+      button(settings.customFont || '跟随客户端', async () => { setOpen(!open); if (!open && fonts === null) await loadFonts() }, { ref: trigger, className: 'pt-field', 'aria-haspopup': 'dialog', 'aria-expanded': open, 'aria-label': '本地字体' }),
+      valueSelect('字重', settings.customFontWeight, [[0, '默认字重'], [300, '细体 (300)'], [400, '常规 (400)'], [500, '中等 (500)'], [600, '半粗 (600)'], [700, '粗体 (700)']], value => update({ customFontWeight: Number(value) })),
+      open && createPortal(h('div', { ref: popup, className: 'pt-font-popup pt-popover-card', role: 'dialog', 'aria-label': '选择本地字体' },
+        h('div', { className: 'pt-bubble-head' }, h('span', { className: 'pt-muted', role: 'status' }, loading ? '正在读取字体…' : fonts ? `${visibleFonts.length} / ${fonts.length} 个字体族` : '已安装字体'),
+          h('div', { className: 'pt-css-btns' }, button('恢复默认', () => { update({ customFont: '', customFontWeight: 0 }); setOpen(false) }), button('重新读取', loadFonts, { disabled: loading }))),
+        field('搜索字体', query, setQuery, { type: 'search', placeholder: '搜索字体名称', className: 'pt-acct-input', autoFocus: true }),
+        error && h('p', { className: 'pt-error', role: 'alert' }, error),
+        h('div', { className: 'pt-font-options', role: 'listbox', 'aria-label': '已安装字体' }, loading ? h('span', { className: 'pt-muted' }, '读取中…') : visibleFonts.length ? visibleFonts.map(font => button(h(React.Fragment, null, h('span', { style: { fontFamily: JSON.stringify(font) } }, font), font === settings.customFont && h('span', { 'aria-hidden': true }, '✓')), () => choose(font), { key: font, role: 'option', 'aria-selected': font === settings.customFont, className: 'pt-font-option' })) : h('span', { className: 'pt-muted' }, fonts ? '没有匹配的字体' : '允许访问本地字体后可在此搜索'))), document.body))
+  }
+
+  function BubblePanel({ settings, update }) {
+    const presets = [['slate', '#52647a', '石墨青灰'], ['ocean', '#2f6fb8', '静谧海蓝'], ['sage', '#3d7a64', '松雾青绿'], ['sand', '#9a6b3c', '暖砂米棕'], ['plum', '#6f5a8e', '暮色灰紫']]
+    const color = settings.userBubblePreset === 'accent' ? 'var(--primary)' : settings.userBubblePreset === 'custom' ? settings.userBubbleColor : (presets.find(([key]) => key === settings.userBubblePreset)?.[1] ?? 'var(--primary)')
+    const choose = (preset, userBubbleColor = settings.userBubbleColor) => update({ userBubblePreset: preset, userBubbleColor })
+    return h('div', { className: 'pt-bubble-panel', 'data-testid': 'agy-setting-row-userBubbleColor' },
+      h('div', { className: 'pt-bubble-head' }, h('div', { className: 'pt-bubble-meta' }, h('div', { className: 'pt-bubble-title' }, '气泡颜色'), h('div', { className: 'pt-muted' }, '选择聊天中用户消息气泡的配色方案。')),
+        h('div', { className: 'pt-bubble-controls', role: 'group', 'aria-label': '气泡颜色' },
+          button(h(React.Fragment, null, h('i', { className: 'pt-bubble-dot', style: { background: 'var(--primary)' } }), '强调色'), () => choose('accent'), { className: 'pt-bubble-pill', 'aria-pressed': settings.userBubblePreset === 'accent' }),
+          h('span', { className: 'pt-bubble-divider', 'aria-hidden': true }),
+          h('div', { className: 'pt-bubble-swatches' }, presets.map(([key, swatch, label]) => button('', () => choose(key), { key, className: 'pt-bubble-swatch', title: label, 'aria-label': label, 'aria-pressed': settings.userBubblePreset === key, style: { '--pt-swatch': swatch } }))),
+          h('span', { className: 'pt-bubble-divider', 'aria-hidden': true }),
+          h('label', { className: 'pt-bubble-pill', 'aria-pressed': settings.userBubblePreset === 'custom' }, h('i', { className: 'pt-bubble-dot', style: { background: settings.userBubbleColor } }), '自定义', field('自定义气泡颜色', settings.userBubbleColor, value => choose('custom', value.toUpperCase()), { type: 'color' })))),
+      h('div', { className: 'pt-bubble-strength-row' }, h('span', { className: 'pt-bubble-strength-label' }, '混合强度'), field('混合强度', settings.userBubbleStrength, value => update({ userBubbleStrength: Number(value) }), { type: 'range', min: 10, max: 100, step: 5 }), h('span', null, settings.userBubbleStrength === 100 ? '100% 实色' : `${settings.userBubbleStrength}%`)),
+      h('div', { className: 'pt-bubble-stage' }, h('span', { className: 'pt-bubble-preview', style: { '--pt-preview-tint': color, '--pt-preview-bg': `${settings.userBubbleStrength}%`, '--pt-preview-border': `${Math.min(100, settings.userBubbleStrength + 16)}%` } }, '帮我检查一下这段实现有没有边界问题')))
+  }
+
+  function CssEditor({ settings, update }) {
+    const [expanded, setExpanded] = useState(settings.customCssEnabled), [draft, setDraft] = useState(settings.customCss), [feedback, setFeedback] = useState('')
+    const dirty = draft !== settings.customCss
+    const save = value => { update({ customCss: value }); setDraft(value); setFeedback(value ? '自定义样式已保存并生效' : '自定义样式已清空') }
+    useEffect(() => { if (!dirty) setDraft(settings.customCss) }, [settings.customCss])
+    return h(React.Fragment, null,
+      h('div', { className: 'pt-css-actions' }, settings.customCss && h('span', { className: 'pt-proxy-cand-tag' }, `${new Blob([draft]).size} B`),
+        settings.customCssEnabled && button(expanded ? '收起' : '编辑', () => setExpanded(!expanded)), switchControl('customCssEnabled', '启用自定义样式', settings, patch => { update(patch); setExpanded(patch.customCssEnabled) })),
+      settings.customCssEnabled && expanded && h('div', { className: 'pt-bubble-panel', 'data-testid': 'agy-setting-row-customCssEditor' },
+        h('div', { className: 'pt-css-bar' }, h('code', { className: 'pt-css-path' }, 'DSH 本地设置 · custom.css'), button('复制 AI 定制提示词', async () => { try { await navigator.clipboard.writeText('请编辑 DSH Powertools 设置中的自定义 CSS，先保留现有规则，再按我的描述追加样式。'); setFeedback('已复制 AI 定制提示词') } catch { setFeedback('复制失败，请重试') } })),
+        h('textarea', { className: 'pt-css-editor', 'aria-label': '自定义 CSS 编辑器', value: draft, onChange: event => { setDraft(event.target.value); setFeedback('') }, rows: 8, spellCheck: false, maxLength: 50000, onKeyDown: event => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') { event.preventDefault(); if (dirty) save(draft) } } }),
+        h('div', { className: 'pt-css-actions' }, h('span', { className: 'pt-muted' }, `${new Blob([draft]).size} B / 50 KB${dirty ? ' (未保存)' : ''}`), h('div', { className: 'pt-css-btns' }, button('重新读取', () => { setDraft(settings.customCss); setFeedback('已重新读取设置') }), button('清空', () => { setDraft(''); save('') }, { disabled: !draft }), button(dirty ? '保存并应用' : '保存', () => save(draft), { disabled: !dirty }))),
+        feedback && h('div', { className: 'pt-css-hint', role: 'status' }, feedback), h('div', { className: 'pt-css-hint' }, '关闭 CSS 开关可立即停用自定义样式。')))
+  }
+
+  function SettingRow({ item, settings, update, openArchive }) {
+    const [category, section, key, label, description] = item
     let control
-    if (typeof DEFAULTS[key] === 'boolean') control = h('button', { type: 'button', className: 'pt-switch', role: 'switch', 'aria-checked': settings[key], 'aria-label': label, onClick: () => update({ [key]: !settings[key] }) }, h('span'))
-    else if (key === 'font') control = h('div', { className: 'pt-controls' },
-      field('字体名称', settings.customFont, value => update({ customFont: value }), { list: 'pt-fonts', placeholder: '跟随客户端', maxLength: 128 }),
-      h('datalist', { id: 'pt-fonts' }, ['Microsoft YaHei UI', 'Segoe UI', 'Inter', 'Noto Sans SC', 'PingFang SC', 'Arial', 'Consolas'].map(font => h('option', { key: font, value: font }))),
-      select('字重', settings.customFontWeight, [[0, '字重 默认'], [300, '细体 300'], [400, '常规 400'], [500, '中等 500'], [600, '半粗 600'], [700, '粗体 700']], value => update({ customFontWeight: Number(value) })))
-    else if (key === 'bubble') control = h('div', { className: 'pt-controls' },
-      ...['#2f75c3', '#52657a', '#3d7c69', '#9b6a37', '#725889'].map(color => button('', () => update({ userBubbleColor: color, userBubbleTint: true }), { key: color, className: 'pt-swatch', 'aria-label': `气泡颜色 ${color}`, 'aria-pressed': settings.userBubbleColor === color, style: { background: color } })),
-      field('自定义气泡颜色', settings.userBubbleColor, value => update({ userBubbleColor: value }), { type: 'color' }),
-      field('气泡混合强度', settings.userBubbleStrength, value => update({ userBubbleStrength: Number(value) }), { type: 'range', min: 10, max: 100 }), h('span', null, `${settings.userBubbleStrength}%`))
-    else if (key === 'sidebarProjectLimit') control = select(label, settings[key], [[0, '跟随 DSH'], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6'], [10, '10'], [-1, '全部']], value => update({ [key]: Number(value) }))
-    else if (key === 'tokenUnit') control = select(label, settings[key], [['compact', 'K / M / B'], ['zh', '万 / 亿']], value => update({ [key]: value }))
-    else if (key === 'composerIndicatorTone') control = select(label, settings[key], [['semantic', '语义彩色'], ['muted', '静谧灰']], value => update({ [key]: value }))
-    else if (key === 'pasteCollapseThreshold') control = field(label, settings[key], value => update({ [key]: Number(value) }), { type: 'number', min: 200, max: 100000, step: 100 })
-    else if (key === 'css') control = h('div', { className: 'pt-css-editor' }, h('textarea', { 'aria-label': '自定义 CSS 内容', value: draft, onChange: e => setDraft(e.target.value), rows: 5, spellCheck: false, placeholder: '.pt-panel { ... }' }), button('保存 CSS', () => update({ customCss: draft })))
-    return h('div', { className: `pt-setting${key === 'css' ? ' pt-setting-stack' : ''}`, 'data-setting': key }, h('div', { className: 'pt-setting-copy' }, h('div', { className: 'pt-label' }, label), h('div', { className: 'pt-muted' }, description)), h('div', { className: 'pt-setting-control' }, control))
+    if (key === 'font') control = h(LocalFontPicker, { settings, update })
+    else if (key === 'customCssEnabled') control = h(CssEditor, { settings, update })
+    else if (key === 'archiveChats') control = h('div', { className: 'pt-composite-control' }, switchControl(key, label, settings, update), button('管理', openArchive, { disabled: !settings.enabled || !settings.archiveChats, className: 'pt-field' }))
+    else if (typeof DEFAULTS[key] === 'boolean') control = switchControl(key, label, settings, update)
+    else if (key === 'sidebarProjectLimit') control = valueSelect(label, settings[key], [[0, '默认 (6)'], [1, '1 条'], [2, '2 条'], [3, '3 条'], [4, '4 条'], [5, '5 条'], [10, '10 条'], [-1, '全部展开']], value => update({ [key]: Number(value) }))
+    else if (key === 'tokenUnit') control = valueSelect(label, settings[key], [['compact', 'K / M / B (国际通用)'], ['zh', '万 / 亿 (中文计数)']], value => update({ [key]: value }))
+    else if (key === 'composerIndicatorTone') control = valueSelect(label, settings[key], [['semantic', '语义彩色'], ['muted', '静谧灰']], value => update({ [key]: value }))
+    else if (key === 'pasteCollapseThreshold') control = valueSelect(label, settings[key], [[1000, '1000 字符'], [2000, '2000 字符'], [4000, '4000 字符'], [8000, '8000 字符']], value => update({ [key]: Number(value) }))
+    let nested = null
+    if (key === 'userBubbleTint' && settings.userBubbleTint) nested = h(BubblePanel, { settings, update })
+    if (key === 'sidebarRunningGroup' && settings.sidebarRunningGroup) nested = h('div', { className: 'pt-nested' }, subToggle('keepUnread', '在顶部分组保留未读会话', '会话完成后保留未读项目，打开查看后自动移出。', settings, update), subToggle('keepRead', '在顶部分组保留已查看会话', '已查看的会话保留在监控分组，可手动移除。', settings, update))
+    if (key === 'pasteCollapse' && settings.pasteCollapse) nested = h('div', { className: 'pt-nested' }, h('div', { className: 'pt-subrow' }, h('div', { className: 'pt-bubble-meta' }, h('div', { className: 'pt-bubble-title' }, '触发阈值'), h('div', { className: 'pt-muted' }, '粘贴纯文本达到该字符数时自动转为 .txt 附件。')), valueSelect('触发阈值', settings.pasteCollapseThreshold, [[1000, '1000 字符'], [2000, '2000 字符'], [4000, '4000 字符'], [8000, '8000 字符']], value => update({ pasteCollapseThreshold: Number(value) }), 'pt-field')))
+    if (key === 'timing' && settings.timing) nested = h('div', { className: 'pt-nested' }, subToggle('toolDetails', '点击用时展开工具', '点击每轮用时标签展开或收起工具调用详情。', settings, update))
+    return h('div', { className: `pt-setting${nested ? ' pt-setting-has-nested' : ''}`, 'data-setting': key, 'data-category': category },
+      h('div', { className: 'pt-setting-main' }, h('div', { className: 'pt-setting-copy' }, h('div', { className: 'pt-label' }, label), h('div', { className: 'pt-muted' }, description)), h('div', { className: 'pt-setting-control' }, control)),
+      nested)
   }
 
   function SettingsPanel(props) {
     const settings = useSettings()
-    const [page, setPage] = useState('general')
-    const [query, setQuery] = useState('')
-    const [error, setError] = useState('')
-    const [confirmReset, setConfirmReset] = useState(false)
+    const [page, setPage] = useState('general'), [query, setQuery] = useState(''), [error, setError] = useState(''), [confirmReset, setConfirmReset] = useState(false)
     useEffect(() => { changePage = setPage; return () => { changePage = () => {} } }, [])
-    const update = patch => { try { store.update(patch); setError('') } catch { setError('设置未保存：浏览器存储不可用。请检查存储空间后重试。') } }
-    const items = definitions.filter(item => query.trim() ? `${item[2]} ${item[3]}`.toLowerCase().includes(query.trim().toLowerCase()) : item[0] === page)
+    const update = patch => { try { store.update(patch); setError('') } catch { setError('设置未保存：客户端本地存储不可用，请检查存储空间后重试。') } }
+    const normalizedQuery = query.trim().toLocaleLowerCase()
+    const matches = definitions.filter(item => !normalizedQuery ? item[0] === page : item.slice(1).join(' ').toLocaleLowerCase().includes(normalizedQuery))
+    const groups = [...new Set(matches.map(item => `${item[0]}\u0000${item[1]}`))]
+    const openArchive = () => { if (settings.enabled && settings.archiveChats) { setPage('archive'); setQuery('') } }
+    const searchInput = h('div', { className: 'pt-search pt-settings-search' }, h(SearchIcon, { 'aria-hidden': true }), field('搜索设置', query, setQuery, { placeholder: '搜索设置…', type: 'search', onKeyDown: event => { if (event.key === 'Escape' && query) setQuery('') } }), query && button('×', () => setQuery(''), { className: 'pt-settings-search-clear', 'aria-label': '清除搜索' }))
     return h('div', { className: 'pt-panel', 'data-testid': 'powertools-settings' },
-      h('header', { className: 'pt-heading' }, h('div', null, h('h1', null, 'Powertools'), h('p', { className: 'pt-muted' }, '调整你的 DSH 工作空间')), h('span', { className: 'pt-version' }, 'dsh-powertools · 2.0.0')),
-      h('div', { className: 'pt-toolbar' }, h('nav', { className: 'pt-tabs', 'aria-label': 'Powertools 设置分类' }, categories.map(([id, label]) => button(label, () => { setPage(id); setQuery('') }, { key: id, 'aria-current': page === id && !query ? 'page' : undefined, disabled: id === 'archive' && (!settings.enabled || !settings.archiveChats) }))), h('div', { className: 'pt-search' }, h(SearchIcon), field('搜索设置', query, setQuery, { placeholder: '搜索设置…', type: 'search' }))),
+      h('header', { className: 'pt-heading' }, h('h1', null, 'Powertools')),
+      h('div', { className: 'pt-settings-nav' }, page === 'archive' ? h('div', { className: 'pt-archive-nav' }, button('‹ 设置', () => setPage('chat'), { className: 'pt-tab' }), h('strong', null, '已归档聊天')) : h('nav', { className: 'pt-tabs', role: 'tablist', 'aria-label': '设置分类' }, categories.map(([id, label]) => button(label, () => { setPage(id); setQuery('') }, { key: id, className: 'pt-tab', role: 'tab', 'aria-selected': page === id && !normalizedQuery, 'aria-current': page === id && !normalizedQuery ? 'page' : undefined }))), searchInput),
       error && h('div', { className: 'pt-error', role: 'alert' }, error),
-      !settings.enabled && h('div', { className: 'pt-notice' }, '增强已暂停，当前设置已保留。'),
-      page === 'archive' && !query
-        ? settings.enabled && settings.archiveChats ? props.renderSlot('powertools.archive', {}) : h('p', { className: 'pt-empty' }, '启用已归档聊天后可在这里管理会话。')
-        : h('div', { className: 'pt-card' }, items.length ? items.map(item => h(SettingRow, { key: item[1], item, settings, update })) : h('p', { className: 'pt-empty' }, '没有找到匹配的设置')),
-      page === 'general' && !query && h('div', { className: 'pt-bubble-preview' }, h('span', { style: settings.userBubbleTint ? { background: `color-mix(in srgb, ${settings.userBubbleColor} ${settings.userBubbleStrength}%, transparent)`, borderColor: settings.userBubbleColor } : {} }, '帮我检查一下这段实现有没有边界问题')),
-      h('footer', { className: 'pt-footer' }, h('span', null, '设置在当前客户端自动保存并即时生效'), confirmReset ? h('div', { className: 'pt-controls' }, h('span', null, '恢复全部默认设置？'), button('确认重置', () => { update(DEFAULTS); setConfirmReset(false) }), button('取消', () => setConfirmReset(false))) : button('恢复默认', () => setConfirmReset(true))))
+      !settings.enabled && page !== 'archive' && h('div', { className: 'pt-notice' }, '增强已暂停，当前设置已保留。'),
+      page === 'archive' ? settings.enabled && settings.archiveChats ? props.renderSlot('powertools.archive', {}) : h('p', { className: 'pt-empty' }, '启用已归档聊天后可在这里管理会话。') :
+        h('div', { className: 'pt-settings-panel' }, groups.length ? groups.map(group => {
+          const [category, section] = group.split('\u0000')
+          return h('section', { className: 'pt-settings-section', key: group }, h('h2', null, section), h('div', { className: 'pt-card', 'data-section': section }, matches.filter(item => item[0] === category && item[1] === section).map(item => h(SettingRow, { key: item[2], item, settings, update, openArchive }))))
+        }) : h('div', { className: 'pt-empty', role: 'status' }, '未找到匹配的设置项')),
+      page !== 'archive' && h('footer', { className: 'pt-footer' }, h('span', null, '设置自动保存在当前客户端并即时生效'), button('恢复默认', () => setConfirmReset(true))),
+      confirmReset && createPortal(h('div', { className: 'pt-modal-backdrop', onMouseDown: event => { if (event.target === event.currentTarget) setConfirmReset(false) } }, h('section', { className: 'pt-modal-card', role: 'alertdialog', 'aria-modal': true, 'aria-labelledby': 'pt-reset-title', 'aria-describedby': 'pt-reset-description' }, h('h2', { id: 'pt-reset-title' }, '恢复全部默认设置？'), h('p', { id: 'pt-reset-description', className: 'pt-muted' }, '所有 Powertools 开关和外观选项将恢复默认值。此操作不会删除会话或其他 DSH 数据。'), h('div', { className: 'pt-modal-actions' }, button('取消', () => setConfirmReset(false)), button('恢复默认', () => { update(DEFAULTS); setConfirmReset(false); setPage('general') }, { className: 'pt-primary-button' })))), document.body))
   }
 
   function StatContent({ pressure, usage, stats, settings }) {
     const reading = contextReading(pressure), tokens = usageReading(usage), speed = speedReading(stats)
     const fmt = v => formatTokens(v, settings.tokenUnit)
-    const rows = [['上下文', reading ? `${fmt(reading.used)} / ${fmt(reading.total)} · ${reading.percent}%` : '暂无上下文数据'], ['输入 Token', tokens ? fmt(tokens.input) : '—'], ['输出 Token', tokens ? fmt(tokens.output) : '—'], ['缓存命中', tokens?.cache == null ? '—' : `${tokens.cache.toFixed(1)}%`], ['生成速度', speed == null ? '—' : `${speed.toFixed(1)} tok/s`], ['模型总耗时', duration(stats?.llmMs)], ['工具总耗时', duration(stats?.toolMs)], ['平均首 Token', stats?.ttftSteps > 0 ? duration(stats.ttftMs / stats.ttftSteps) : '—'], ['已完成轮次 / 请求', stats ? `${stats.turns} / ${stats.steps}` : '—']]
+    const rows = [['上下文', reading ? `${fmt(reading.used)} / ${fmt(reading.total)} (${reading.percent}%)` : '暂无上下文数据'], ['输入 Token', tokens ? fmt(tokens.input) : '—'], ['输出 Token', tokens ? fmt(tokens.output) : '—'], ['缓存命中', tokens?.cache == null ? '—' : `${tokens.cache.toFixed(1)}%`], ['生成速度', speed == null ? '—' : `${speed.toFixed(1)} tok/s`], ['模型总耗时', duration(stats?.llmMs)], ['工具总耗时', duration(stats?.toolMs)], ['平均首 Token', stats?.ttftSteps > 0 ? duration(stats.ttftMs / stats.ttftSteps) : '—'], ['已完成轮次 / 请求', stats ? `${stats.turns} / ${stats.steps}` : '—']]
     return h('dl', { className: 'pt-metrics' }, rows.map(([key, value]) => h('div', { key }, h('dt', null, key), h('dd', null, value))))
   }
 
@@ -127,7 +194,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
     const pressure = props.useProjection('contextPressure'), usage = props.useProjection('tokenUsage'), stats = props.useProjection('sessionStats')
     const list = props.useSessions(s => s)
     const children = Object.values(list.byId ?? {}).filter(s => s.origin === 'subagent' && (s.parentSessionId === props.sessionId || s.parentId === props.sessionId))
-    return h('section', { className: 'pt-side-overview' }, h('h2', null, '会话概览'), h(StatContent, { pressure, usage, stats, settings }), settings.subagentTelemetry && children.length > 0 && h('div', { className: 'pt-children' }, h('strong', null, '子智能体'), children.map(child => h('div', { key: child.id }, h('span', null, child.title || child.id), ' · ', child.running ? '运行中' : '空闲', ' · ', formatTokens(child.projectionValues?.tokenUsage?.outputTokens, settings.tokenUnit), ' 输出 Token'))))
+    return h('section', { className: 'pt-side-overview' }, h('h2', null, '会话概览'), h(StatContent, { pressure, usage, stats, settings }), settings.subagentTelemetry && children.length > 0 && h('div', { className: 'pt-children' }, h('strong', null, '子智能体'), children.map(child => h('div', { key: child.id }, h('span', null, child.title || child.id), ' / ', child.running ? '运行中' : '空闲', ' / ', formatTokens(child.projectionValues?.tokenUsage?.outputTokens, settings.tokenUnit), ' 输出 Token'))))
   }
 
   function OverviewPresence({ sessionId }) {
@@ -148,11 +215,12 @@ function createPowertools(require, archivePlugin, editPlugin) {
       const node = document.querySelector(`[data-chat-anchor-key="${CSS.escape(entry.anchorKey)}"]`) ?? document.querySelector(`[data-chat-turn="${entry.turn}"]`)
       if (node) node.scrollIntoView({ block: 'center', behavior: 'instant' })
     }
-    return h('details', { className: 'pt-outline', open, onToggle: e => setOpen(e.currentTarget.open) }, h('summary', null, `会话大纲 · ${entries.length}`), h('div', { className: 'pt-outline-items' }, entries.map((entry, i) => button(`${i + 1}. ${entry.prompt || entry.response || '会话轮次'}`, () => jump(entry), { key: entry.anchorKey || i, title: entry.prompt }))))
+    return h('details', { className: 'pt-outline', open, onToggle: e => setOpen(e.currentTarget.open) }, h('summary', null, `会话大纲 (${entries.length})`), h('div', { className: 'pt-outline-items' }, entries.map((entry, i) => button(`${i + 1}. ${entry.prompt || entry.response || '会话轮次'}`, () => jump(entry), { key: entry.anchorKey || i, title: entry.prompt }))))
   }
 
   function TurnMetrics({ useChat, turn }) {
     const settings = useSettings()
+    const [expanded, setExpanded] = useState(false)
     const nodes = useChat(s => s.legacy.nodes)
     const steps = nodes.filter(node => node.kind === 'assistant' && node.turn === (typeof turn === 'object' ? turn.turn : turn))
     if (!steps.length) return null
@@ -164,7 +232,14 @@ function createPowertools(require, archivePlugin, editPlugin) {
     const decodeTokens = decodeSteps.reduce((sum,n) => sum + n.usage.outputTokens, 0)
     const speed = speedReading({ decodeMs, decodeTokens })
     const models = [...new Set(steps.map(n => n.requestConfig?.model).filter(Boolean))].join(', ')
-    return h('div', { className: 'pt-turn-meta' }, settings.timing && timed.length > 0 && `模型用时 ${duration(ms)}`, settings.turnMeta && h('span', null, [models, `${formatTokens(output, settings.tokenUnit)} 输出 Token`, speed == null ? '' : `${speed.toFixed(1)} tok/s`].filter(Boolean).join(' · ')))
+    const firstSeq = Math.min(...steps.map(node => node.seq)), lastSeq = Math.max(...steps.map(node => node.seq))
+    const tools = settings.toolDetails ? nodes.filter(node => node.kind === 'tool-result' && node.seq >= firstSeq && node.seq <= lastSeq) : []
+    return h('div', { className: 'pt-turn-meta' },
+      settings.timing && timed.length > 0 && (settings.toolDetails && tools.length
+        ? button(`模型用时 ${duration(ms)}`, () => setExpanded(!expanded), { className: 'pt-turn-time', 'aria-expanded': expanded })
+        : h('span', null, `模型用时 ${duration(ms)}`)),
+      settings.turnMeta && h('span', null, [models, `${formatTokens(output, settings.tokenUnit)} 输出 Token`, speed == null ? '' : `${speed.toFixed(1)} tok/s`].filter(Boolean).join(' / ')),
+      expanded && tools.length > 0 && h('ul', { className: 'pt-tool-details' }, tools.map(node => h('li', { key: node.seq }, h('span', null, node.call?.name || node.name || '工具调用'), h('span', null, node.callTime == null ? '—' : duration(Math.max(0, node.time - node.callTime)))))))
   }
 
   function SearchPanel() {
@@ -225,7 +300,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
   }
 
   return {
-    inject: ['slots', 'layout', 'locale', 'sessions', 'workspaces', 'uiWorkspace', 'sidebarRight', 'sidebarRightTabs'],
+    inject: ['slots', 'layout', 'locale', 'sessions', 'workspaces', 'uiWorkspace', 'sidebarRight', 'sidebarRightTabs', '@deepseek-ai/dsh-client-ui-context-menu', '@deepseek-ai/dsh-api-session-controller'],
     apply(ctx) {
       context = ctx
       ctx.effect(() => {
@@ -233,9 +308,26 @@ function createPowertools(require, archivePlugin, editPlugin) {
         const featureStyle = document.createElement('style'); featureStyle.dataset.dshPowertoolsFeatures = ''; document.head.append(featureStyle)
         const syncStyle = () => { featureStyle.textContent = featureCss(store.getSnapshot(), ctx.locale.bind('chat')('message.branch')) }
         syncStyle(); const unsubscribe = store.subscribe(syncStyle)
+        let lastEfficientIO = null
+        const syncHostEnhancements = () => {
+          const settings = store.getSnapshot()
+          const settingsKey = `${settings.enabled && settings.efficientIO}:${settings.enabled && settings.bundledRules}`
+          if (settingsKey === lastEfficientIO) return
+          lastEfficientIO = settingsKey
+          void fetch('/powertools/settings', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', 'x-dsh-powertools': '1' },
+            body: JSON.stringify({
+              efficientIO: settings.enabled && settings.efficientIO,
+              bundledRules: settings.enabled && settings.bundledRules,
+            }),
+          }).catch(() => {})
+        }
+        syncHostEnhancements()
+        const unsubscribeHost = store.subscribe(syncHostEnhancements)
         const storage = e => { if (e.key === store.key) store.receive(e.newValue) }; window.addEventListener('storage', storage)
         const cleanupDom = installDomEnhancements(store, ctx)
-        return () => { unsubscribe(); cleanupDom(); window.removeEventListener('storage', storage); featureStyle.remove(); style.remove() }
+        return () => { unsubscribe(); unsubscribeHost(); cleanupDom(); window.removeEventListener('storage', storage); featureStyle.remove(); style.remove() }
       }, 'powertools: presentation lifetime')
       ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: PANEL, children: { 'powertools.archive': { kind: 'single', scope: 'root' } } }, SettingsPanel))
       ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({ name: 'sidebar.panellist', id: PANEL, order: 15, label: 'Powertools' }, props => h(Icon, { width: props.size, height: props.size })))
@@ -273,6 +365,46 @@ function createPowertools(require, archivePlugin, editPlugin) {
         control('quick', on('titlebarQuickPanel'), () => slot('conversation.session.header.utilities', 'powertools.quick', () => button(h(Icon), () => openPanel(), { className: 'pt-icon-button', title: 'Powertools', 'aria-label': 'Powertools' })))
         control('searchPage', on('sessionSearch'), () => ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: 'powertools.search' }, SearchPanel)))
         control('search', on('sessionSearch'), () => slot('conversation.session.header.utilities', 'powertools.search', () => button(h(SearchIcon), () => ctx.layout.selectPanel('powertools.search'), { className: 'pt-icon-button', title: '全文搜索会话', 'aria-label': '全文搜索会话' })))
+        control('fileContextMenu', on('fileContextMenu') && !!ctx.contextMenus, () => {
+          const register = (target, id) => ctx.contextMenus.register({
+            id, target, order: 60,
+            resolve: async value => {
+              const actions = [
+                { id: 'copy-path', label: '复制文件路径', run: async () => {
+                await navigator.clipboard.writeText(value.path)
+                ctx.contextMenus.notify('文件路径已复制', true)
+                } },
+                { id: 'open-file', label: '打开文件', run: async () => {
+                const result = await ctx.remote.session.openWorkspacePath({ path: value.path })
+                if (result?.opened !== true) throw new Error('无法打开此文件')
+                } },
+                { id: 'reveal-path', label: '在文件管理器中显示', separatorBefore: true, run: async () => {
+                const result = await ctx.remote.session.openWorkspacePath({ path: value.path, action: 'reveal' })
+                if (result?.opened !== true) throw new Error('无法在文件管理器中显示此路径')
+                } },
+              ]
+              if (target === 'file') {
+                try {
+                  const applications = await ctx.remote.session.workspacePathApplications({ path: value.path })
+                  if (applications.length) actions.splice(2, 0, {
+                    id: 'open-with', label: '用其他应用打开', children: applications.map(application => ({
+                      id: `open-with-${application.id}`,
+                      label: application.name,
+                      run: async () => {
+                        const result = await ctx.remote.session.openWorkspacePath({ path: value.path, application: application.id })
+                        if (result?.opened !== true) throw new Error(`无法使用 ${application.name} 打开此文件`)
+                      },
+                    })),
+                  })
+                } catch { /* The default opener remains available if application discovery is unsupported. */ }
+              }
+              return actions
+            },
+          })
+          const file = register('file', 'powertools.file-actions')
+          const directory = register('directory', 'powertools.directory-actions')
+          return () => { file(); directory() }
+        })
       }
       ctx.effect(() => { sync(); const unsubscribe = store.subscribe(sync); return () => { unsubscribe(); for (const dispose of features.values()) dispose?.(); features.clear(); if ([PANEL, 'powertools.search'].includes(ctx.layout.panelInfo.getSnapshot().activePanelId)) ctx.layout.selectPanel(null) } }, 'powertools: feature registrations')
     },

@@ -5,15 +5,16 @@ window.__ModuleLoader__.load({
 // Pure settings and telemetry helpers, shared by the client build and tests.
 const DEFAULTS = Object.freeze({
   enabled: true, customFont: '', customFontWeight: 0, compact: true,
-  userBubbleTint: false, userBubbleColor: '#2f75c3', userBubbleStrength: 20,
+  userBubbleTint: false, userBubblePreset: 'accent', userBubbleColor: '#2f75c3', userBubbleStrength: 20,
   customCssEnabled: false, customCss: '', titlebarQuickPanel: false,
   sidebarRunningGroup: true, keepUnread: true, keepRead: false,
   sidebarProjectLimit: 0, keepTurnOutline: true, keepOverviewOpen: false,
   pinOverview: false, taskbarBadge: true,
   archiveChats: true, messageEdit: true, responseBranch: true, sessionSearch: true,
+  fileContextMenu: true, efficientIO: false, bundledRules: true,
   pasteCollapse: false, pasteCollapseThreshold: 2000,
   contextRing: true, speedStats: true, progress: true, subagentTelemetry: true,
-  timing: true, turnMeta: false, tokenUnit: 'compact',
+  timing: true, toolDetails: true, turnMeta: false, tokenUnit: 'compact',
   composerIndicatorTone: 'semantic', composerIndicatorCompact: false,
 })
 
@@ -25,6 +26,7 @@ function normalizeSettings(input = {}) {
   }
   if (typeof input.customFont === 'string') result.customFont = input.customFont.replace(/[\x00-\x1f<>;{}]/g, '').slice(0, 128).trim()
   if ([0, 300, 400, 500, 600, 700].includes(input.customFontWeight)) result.customFontWeight = input.customFontWeight
+  if (['accent', 'slate', 'ocean', 'sage', 'sand', 'plum', 'custom'].includes(input.userBubblePreset)) result.userBubblePreset = input.userBubblePreset
   if (/^#[\da-f]{6}$/i.test(input.userBubbleColor ?? '')) result.userBubbleColor = input.userBubbleColor
   for (const [key, min, max] of [['userBubbleStrength', 10, 100], ['pasteCollapseThreshold', 200, 100000]]) {
     if (Number.isFinite(input[key])) result[key] = Math.min(max, Math.max(min, Math.round(input[key])))
@@ -86,7 +88,7 @@ function speedReading(stats) {
     ? stats.decodeTokens / (stats.decodeMs / 1000) : null
 }
 
-const UI_CSS = ".pt-panel{--pt-bg:var(--dsw-alias-bg-base,#fff);--pt-soft:var(--dsw-alias-bg-module-platform,#f5f6f8);--pt-line:var(--dsw-alias-border-l2,#e2e4e9);--pt-text:var(--dsw-alias-label-primary,#18202c);--pt-muted:var(--dsw-alias-label-secondary,#6b7280);--pt-accent:#2864ed;box-sizing:border-box;height:100%;overflow:auto;padding:34px clamp(18px,4vw,54px) 24px;background:var(--pt-bg);color:var(--pt-text);font:inherit;container-type:inline-size}\n.pt-panel *, .pt-stats *, .pt-monitor *{box-sizing:border-box}\n.pt-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:26px}.pt-heading h1,.pt-panel>h1{font-size:26px;font-weight:650;letter-spacing:-.6px;margin:0 0 6px}.pt-heading p{margin:0}.pt-muted{color:var(--pt-muted,var(--dsw-alias-label-secondary,#717785));font-size:12px;line-height:1.55}.pt-version{font-size:11px;color:var(--pt-muted);white-space:nowrap}\n.pt-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}.pt-tabs{display:flex;flex-wrap:wrap;padding:3px;border:1px solid var(--pt-line);border-radius:10px;background:var(--pt-soft);gap:2px}.pt-tabs button{border:0!important;padding:7px 12px!important;background:transparent!important;border-radius:7px!important;font-size:12px}.pt-tabs button[aria-current]{background:var(--pt-bg)!important;box-shadow:0 1px 3px #00000012}.pt-tabs button:disabled{opacity:.45;cursor:default}\n.pt-panel button,.pt-panel input,.pt-panel select,.pt-panel textarea{font:inherit;color:inherit}.pt-panel button{cursor:pointer;border:1px solid var(--pt-line);border-radius:8px;padding:6px 12px;background:var(--pt-soft)}.pt-panel button:hover{filter:brightness(.97)}.pt-panel button:focus-visible,.pt-panel input:focus-visible,.pt-panel select:focus-visible,.pt-panel textarea:focus-visible{outline:2px solid var(--pt-accent);outline-offset:3px}.pt-panel input,.pt-panel select,.pt-panel textarea{background:var(--pt-soft);border:1px solid var(--pt-line);border-radius:8px;padding:6px 10px;font-size:12px;max-width:100%}.pt-panel select{border-radius:20px}.pt-panel input[type=color]{width:30px;height:28px;padding:2px}.pt-panel input[type=range]{width:110px;padding:0;accent-color:var(--pt-accent)}.pt-panel input[type=number]{width:100px}.pt-controls{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px}.pt-controls>input:not([type]){width:170px}\n.pt-search{display:flex;align-items:center;background:var(--pt-soft);border-radius:24px;padding:0 12px;min-width:190px}.pt-search svg{width:14px;height:14px;color:var(--pt-muted)}.pt-search input{border:0;background:transparent;width:160px;padding:9px 8px}.pt-card{border:1px solid var(--pt-line);border-radius:13px;overflow:hidden}.pt-setting{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;gap:24px;min-height:76px}.pt-setting+.pt-setting{border-top:1px solid var(--pt-line)}.pt-label{font-size:14px;line-height:1.4;margin-bottom:3px}.pt-setting-copy{min-width:0;flex:1}.pt-setting-control{flex-shrink:0;max-width:53%}.pt-switch{width:40px;height:23px;padding:3px!important;border:0!important;border-radius:20px!important;background:#bec3ce!important;display:flex;align-items:center}.pt-switch span{width:17px;height:17px;background:#fff;border-radius:50%;box-shadow:0 1px 2px #0002}.pt-switch[aria-checked=true]{background:var(--pt-accent)!important}.pt-switch[aria-checked=true] span{margin-left:17px}.pt-swatch{width:23px;height:23px;border-radius:50%!important;padding:0!important;border:2px solid transparent!important}.pt-swatch[aria-pressed=true]{outline:2px solid var(--pt-accent);outline-offset:2px}\n.pt-bubble-preview{border:1px solid var(--pt-line);border-radius:12px;background:var(--pt-soft);padding:22px;display:flex;justify-content:center;margin-top:16px}.pt-bubble-preview span{font-size:13px;border:1px solid var(--pt-line);border-radius:24px;padding:8px 16px;background:var(--pt-bg)}.pt-setting-stack{flex-direction:column;align-items:stretch}.pt-setting-stack .pt-setting-control{max-width:none}.pt-css-editor textarea{width:100%;resize:vertical;display:block;margin-bottom:8px;font-family:monospace}.pt-css-editor button{float:right}.pt-footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:22px;color:var(--pt-muted);font-size:11px}.pt-footer button{font-size:11px}.pt-notice,.pt-error{border-radius:9px;padding:12px 16px;margin-bottom:16px;background:var(--pt-soft);font-size:13px}.pt-error{color:#c3423f}.pt-empty{padding:28px;text-align:center;color:var(--pt-muted)}\n.pt-icon-button{background:transparent;border:0;color:var(--dsw-alias-label-secondary);cursor:pointer;padding:6px;border-radius:6px;display:inline-flex}.pt-icon-button svg{width:17px;height:17px}.pt-monitor{padding:8px 4px 10px;font-size:12px}.pt-monitor-heading{display:flex;justify-content:space-between;padding:3px 7px 7px;color:var(--dsw-alias-label-secondary)}.pt-monitor-heading span{font-size:11px}.pt-monitor-row{display:flex;align-items:center;gap:3px}.pt-monitor-row button{display:flex;align-items:center;gap:7px;text-align:left;border:0;border-radius:6px;background:transparent;color:var(--dsw-alias-label-primary);padding:6px;font:inherit;cursor:pointer;min-width:0}.pt-monitor-row button:first-child{flex:1}.pt-monitor-row button:hover{background:var(--dsw-alias-interactive-bg-hover,#8881)}.pt-monitor-row small{font-size:10px;white-space:nowrap;color:var(--dsw-alias-label-secondary)}.pt-monitor-row i{width:6px;height:6px;flex-shrink:0;border-radius:50%;background:#38a774}.pt-monitor-row i[data-active=true]{background:#3979e7}.pt-ellipsis{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0;flex:1}.pt-monitor-host:empty{display:none}\n.pt-stats{display:flex;align-items:center;flex-wrap:wrap;gap:12px;width:100%;font-size:11px;color:var(--dsw-alias-label-secondary)}.pt-indicator{display:flex;align-items:center;gap:5px;background:transparent;border:0;color:inherit;font:inherit;padding:3px 0;cursor:pointer}.pt-indicator svg{width:15px;height:15px}.pt-stats[data-tone=semantic] .pt-indicator:first-child{color:#33795c}.pt-stats[data-tone=semantic] .pt-indicator[data-high=true]{color:#c07923}.pt-inline-overview{flex-basis:100%;padding:12px;border:1px solid var(--dsw-alias-border-l2,#ddd);border-radius:10px}.pt-inline-overview>button{border:0;background:transparent;color:inherit;font:inherit;padding:6px 0;cursor:pointer}.pt-metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;margin:4px 0;font-size:12px}.pt-metrics>div{display:flex;align-items:center;justify-content:space-between;gap:12px}.pt-metrics dt{color:var(--dsw-alias-label-secondary);white-space:nowrap}.pt-metrics dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-primary)}.pt-overview{width:100%;padding:8px 0;font-size:12px}.pt-overview summary,.pt-outline summary{cursor:pointer;color:var(--dsw-alias-label-secondary)}.pt-overview>.pt-metrics{margin-top:12px}.pt-children{margin-top:12px}.pt-children>div{padding-top:5px}\n.pt-progress{border:1px solid var(--dsw-alias-border-l2,#ddd);border-radius:10px;padding:10px 13px;width:100%;color:var(--dsw-alias-label-primary);font-size:12px}.pt-progress-head{display:flex;align-items:center;gap:10px;width:100%;padding:0;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;text-align:left}.pt-progress-head svg{width:16px;height:16px}.pt-progress-head strong{font-weight:500;white-space:nowrap}.pt-segments{display:flex;gap:3px;margin-top:10px}.pt-segments i{height:4px;flex:1;border-radius:2px;background:var(--dsw-alias-border-l2,#ddd)}.pt-segments i[data-complete=true]{background:#38a774}.pt-progress ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}.pt-progress li{display:flex;align-items:baseline;gap:9px;line-height:1.5}.pt-progress li[data-status=completed]{color:var(--dsw-alias-label-secondary)}.pt-progress li[data-status=in_progress]>span{color:#2864ed}.pt-outline{font-size:11px;padding:5px 0}.pt-outline-items{display:flex;gap:6px;overflow:auto;max-width:100%;padding:7px 0 4px}.pt-outline-items button{background:var(--dsw-alias-bg-module-platform,#8881);border:1px solid var(--dsw-alias-border-l2,#ddd);border-radius:6px;cursor:pointer;color:var(--dsw-alias-label-secondary);padding:4px 8px;max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:inherit;flex-shrink:0}.pt-turn-meta{display:flex;gap:12px;color:var(--dsw-alias-label-secondary);font-size:11px;padding:5px 0}.pt-branch button{background:transparent;border:0;font:inherit;font-size:11px;color:var(--dsw-alias-label-secondary);cursor:pointer}.pt-branch [role=alert]{color:#c3423f}.pt-full-search{width:100%;margin:18px 0}.pt-search-results{display:grid;gap:10px}.pt-search-results button{display:grid;text-align:left;gap:8px;padding:15px}.pt-search-results strong{font-weight:500}\n[data-pt-hidden]{display:none!important}.pt-project-more,.pt-project-extra{display:block;width:100%;padding:7px 12px;border:0;border-radius:6px;background:transparent;color:var(--dsw-alias-label-secondary);text-align:left;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pt-project-extra{color:var(--dsw-alias-label-primary)}.pt-project-extra:hover,.pt-project-more:hover{background:#8881}\n@container(max-width:700px){.pt-heading{align-items:flex-start}.pt-version{display:none}.pt-toolbar{gap:12px}.pt-tabs{width:100%}.pt-search{width:100%}.pt-search input{width:100%}.pt-setting{padding:16px;gap:15px}.pt-setting-control{max-width:50%}.pt-controls{gap:6px}.pt-controls>input:not([type]){width:130px}.pt-label{font-size:13px}.pt-setting:has(.pt-controls){align-items:flex-start;flex-direction:column}.pt-setting:has(.pt-controls) .pt-setting-control{max-width:100%}.pt-controls{justify-content:flex-start}}\n@media(max-width:640px){.pt-metrics{grid-template-columns:1fr}.pt-overview:not(.pt-overview-pinned){display:none}.pt-monitor{max-height:140px;overflow:auto}}\n.pt-side-overview{padding:22px 18px;height:100%;overflow:auto;color:var(--dsw-alias-label-primary)}.pt-side-overview h2{font-family:inherit;font-size:17px;font-weight:600;margin:0 0 20px}.pt-side-overview .pt-metrics{grid-template-columns:1fr;gap:14px}.pt-side-overview .pt-children{border-top:1px solid var(--dsw-alias-border-l2);padding-top:16px;margin-top:20px}\n";
+const UI_CSS = ".pt-panel{--background:var(--dsw-alias-bg-base,#fff);--card:var(--dsw-alias-bg-base,#fff);--secondary:var(--dsw-alias-bg-module-platform,#f5f6f8);--border:var(--dsw-alias-border-l2,#e2e4e9);--foreground:var(--dsw-alias-label-primary,#18202c);--secondary-foreground:var(--dsw-alias-label-secondary,#626b79);--muted-foreground:var(--dsw-alias-label-secondary,#737b88);--primary:var(--dsw-alias-brand-primary,#3267eb);--success:#27845d;--warning:#b47b23;--error:#c3423f;--pt-page-width:880px;box-sizing:border-box;display:flex;flex-direction:column;gap:0;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;background:var(--background);color:var(--foreground);font:inherit;container:pt-page/inline-size}\n.pt-panel *,.pt-stats *,.pt-monitor *{box-sizing:border-box}\n.pt-heading{flex:none;width:100%;max-width:880px;margin:0 auto;padding:17px 24px 12px}.pt-heading h1{margin:0;font-size:20px;font-weight:600;letter-spacing:-.025em;line-height:1.25}\n.pt-settings-nav{display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap;flex:none;width:100%;max-width:calc(var(--pt-page-width) + 48px);margin:0 auto;padding:0 24px 12px}\n.pt-tabs{box-sizing:border-box;display:inline-flex;align-items:center;min-height:32px;max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;user-select:none;gap:2px;padding:2px;border:1px solid var(--border);border-radius:9999px;background:color-mix(in srgb,var(--secondary) 45%,transparent)}.pt-tabs::-webkit-scrollbar{display:none}\n.pt-tab{display:inline-flex;flex:none;align-items:center;justify-content:center;min-height:26px;padding:0 10px;border:0!important;border-radius:9999px!important;background:transparent!important;color:var(--secondary-foreground);font:inherit;font-size:13px;font-weight:400;line-height:1.25;white-space:nowrap;cursor:pointer;transition:background-color 120ms ease,color 120ms ease}.pt-tab:hover:not([aria-current=page]){background:color-mix(in srgb,var(--foreground) 5%,transparent)!important;color:var(--foreground)}.pt-tab[aria-current=page],.pt-tab[aria-selected=true]{background:var(--secondary)!important;color:var(--foreground);box-shadow:none}.pt-tab:focus-visible,.pt-field:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}\n.pt-search{box-sizing:border-box;display:flex;flex:0 1 200px;align-items:center;gap:8px;min-width:150px;max-width:220px;min-height:34px;padding:0 6px 0 10px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--muted-foreground);font-size:13px;line-height:1.35;transition:border-color 120ms ease,box-shadow 120ms ease}.pt-search:focus-within{border-color:var(--primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 16%,transparent)}.pt-search>svg{width:15px;height:15px;flex:none}.pt-search input{width:100%;min-width:0;padding:0;border:0;outline:0;background:transparent;color:var(--foreground);font:inherit}.pt-search input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}.pt-settings-search-clear{display:inline-flex;flex:none;align-items:center;justify-content:center;width:20px;height:20px;padding:0!important;border:0!important;border-radius:9999px!important;background:transparent!important;color:var(--muted-foreground);font-size:14px;line-height:1;cursor:pointer}.pt-settings-search-clear:hover{background:color-mix(in srgb,var(--foreground) 10%,transparent)!important;color:var(--foreground)}\n.pt-panel button,.pt-panel input,.pt-panel select,.pt-panel textarea{font:inherit;color:inherit}.pt-panel button{cursor:pointer}.pt-panel button:focus-visible,.pt-panel input:focus-visible,.pt-panel select:focus-visible,.pt-panel textarea:focus-visible{outline:2px solid var(--primary);outline-offset:1px}.pt-panel button:disabled,.pt-panel input:disabled,.pt-panel select:disabled{opacity:.45;cursor:not-allowed}\n.pt-field{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;min-height:34px;max-width:100%;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--foreground);font-size:13px;line-height:1.35;cursor:pointer;transition:background-color 120ms ease,border-color 120ms ease}.pt-field:hover:not(:disabled),.pt-field[aria-expanded=true]{border-color:color-mix(in srgb,var(--foreground) 20%,var(--border));background:var(--secondary)}.pt-field>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pt-panel select.pt-field{appearance:none;min-width:150px;padding-right:26px;background-image:linear-gradient(45deg,transparent 50%,var(--muted-foreground) 50%),linear-gradient(135deg,var(--muted-foreground) 50%,transparent 50%);background-position:calc(100% - 12px) 14px,calc(100% - 8px) 14px;background-size:4px 4px,4px 4px;background-repeat:no-repeat}\n.pt-settings-panel{flex:1;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:0 24px 14px;background:var(--background)}.pt-settings-panel>*{width:100%;max-width:880px;margin-inline:auto}.pt-settings-section{margin:0 auto 16px}.pt-settings-section h2{margin:0;padding:0 0 9px;color:var(--foreground);font-size:15px;font-weight:600;line-height:1.35;letter-spacing:-.01em}.pt-card{min-width:0;overflow:hidden;border:1px solid var(--border);border-radius:12px;background:var(--card)}.pt-setting{display:flex;flex-direction:column;gap:0;min-width:0;min-height:75px;padding:0 16px}.pt-setting+.pt-setting{border-top:1px solid var(--border)}.pt-setting-main{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:74px}.pt-setting-copy{flex:1;min-width:0;padding:12px 0}.pt-label{margin-bottom:4px;color:var(--foreground);font-size:13px;font-weight:400;line-height:1.45}.pt-muted{color:var(--muted-foreground);font-size:12px;font-weight:400;line-height:1.5}.pt-setting-control{display:flex;flex:none;align-items:center;justify-content:flex-end;gap:8px;max-width:54%;min-width:0}.pt-setting-control>.pt-field{max-width:210px}.pt-composite-control{display:flex;align-items:center;gap:10px}\n.pt-switch{position:relative;display:inline-flex;flex:none;align-items:center;width:34px;height:20px;padding:2px!important;border:0!important;border-radius:999px!important;background:color-mix(in srgb,var(--muted-foreground) 35%,var(--secondary))!important;transition:background-color 120ms ease}.pt-switch span{width:16px;height:16px;border-radius:50%;background:var(--card);box-shadow:0 1px 2px #0002;transition:transform 120ms ease}.pt-switch[aria-checked=true]{background:var(--primary)!important}.pt-switch[aria-checked=true] span{transform:translateX(14px)}\n.pt-setting:has([data-setting=customCssEnabled]),.pt-setting[data-setting=customCssEnabled]{align-items:stretch}.pt-setting[data-setting=customCssEnabled] .pt-setting-main{align-items:center}.pt-setting[data-setting=customCssEnabled] .pt-setting-control{max-width:none}.pt-css-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.pt-css-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.pt-css-path{flex:1 1 200px;max-width:100%;overflow:hidden;padding:3px 8px;border:1px solid color-mix(in srgb,var(--border) 80%,transparent);border-radius:6px;background:var(--card);color:var(--muted-foreground);font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);font-size:11.5px;text-overflow:ellipsis;white-space:nowrap}.pt-css-editor{width:100%;min-height:148px;max-height:360px;resize:vertical;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--foreground);font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace)!important;font-size:12px;line-height:1.5;tab-size:2;outline:0}.pt-css-editor:focus{border-color:var(--primary);box-shadow:0 0 0 1px color-mix(in srgb,var(--primary) 24%,transparent)}.pt-css-btns{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}.pt-css-btns button,.pt-css-actions>button,.pt-footer>button,.pt-modal-actions button{min-height:28px;padding:4px 10px;border:1px solid var(--border);border-radius:7px;background:var(--card);color:var(--foreground);font-size:12px}.pt-css-btns button:hover,.pt-css-actions>button:hover,.pt-footer>button:hover,.pt-modal-actions button:hover{background:var(--secondary)}.pt-css-hint{color:var(--muted-foreground);font-size:12px;line-height:1.5}.pt-proxy-cand-tag{padding:2px 6px;border-radius:4px;background:var(--secondary);color:var(--muted-foreground);font-size:11px}\n.pt-nested{display:flex;flex-direction:column;gap:0;margin:0 -16px;padding:4px 16px 10px;background:color-mix(in srgb,var(--secondary) 22%,transparent)}.pt-subrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:9px 0}.pt-subrow+.pt-subrow{border-top:1px solid color-mix(in srgb,var(--border) 68%,transparent)}.pt-bubble-meta{display:flex;flex:1 1 220px;flex-direction:column;gap:4px;min-width:0}.pt-bubble-title{color:var(--foreground);font-size:13px;font-weight:400;line-height:1.45}.pt-bubble-panel{display:flex;flex-direction:column;gap:12px;padding:12px 12px 14px;background:color-mix(in srgb,var(--secondary) 22%,transparent)}.pt-bubble-head{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap}.pt-bubble-controls{display:inline-flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;margin-inline-start:auto}.pt-bubble-divider{width:1px;height:16px;flex:none;background:var(--border)}.pt-bubble-pill{position:relative;display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px;border:1px solid color-mix(in srgb,var(--border) 90%,transparent);border-radius:9999px;background:var(--card);color:var(--secondary-foreground);font-size:12px;line-height:1;white-space:nowrap;cursor:pointer}.pt-bubble-pill:hover{background:var(--secondary);color:var(--foreground)}.pt-bubble-pill[aria-pressed=true]{border-color:color-mix(in srgb,var(--primary) 68%,var(--border));background:color-mix(in srgb,var(--primary) 12%,var(--card));color:var(--foreground)}.pt-bubble-pill input[type=color]{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;opacity:0;cursor:pointer}.pt-bubble-dot{width:10px;height:10px;flex:none;border-radius:999px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--foreground) 18%,transparent)}.pt-bubble-swatches{display:inline-flex;align-items:center;gap:7px}.pt-bubble-swatch{display:grid;place-items:center;width:20px;height:20px;padding:0!important;border:2px solid transparent!important;border-radius:50%!important;background:var(--pt-swatch)!important}.pt-bubble-swatch[aria-pressed=true]{outline:2px solid var(--primary);outline-offset:2px}.pt-bubble-strength-row{display:flex;align-items:center;gap:12px;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--border) 68%,transparent)}.pt-bubble-strength-label{color:var(--muted-foreground);font-size:12px;white-space:nowrap}.pt-bubble-strength-row input[type=range]{flex:1;accent-color:var(--primary)}.pt-bubble-stage{display:flex;justify-content:flex-end;padding:14px 10px 4px}.pt-bubble-preview{max-width:100%;padding:8px 14px;border:1px solid color-mix(in srgb,var(--pt-preview-tint) var(--pt-preview-border),var(--border));border-radius:999px;background:color-mix(in srgb,var(--pt-preview-tint) var(--pt-preview-bg),var(--card));font-size:13px;line-height:1.45}\n.pt-font-control{position:relative;display:flex;align-items:center;gap:8px;min-width:0}.pt-font-control>.pt-field:first-child{width:184px;max-width:184px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pt-font-control>.pt-field:last-child{min-width:124px}.pt-popover-card{border:1px solid var(--border);border-radius:12px;background:var(--background);color:var(--foreground);box-shadow:0 8px 28px #0002}.pt-font-popup{position:fixed;z-index:10001;top:50%;left:50%;display:flex;flex-direction:column;gap:8px;width:360px;max-width:calc(100vw - 32px);max-height:min(440px,calc(100vh - 32px));padding:10px;transform:translate(-50%,-50%)}.pt-font-popup>.pt-acct-input{width:100%;height:34px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--foreground);font-size:13px}.pt-font-options{display:flex;flex-direction:column;gap:2px;max-height:240px;min-height:40px;overflow-y:auto;margin-top:2px}.pt-font-option{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;width:100%;padding:7px 9px;border:0!important;border-radius:6px!important;background:transparent!important;color:var(--foreground);font-size:13px;text-align:left;cursor:pointer}.pt-font-option:hover,.pt-font-option:focus-visible,.pt-font-option[aria-selected=true]{outline:1px solid var(--primary);outline-offset:-1px;background:var(--secondary)!important}\n.pt-archive-nav{display:flex;align-items:center;gap:10px;min-height:32px}.pt-archive-nav strong{font-size:14px;font-weight:500}.pt-notice,.pt-error{margin:0 auto 12px;padding:9px 12px;border-radius:8px;background:var(--secondary);font-size:12px}.pt-error{color:var(--error)}.pt-empty{padding:28px;text-align:center;color:var(--muted-foreground);font-size:13px}.pt-footer{display:flex;flex:none;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:880px;margin:0 auto;padding:0 24px 16px;color:var(--muted-foreground);font-size:11px}.pt-footer>button{font-size:11px}.pt-modal-backdrop{position:fixed;z-index:10020;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:color-mix(in srgb,#000 42%,transparent)}.pt-modal-card{display:flex;flex-direction:column;gap:12px;width:min(440px,100%);padding:20px;border:1px solid var(--border);border-radius:12px;background:var(--background);color:var(--foreground);box-shadow:0 12px 32px #0003}.pt-modal-card h2{margin:0;font-size:16px;font-weight:600}.pt-modal-card p{margin:0}.pt-modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}.pt-modal-actions .pt-primary-button{border-color:var(--primary);background:var(--primary);color:#fff}\n.pt-icon-button{display:inline-flex;align-items:center;justify-content:center;padding:6px;border:0;border-radius:6px;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer}.pt-icon-button:hover{background:var(--dsw-alias-interactive-bg-hover,#8881)}.pt-icon-button svg{width:17px;height:17px}.pt-monitor{padding:8px 4px 10px;font-size:12px}.pt-monitor-heading{display:flex;justify-content:space-between;padding:3px 7px 7px;color:var(--dsw-alias-label-secondary)}.pt-monitor-heading span{font-size:11px}.pt-monitor-row{display:flex;align-items:center;gap:3px}.pt-monitor-row button{display:flex;align-items:center;gap:7px;min-width:0;padding:6px;border:0;border-radius:6px;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;text-align:left;cursor:pointer}.pt-monitor-row button:first-child{flex:1}.pt-monitor-row button:hover{background:var(--dsw-alias-interactive-bg-hover,#8881)}.pt-monitor-row small{color:var(--dsw-alias-label-secondary);font-size:10px;white-space:nowrap}.pt-monitor-row i{width:6px;height:6px;flex-shrink:0;border-radius:50%;background:#38a774}.pt-monitor-row i[data-active=true]{background:#3979e7}.pt-ellipsis{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pt-monitor-host:empty{display:none}\n.pt-stats{display:flex;align-items:center;flex-wrap:wrap;gap:12px;width:100%;color:var(--dsw-alias-label-secondary);font-size:11px}.pt-indicator{display:flex;align-items:center;gap:5px;padding:3px 0;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer}.pt-indicator svg{width:15px;height:15px}.pt-stats[data-tone=semantic] .pt-indicator:first-child{color:#33795c}.pt-stats[data-tone=semantic] .pt-indicator[data-high=true]{color:#c07923}.pt-inline-overview{flex-basis:100%;padding:12px;border:1px solid var(--dsw-alias-border-l2,#ddd);border-radius:10px}.pt-inline-overview>button{padding:6px 0;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer}.pt-metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;margin:4px 0;font-size:12px}.pt-metrics>div{display:flex;align-items:center;justify-content:space-between;gap:12px}.pt-metrics dt{color:var(--dsw-alias-label-secondary);white-space:nowrap}.pt-metrics dd{margin:0;color:var(--dsw-alias-label-primary);text-align:right;font-variant-numeric:tabular-nums}.pt-side-overview{height:100%;overflow:auto;padding:22px 18px;color:var(--dsw-alias-label-primary)}.pt-side-overview h2{margin:0 0 20px;font-family:inherit;font-size:17px;font-weight:600}.pt-side-overview .pt-metrics{grid-template-columns:1fr;gap:14px}.pt-side-overview .pt-children{margin-top:20px;padding-top:16px;border-top:1px solid var(--dsw-alias-border-l2)}.pt-progress{width:100%;padding:10px 13px;border:1px solid var(--dsw-alias-border-l2,#ddd);border-radius:10px;color:var(--dsw-alias-label-primary);font-size:12px}.pt-progress-head{display:flex;align-items:center;gap:10px;width:100%;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}.pt-progress-head svg{width:16px;height:16px}.pt-progress-head strong{font-weight:500;white-space:nowrap}.pt-segments{display:flex;gap:3px;margin-top:10px}.pt-segments i{height:4px;flex:1;border-radius:2px;background:var(--dsw-alias-border-l2,#ddd)}.pt-segments i[data-complete=true]{background:#38a774}.pt-progress ol{display:grid;gap:8px;margin:12px 0 0;padding:0;list-style:none}.pt-progress li{display:flex;align-items:baseline;gap:9px;line-height:1.5}.pt-progress li[data-status=completed]{color:var(--dsw-alias-label-secondary)}.pt-progress li[data-status=in_progress]>span{color:#2864ed}.pt-outline{padding:5px 0;font-size:11px}.pt-outline-items{display:flex;gap:6px;max-width:100%;overflow:auto;padding:7px 0 4px}.pt-outline-items button{flex-shrink:0;max-width:210px;overflow:hidden;padding:4px 8px;border:1px solid var(--dsw-alias-border-l2,#ddd);border-radius:6px;background:var(--dsw-alias-bg-module-platform,#8881);color:var(--dsw-alias-label-secondary);font:inherit;white-space:nowrap;text-overflow:ellipsis;cursor:pointer}.pt-turn-meta{display:flex;flex-wrap:wrap;gap:12px;padding:5px 0;color:var(--dsw-alias-label-secondary);font-size:11px}.pt-turn-time{padding:0;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer}.pt-tool-details{display:grid;flex-basis:100%;gap:5px;margin:0;padding:8px 10px;border-radius:7px;background:color-mix(in srgb,var(--dsw-alias-bg-module-platform,#f5f6f8) 70%,transparent);list-style:none}.pt-tool-details li{display:flex;justify-content:space-between;gap:12px}.pt-branch button{border:0;background:transparent;color:var(--dsw-alias-label-secondary);font-size:11px;cursor:pointer}.pt-branch [role=alert]{color:#c3423f}.pt-full-search{width:100%;margin:18px 0}.pt-search-results{display:grid;gap:10px}.pt-search-results button{display:grid;gap:8px;padding:15px;border:1px solid var(--dsw-alias-border-l2,#ddd);border-radius:8px;background:var(--dsw-alias-bg-base,#fff);text-align:left}.pt-search-results strong{font-weight:500}\n[data-pt-hidden]{display:none!important}.pt-project-more,.pt-project-extra{display:block;width:100%;padding:7px 12px;border:0;border-radius:6px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;text-align:left;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;cursor:pointer}.pt-project-extra{color:var(--dsw-alias-label-primary)}.pt-project-extra:hover,.pt-project-more:hover{background:#8881}\n@container pt-page (max-width:700px){.pt-heading{padding:12px 16px 8px}.pt-settings-nav{padding:0 16px 10px}.pt-tabs{flex:1 1 100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;overflow:visible;border-radius:12px;gap:3px}.pt-tab{min-width:0;min-height:32px;padding:4px 6px;border-radius:9px!important;white-space:normal;line-height:1.25}.pt-search{flex:1 1 100%;max-width:none}.pt-settings-panel{overflow:visible;padding:0 16px 18px}.pt-setting{padding-inline:12px}.pt-setting-main{align-items:flex-start;min-height:70px}.pt-setting-control{max-width:52%}.pt-setting-control:has(.pt-font-control),.pt-setting-control:has(.pt-css-actions),.pt-setting-control:has(.pt-composite-control){max-width:100%}.pt-font-control{flex-wrap:wrap;justify-content:flex-end}.pt-font-control>.pt-field:first-child{width:144px;max-width:144px}.pt-font-control>.pt-field:last-child{min-width:114px}.pt-setting[data-setting=customCssEnabled] .pt-setting-main{align-items:flex-start}.pt-setting[data-setting=customCssEnabled] .pt-setting-control{max-width:100%}.pt-bubble-head{align-items:flex-start;flex-direction:column}.pt-bubble-controls{justify-content:flex-start;margin-inline-start:0}.pt-subrow{align-items:flex-start}.pt-metrics{grid-template-columns:1fr}.pt-footer{padding-inline:16px}.pt-font-popup{position:fixed}}\n@media(max-width:640px){.pt-side-overview:not(.pt-overview-pinned){display:none}.pt-monitor{max-height:140px;overflow:auto}}\n";
 // Small, reversible adapters for native UI pieces that do not yet expose slots.
 function nativeClass(moduleName, localName) {
   const tag = [...document.querySelectorAll('style[data-plugin-css]')].find(node => node.dataset.pluginCss.endsWith(`/${moduleName}.module.css`))
@@ -99,7 +101,12 @@ function featureCss(s, branchLabel = '在新对话中分支') {
   if (s.customFont) css += `body :not(.xterm):not(.xterm *){font-family:${JSON.stringify(s.customFont)},system-ui,sans-serif!important}`
   if (s.customFontWeight) css += `body :not(.xterm):not(.xterm *):not(svg):not(svg *){font-weight:${s.customFontWeight}!important}`
   if (s.compact) css += '[data-chat-flow] p{line-height:1.4!important;margin-block:6px!important}[data-chat-flow] li{line-height:1.4!important}[data-chat-flow-kind=user]{margin-block:10px!important}[data-step-process]{margin-block:5px!important}'
-  if (s.userBubbleTint) css += `[data-message-bubble],.dshem-editor{background:color-mix(in srgb, ${s.userBubbleColor} ${s.userBubbleStrength}%, transparent)!important;border:1px solid color-mix(in srgb, ${s.userBubbleColor} 35%, transparent)!important}`
+  if (s.userBubbleTint) {
+    const presets = { slate: '#52647a', ocean: '#2f6fb8', sage: '#3d7a64', sand: '#9a6b3c', plum: '#6f5a8e' }
+    const color = s.userBubblePreset === 'custom' ? s.userBubbleColor : presets[s.userBubblePreset]
+    const tint = s.userBubblePreset === 'accent' ? 'var(--primary)' : (color ?? 'var(--primary)')
+    css += `[data-message-bubble],.dshem-editor{background:color-mix(in srgb, ${tint} ${s.userBubbleStrength}%, transparent)!important;border:1px solid color-mix(in srgb, ${tint} 35%, transparent)!important}`
+  }
   if (!s.responseBranch) css += `[data-chat-flow] button[aria-label=${JSON.stringify(branchLabel)}]{display:none!important}`
   const meter = nativeClass('ContextMeter', 'root')
   if (s.contextRing && meter) css += `.${meter}{display:none!important}`
@@ -201,87 +208,154 @@ function createPowertools(require, archivePlugin, editPlugin) {
   const button = (label, onClick, props = {}) => h('button', { type: 'button', onClick, ...props }, label)
   const field = (label, value, onChange, props = {}) => h('input', { 'aria-label': label, value, onChange: e => onChange(e.target.value), ...props })
   const select = (label, value, values, onChange) => h('select', { 'aria-label': label, value, onChange: e => onChange(e.target.value) }, values.map(([v, text]) => h('option', { key: v, value: v }, text)))
-  const categories = [['general', '常规与外观'], ['sidebar', '侧栏与布局'], ['chat', '会话增强'], ['stats', '统计与进度'], ['archive', '已归档聊天']]
+  const categories = [['general', '常规与外观'], ['sidebar', '侧栏与布局'], ['chat', '会话增强'], ['stats', '统计与进度']]
   const definitions = [
-    ['general', 'enabled', '启用 Powertools', '暂停增强时保留当前设置。'],
-    ['general', 'font', '本地字体与字重', '替换界面、代码块与代码预览字体；内置终端沿用客户端字体。'],
-    ['general', 'compact', '紧凑排版', '收紧聊天行高、段落留白与工具行间距，字号跟随 DSH 设置。'],
-    ['general', 'userBubbleTint', '用户消息气泡着色', '为提问添加柔和底色，在长对话中更容易区分提问与回复。'],
-    ['general', 'bubble', '气泡颜色', '选择颜色与混合强度，预览即时更新。'],
-    ['general', 'titlebarQuickPanel', '标题栏快捷入口', '在会话标题旁打开 Powertools，无需翻找设置。'],
-    ['general', 'customCssEnabled', '自定义 CSS', '应用你填写的界面样式。关闭总开关或卸载插件会移除样式。'],
-    ['general', 'css', '样式内容', '在下方编辑并保存 CSS。'],
-    ['sidebar', 'sidebarRunningGroup', '运行中会话监控', '在工作区上方集中显示运行中、等待审批或等待回答的会话。'],
-    ['sidebar', 'keepUnread', '保留未读完成的会话', '任务结束后留在监控区，打开会话后移除。'],
-    ['sidebar', 'keepRead', '保留已读会话', '监控过的会话继续保留，可手动从监控区移除。'],
-    ['sidebar', 'sidebarProjectLimit', '每个项目默认显示会话数', '可展开查看全部会话；当前会话和运行中的会话保持可见。'],
-    ['sidebar', 'keepTurnOutline', '常驻会话大纲', '在输入框上方展开当前会话的提问目录，点击跳转到对应轮次。'],
-    ['sidebar', 'keepOverviewOpen', '保持右侧概览展开', '切换会话时继续打开右侧概览，展示上下文、Token 和耗时。'],
-    ['sidebar', 'pinOverview', '窄窗口保留概览', '窄窗口也自动展开概览，沿用 DSH 的窄屏面板布局。'],
-    ['sidebar', 'taskbarBadge', '窗口标题未读计数', '在窗口和浏览器标签标题显示未读完成数量。'],
-    ['chat', 'archiveChats', '已归档聊天', '集中查找、恢复或永久删除已归档会话。'],
-    ['chat', 'messageEdit', '消息编辑', '回复完成后编辑已发送的消息，并从该位置重新生成。'],
-    ['chat', 'responseBranch', '分支会话', '显示 DSH 原生分支按钮，从已完成轮次的最后一条回复创建分支。'],
-    ['chat', 'sessionSearch', '全文会话搜索', '在会话标题栏提供搜索入口，检索消息正文、代码与命令。'],
-    ['chat', 'pasteCollapse', '长文本粘贴为附件', '把粘贴到输入框的长纯文本转换为 .txt 附件，可在发送前移除。'],
-    ['chat', 'pasteCollapseThreshold', '长文本阈值', '达到此字符数时转为附件。'],
-    ['stats', 'tokenUnit', 'Token 计数单位', '切换 K / M / B 与中文万 / 亿。'],
-    ['stats', 'contextRing', '上下文圆环', '替换 DSH 原生上下文显示，展示占用比例及完整数值。'],
-    ['stats', 'speedStats', '速度与统计', '替换原生统计栏；生成速度基于模型实际输出 Token 与解码耗时。'],
-    ['stats', 'composerIndicatorTone', '底栏指标样式', '语义彩色或静谧灰。'],
-    ['stats', 'composerIndicatorCompact', '仅显示图标', '收起内联数字，点击指标查看完整统计。'],
-    ['stats', 'progress', '任务进度', '替换原生任务清单，显示完成比例和当前执行步骤。'],
-    ['stats', 'subagentTelemetry', '子智能体统计', '在概览中显示已加载的子智能体状态和可用的 Token 数据。'],
-    ['stats', 'timing', '每轮用时', '在回复底部显示该轮模型处理时间。'],
-    ['stats', 'turnMeta', '每轮底栏统计', '显示当前轮次的输出 Token、模型和生成速度。'],
+    ['general', '基础设置', 'enabled', '启用 Powertools', '关闭后暂停全部增强，重新开启即可恢复已保存的设置。'],
+    ['general', '常规与外观', 'font', '本地字体', '替换界面、代码块与代码预览字体及字重。'],
+    ['general', '常规与外观', 'compact', '紧凑排版', '收紧聊天行高、段落留白与工具行高，字号跟随客户端设置。'],
+    ['general', '常规与外观', 'userBubbleTint', '用户消息气泡着色', '为用户消息添加低饱和底色与细边框，便于区分提问和回复。'],
+    ['general', '常规与外观', 'titlebarQuickPanel', '标题栏快捷概览', '在会话标题栏显示 Powertools 快捷入口。'],
+    ['general', '常规与外观', 'customCssEnabled', '自定义样式 (CSS)', '本地保存自定义 CSS，启用后即时应用。'],
+    ['sidebar', '侧栏与布局', 'sidebarRunningGroup', '运行中会话监控', '在侧栏顶部显示运行中、等待审批或等待回答的会话。'],
+    ['sidebar', '侧栏与布局', 'sidebarProjectLimit', '项目默认显示会话数', '设置侧栏每个项目默认显示的会话数量。'],
+    ['sidebar', '侧栏与布局', 'taskbarBadge', '任务栏未读提醒', '后台会话完成后，在窗口标题前显示未读数字。'],
+    ['sidebar', '侧栏与布局', 'keepTurnOutline', '始终显示会话目录', '在输入框上方显示当前会话的轮次导航。'],
+    ['sidebar', '侧栏与布局', 'keepOverviewOpen', '切换会话时保持概览', '在切换不同会话时保持右侧概览面板展开。'],
+    ['sidebar', '侧栏与布局', 'pinOverview', '窄窗口固定概览面板', '窗口变窄时仍保持右侧概览面板展开。'],
+    ['chat', '会话增强', 'sessionSearch', '原生搜索支持全文检索', '使用 DSH 原生会话搜索，匹配正文、代码块和命令。'],
+    ['chat', '会话增强', 'bundledRules', '内置会话规则', '为新请求添加 Powertools 的会话统计与原生分支规则。'],
+    ['chat', '会话增强', 'responseBranch', '分支会话功能', '显示 DSH 原生分支操作，从已完成轮次创建会话分支。'],
+    ['chat', '会话增强', 'messageEdit', '消息编辑功能', '在回复完成后编辑已发送的消息并重新生成。'],
+    ['chat', '会话增强', 'fileContextMenu', '文件右键菜单', '右键文件引用可复制路径、打开文件或在文件管理器中显示。'],
+    ['chat', '会话增强', 'efficientIO', '并行检索与读取', '引导 Agent 合并互相独立的文件搜索和读取操作，减少来回调用。'],
+    ['chat', '会话增强', 'pasteCollapse', '粘贴长文本自动转为附件', '将输入框中的长纯文本粘贴转换为可移除的 .txt 附件。'],
+    ['chat', '会话增强', 'archiveChats', '已归档聊天', '管理已归档会话，可恢复或永久删除。'],
+    ['stats', '统计与进度', 'tokenUnit', 'Token 计数单位', '选择 K / M / B 或中文万 / 亿的显示方式。'],
+    ['stats', '统计与进度', 'contextRing', '上下文圆环', '在输入框旁显示上下文占用比例。'],
+    ['stats', '统计与进度', 'speedStats', '速度与统计', '替换原生统计栏，展示 Token、生成速度和耗时。'],
+    ['stats', '统计与进度', 'composerIndicatorTone', '底栏指标样式', '选择语义彩色或静谧灰。'],
+    ['stats', '统计与进度', 'composerIndicatorCompact', '仅显示图标', '折叠底栏数字，点击指标查看统计。'],
+    ['stats', '统计与进度', 'progress', '原生任务进度替换', '以 Powertools 进度栏显示当前步骤和完成比例。'],
+    ['stats', '统计与进度', 'subagentTelemetry', '子智能体上下文与统计', '在会话概览中显示子智能体状态和可用 Token 数据。'],
+    ['stats', '统计与进度', 'timing', '每轮用时', '显示每轮模型处理时间。'],
+    ['stats', '统计与进度', 'turnMeta', '每轮底栏统计', '显示每轮模型、输出 Token 和生成速度。'],
   ]
 
-  function SettingRow({ item, settings, update }) {
-    const [, key, label, description] = item
-    const [draft, setDraft] = useState(settings.customCss)
+  const valueSelect = (label, value, values, onChange, className = 'pt-field') => h('select', { 'aria-label': label, value, className, onChange: e => onChange(e.target.value) }, values.map(([v, text]) => h('option', { key: v, value: v }, text)))
+  const switchControl = (key, label, settings, update) => h('button', { type: 'button', className: 'pt-switch', role: 'switch', 'aria-checked': settings[key], 'aria-label': label, onClick: () => update({ [key]: !settings[key] }) }, h('span'))
+  const subToggle = (key, label, description, settings, update) => h('div', { className: 'pt-subrow', key }, h('div', { className: 'pt-bubble-meta' }, h('div', { className: 'pt-bubble-title' }, label), h('div', { className: 'pt-muted' }, description)), switchControl(key, label, settings, update))
+
+  function LocalFontPicker({ settings, update }) {
+    const [open, setOpen] = useState(false), [query, setQuery] = useState(''), [fonts, setFonts] = useState(null), [error, setError] = useState(''), [loading, setLoading] = useState(false)
+    const trigger = useRef(null), popup = useRef(null)
+    const loadFonts = async () => {
+      setLoading(true); setError('')
+      try {
+        if (typeof window.queryLocalFonts !== 'function') throw new Error('此客户端不支持读取本地字体。')
+        const result = await window.queryLocalFonts()
+        setFonts([...new Set(result.map(font => font.family).filter(Boolean))].sort((a, b) => a.localeCompare(b)))
+      } catch (cause) { setError(cause?.message || '读取字体失败，请检查字体访问权限后重试。') } finally { setLoading(false) }
+    }
+    useEffect(() => {
+      if (!open) return
+      const outside = event => { if (!popup.current?.contains(event.target) && !trigger.current?.contains(event.target)) setOpen(false) }
+      const escape = event => { if (event.key === 'Escape') { event.preventDefault(); setOpen(false); trigger.current?.focus() } }
+      document.addEventListener('pointerdown', outside, true); window.addEventListener('keydown', escape, true)
+      return () => { document.removeEventListener('pointerdown', outside, true); window.removeEventListener('keydown', escape, true) }
+    }, [open])
+    const visibleFonts = (fonts ?? []).filter(font => font.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
+    const choose = font => { update({ customFont: font, customFontWeight: 0 }); setOpen(false) }
+    return h('div', { className: 'pt-font-control' },
+      button(settings.customFont || '跟随客户端', async () => { setOpen(!open); if (!open && fonts === null) await loadFonts() }, { ref: trigger, className: 'pt-field', 'aria-haspopup': 'dialog', 'aria-expanded': open, 'aria-label': '本地字体' }),
+      valueSelect('字重', settings.customFontWeight, [[0, '默认字重'], [300, '细体 (300)'], [400, '常规 (400)'], [500, '中等 (500)'], [600, '半粗 (600)'], [700, '粗体 (700)']], value => update({ customFontWeight: Number(value) })),
+      open && createPortal(h('div', { ref: popup, className: 'pt-font-popup pt-popover-card', role: 'dialog', 'aria-label': '选择本地字体' },
+        h('div', { className: 'pt-bubble-head' }, h('span', { className: 'pt-muted', role: 'status' }, loading ? '正在读取字体…' : fonts ? `${visibleFonts.length} / ${fonts.length} 个字体族` : '已安装字体'),
+          h('div', { className: 'pt-css-btns' }, button('恢复默认', () => { update({ customFont: '', customFontWeight: 0 }); setOpen(false) }), button('重新读取', loadFonts, { disabled: loading }))),
+        field('搜索字体', query, setQuery, { type: 'search', placeholder: '搜索字体名称', className: 'pt-acct-input', autoFocus: true }),
+        error && h('p', { className: 'pt-error', role: 'alert' }, error),
+        h('div', { className: 'pt-font-options', role: 'listbox', 'aria-label': '已安装字体' }, loading ? h('span', { className: 'pt-muted' }, '读取中…') : visibleFonts.length ? visibleFonts.map(font => button(h(React.Fragment, null, h('span', { style: { fontFamily: JSON.stringify(font) } }, font), font === settings.customFont && h('span', { 'aria-hidden': true }, '✓')), () => choose(font), { key: font, role: 'option', 'aria-selected': font === settings.customFont, className: 'pt-font-option' })) : h('span', { className: 'pt-muted' }, fonts ? '没有匹配的字体' : '允许访问本地字体后可在此搜索'))), document.body))
+  }
+
+  function BubblePanel({ settings, update }) {
+    const presets = [['slate', '#52647a', '石墨青灰'], ['ocean', '#2f6fb8', '静谧海蓝'], ['sage', '#3d7a64', '松雾青绿'], ['sand', '#9a6b3c', '暖砂米棕'], ['plum', '#6f5a8e', '暮色灰紫']]
+    const color = settings.userBubblePreset === 'accent' ? 'var(--primary)' : settings.userBubblePreset === 'custom' ? settings.userBubbleColor : (presets.find(([key]) => key === settings.userBubblePreset)?.[1] ?? 'var(--primary)')
+    const choose = (preset, userBubbleColor = settings.userBubbleColor) => update({ userBubblePreset: preset, userBubbleColor })
+    return h('div', { className: 'pt-bubble-panel', 'data-testid': 'agy-setting-row-userBubbleColor' },
+      h('div', { className: 'pt-bubble-head' }, h('div', { className: 'pt-bubble-meta' }, h('div', { className: 'pt-bubble-title' }, '气泡颜色'), h('div', { className: 'pt-muted' }, '选择聊天中用户消息气泡的配色方案。')),
+        h('div', { className: 'pt-bubble-controls', role: 'group', 'aria-label': '气泡颜色' },
+          button(h(React.Fragment, null, h('i', { className: 'pt-bubble-dot', style: { background: 'var(--primary)' } }), '强调色'), () => choose('accent'), { className: 'pt-bubble-pill', 'aria-pressed': settings.userBubblePreset === 'accent' }),
+          h('span', { className: 'pt-bubble-divider', 'aria-hidden': true }),
+          h('div', { className: 'pt-bubble-swatches' }, presets.map(([key, swatch, label]) => button('', () => choose(key), { key, className: 'pt-bubble-swatch', title: label, 'aria-label': label, 'aria-pressed': settings.userBubblePreset === key, style: { '--pt-swatch': swatch } }))),
+          h('span', { className: 'pt-bubble-divider', 'aria-hidden': true }),
+          h('label', { className: 'pt-bubble-pill', 'aria-pressed': settings.userBubblePreset === 'custom' }, h('i', { className: 'pt-bubble-dot', style: { background: settings.userBubbleColor } }), '自定义', field('自定义气泡颜色', settings.userBubbleColor, value => choose('custom', value.toUpperCase()), { type: 'color' })))),
+      h('div', { className: 'pt-bubble-strength-row' }, h('span', { className: 'pt-bubble-strength-label' }, '混合强度'), field('混合强度', settings.userBubbleStrength, value => update({ userBubbleStrength: Number(value) }), { type: 'range', min: 10, max: 100, step: 5 }), h('span', null, settings.userBubbleStrength === 100 ? '100% 实色' : `${settings.userBubbleStrength}%`)),
+      h('div', { className: 'pt-bubble-stage' }, h('span', { className: 'pt-bubble-preview', style: { '--pt-preview-tint': color, '--pt-preview-bg': `${settings.userBubbleStrength}%`, '--pt-preview-border': `${Math.min(100, settings.userBubbleStrength + 16)}%` } }, '帮我检查一下这段实现有没有边界问题')))
+  }
+
+  function CssEditor({ settings, update }) {
+    const [expanded, setExpanded] = useState(settings.customCssEnabled), [draft, setDraft] = useState(settings.customCss), [feedback, setFeedback] = useState('')
+    const dirty = draft !== settings.customCss
+    const save = value => { update({ customCss: value }); setDraft(value); setFeedback(value ? '自定义样式已保存并生效' : '自定义样式已清空') }
+    useEffect(() => { if (!dirty) setDraft(settings.customCss) }, [settings.customCss])
+    return h(React.Fragment, null,
+      h('div', { className: 'pt-css-actions' }, settings.customCss && h('span', { className: 'pt-proxy-cand-tag' }, `${new Blob([draft]).size} B`),
+        settings.customCssEnabled && button(expanded ? '收起' : '编辑', () => setExpanded(!expanded)), switchControl('customCssEnabled', '启用自定义样式', settings, patch => { update(patch); setExpanded(patch.customCssEnabled) })),
+      settings.customCssEnabled && expanded && h('div', { className: 'pt-bubble-panel', 'data-testid': 'agy-setting-row-customCssEditor' },
+        h('div', { className: 'pt-css-bar' }, h('code', { className: 'pt-css-path' }, 'DSH 本地设置 · custom.css'), button('复制 AI 定制提示词', async () => { try { await navigator.clipboard.writeText('请编辑 DSH Powertools 设置中的自定义 CSS，先保留现有规则，再按我的描述追加样式。'); setFeedback('已复制 AI 定制提示词') } catch { setFeedback('复制失败，请重试') } })),
+        h('textarea', { className: 'pt-css-editor', 'aria-label': '自定义 CSS 编辑器', value: draft, onChange: event => { setDraft(event.target.value); setFeedback('') }, rows: 8, spellCheck: false, maxLength: 50000, onKeyDown: event => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') { event.preventDefault(); if (dirty) save(draft) } } }),
+        h('div', { className: 'pt-css-actions' }, h('span', { className: 'pt-muted' }, `${new Blob([draft]).size} B / 50 KB${dirty ? ' (未保存)' : ''}`), h('div', { className: 'pt-css-btns' }, button('重新读取', () => { setDraft(settings.customCss); setFeedback('已重新读取设置') }), button('清空', () => { setDraft(''); save('') }, { disabled: !draft }), button(dirty ? '保存并应用' : '保存', () => save(draft), { disabled: !dirty }))),
+        feedback && h('div', { className: 'pt-css-hint', role: 'status' }, feedback), h('div', { className: 'pt-css-hint' }, '关闭 CSS 开关可立即停用自定义样式。')))
+  }
+
+  function SettingRow({ item, settings, update, openArchive }) {
+    const [category, section, key, label, description] = item
     let control
-    if (typeof DEFAULTS[key] === 'boolean') control = h('button', { type: 'button', className: 'pt-switch', role: 'switch', 'aria-checked': settings[key], 'aria-label': label, onClick: () => update({ [key]: !settings[key] }) }, h('span'))
-    else if (key === 'font') control = h('div', { className: 'pt-controls' },
-      field('字体名称', settings.customFont, value => update({ customFont: value }), { list: 'pt-fonts', placeholder: '跟随客户端', maxLength: 128 }),
-      h('datalist', { id: 'pt-fonts' }, ['Microsoft YaHei UI', 'Segoe UI', 'Inter', 'Noto Sans SC', 'PingFang SC', 'Arial', 'Consolas'].map(font => h('option', { key: font, value: font }))),
-      select('字重', settings.customFontWeight, [[0, '字重 默认'], [300, '细体 300'], [400, '常规 400'], [500, '中等 500'], [600, '半粗 600'], [700, '粗体 700']], value => update({ customFontWeight: Number(value) })))
-    else if (key === 'bubble') control = h('div', { className: 'pt-controls' },
-      ...['#2f75c3', '#52657a', '#3d7c69', '#9b6a37', '#725889'].map(color => button('', () => update({ userBubbleColor: color, userBubbleTint: true }), { key: color, className: 'pt-swatch', 'aria-label': `气泡颜色 ${color}`, 'aria-pressed': settings.userBubbleColor === color, style: { background: color } })),
-      field('自定义气泡颜色', settings.userBubbleColor, value => update({ userBubbleColor: value }), { type: 'color' }),
-      field('气泡混合强度', settings.userBubbleStrength, value => update({ userBubbleStrength: Number(value) }), { type: 'range', min: 10, max: 100 }), h('span', null, `${settings.userBubbleStrength}%`))
-    else if (key === 'sidebarProjectLimit') control = select(label, settings[key], [[0, '跟随 DSH'], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6'], [10, '10'], [-1, '全部']], value => update({ [key]: Number(value) }))
-    else if (key === 'tokenUnit') control = select(label, settings[key], [['compact', 'K / M / B'], ['zh', '万 / 亿']], value => update({ [key]: value }))
-    else if (key === 'composerIndicatorTone') control = select(label, settings[key], [['semantic', '语义彩色'], ['muted', '静谧灰']], value => update({ [key]: value }))
-    else if (key === 'pasteCollapseThreshold') control = field(label, settings[key], value => update({ [key]: Number(value) }), { type: 'number', min: 200, max: 100000, step: 100 })
-    else if (key === 'css') control = h('div', { className: 'pt-css-editor' }, h('textarea', { 'aria-label': '自定义 CSS 内容', value: draft, onChange: e => setDraft(e.target.value), rows: 5, spellCheck: false, placeholder: '.pt-panel { ... }' }), button('保存 CSS', () => update({ customCss: draft })))
-    return h('div', { className: `pt-setting${key === 'css' ? ' pt-setting-stack' : ''}`, 'data-setting': key }, h('div', { className: 'pt-setting-copy' }, h('div', { className: 'pt-label' }, label), h('div', { className: 'pt-muted' }, description)), h('div', { className: 'pt-setting-control' }, control))
+    if (key === 'font') control = h(LocalFontPicker, { settings, update })
+    else if (key === 'customCssEnabled') control = h(CssEditor, { settings, update })
+    else if (key === 'archiveChats') control = h('div', { className: 'pt-composite-control' }, switchControl(key, label, settings, update), button('管理', openArchive, { disabled: !settings.enabled || !settings.archiveChats, className: 'pt-field' }))
+    else if (typeof DEFAULTS[key] === 'boolean') control = switchControl(key, label, settings, update)
+    else if (key === 'sidebarProjectLimit') control = valueSelect(label, settings[key], [[0, '默认 (6)'], [1, '1 条'], [2, '2 条'], [3, '3 条'], [4, '4 条'], [5, '5 条'], [10, '10 条'], [-1, '全部展开']], value => update({ [key]: Number(value) }))
+    else if (key === 'tokenUnit') control = valueSelect(label, settings[key], [['compact', 'K / M / B (国际通用)'], ['zh', '万 / 亿 (中文计数)']], value => update({ [key]: value }))
+    else if (key === 'composerIndicatorTone') control = valueSelect(label, settings[key], [['semantic', '语义彩色'], ['muted', '静谧灰']], value => update({ [key]: value }))
+    else if (key === 'pasteCollapseThreshold') control = valueSelect(label, settings[key], [[1000, '1000 字符'], [2000, '2000 字符'], [4000, '4000 字符'], [8000, '8000 字符']], value => update({ [key]: Number(value) }))
+    let nested = null
+    if (key === 'userBubbleTint' && settings.userBubbleTint) nested = h(BubblePanel, { settings, update })
+    if (key === 'sidebarRunningGroup' && settings.sidebarRunningGroup) nested = h('div', { className: 'pt-nested' }, subToggle('keepUnread', '在顶部分组保留未读会话', '会话完成后保留未读项目，打开查看后自动移出。', settings, update), subToggle('keepRead', '在顶部分组保留已查看会话', '已查看的会话保留在监控分组，可手动移除。', settings, update))
+    if (key === 'pasteCollapse' && settings.pasteCollapse) nested = h('div', { className: 'pt-nested' }, h('div', { className: 'pt-subrow' }, h('div', { className: 'pt-bubble-meta' }, h('div', { className: 'pt-bubble-title' }, '触发阈值'), h('div', { className: 'pt-muted' }, '粘贴纯文本达到该字符数时自动转为 .txt 附件。')), valueSelect('触发阈值', settings.pasteCollapseThreshold, [[1000, '1000 字符'], [2000, '2000 字符'], [4000, '4000 字符'], [8000, '8000 字符']], value => update({ pasteCollapseThreshold: Number(value) }), 'pt-field')))
+    if (key === 'timing' && settings.timing) nested = h('div', { className: 'pt-nested' }, subToggle('toolDetails', '点击用时展开工具', '点击每轮用时标签展开或收起工具调用详情。', settings, update))
+    return h('div', { className: `pt-setting${nested ? ' pt-setting-has-nested' : ''}`, 'data-setting': key, 'data-category': category },
+      h('div', { className: 'pt-setting-main' }, h('div', { className: 'pt-setting-copy' }, h('div', { className: 'pt-label' }, label), h('div', { className: 'pt-muted' }, description)), h('div', { className: 'pt-setting-control' }, control)),
+      nested)
   }
 
   function SettingsPanel(props) {
     const settings = useSettings()
-    const [page, setPage] = useState('general')
-    const [query, setQuery] = useState('')
-    const [error, setError] = useState('')
-    const [confirmReset, setConfirmReset] = useState(false)
+    const [page, setPage] = useState('general'), [query, setQuery] = useState(''), [error, setError] = useState(''), [confirmReset, setConfirmReset] = useState(false)
     useEffect(() => { changePage = setPage; return () => { changePage = () => {} } }, [])
-    const update = patch => { try { store.update(patch); setError('') } catch { setError('设置未保存：浏览器存储不可用。请检查存储空间后重试。') } }
-    const items = definitions.filter(item => query.trim() ? `${item[2]} ${item[3]}`.toLowerCase().includes(query.trim().toLowerCase()) : item[0] === page)
+    const update = patch => { try { store.update(patch); setError('') } catch { setError('设置未保存：客户端本地存储不可用，请检查存储空间后重试。') } }
+    const normalizedQuery = query.trim().toLocaleLowerCase()
+    const matches = definitions.filter(item => !normalizedQuery ? item[0] === page : item.slice(1).join(' ').toLocaleLowerCase().includes(normalizedQuery))
+    const groups = [...new Set(matches.map(item => `${item[0]}\u0000${item[1]}`))]
+    const openArchive = () => { if (settings.enabled && settings.archiveChats) { setPage('archive'); setQuery('') } }
+    const searchInput = h('div', { className: 'pt-search pt-settings-search' }, h(SearchIcon, { 'aria-hidden': true }), field('搜索设置', query, setQuery, { placeholder: '搜索设置…', type: 'search', onKeyDown: event => { if (event.key === 'Escape' && query) setQuery('') } }), query && button('×', () => setQuery(''), { className: 'pt-settings-search-clear', 'aria-label': '清除搜索' }))
     return h('div', { className: 'pt-panel', 'data-testid': 'powertools-settings' },
-      h('header', { className: 'pt-heading' }, h('div', null, h('h1', null, 'Powertools'), h('p', { className: 'pt-muted' }, '调整你的 DSH 工作空间')), h('span', { className: 'pt-version' }, 'dsh-powertools · 2.0.0')),
-      h('div', { className: 'pt-toolbar' }, h('nav', { className: 'pt-tabs', 'aria-label': 'Powertools 设置分类' }, categories.map(([id, label]) => button(label, () => { setPage(id); setQuery('') }, { key: id, 'aria-current': page === id && !query ? 'page' : undefined, disabled: id === 'archive' && (!settings.enabled || !settings.archiveChats) }))), h('div', { className: 'pt-search' }, h(SearchIcon), field('搜索设置', query, setQuery, { placeholder: '搜索设置…', type: 'search' }))),
+      h('header', { className: 'pt-heading' }, h('h1', null, 'Powertools')),
+      h('div', { className: 'pt-settings-nav' }, page === 'archive' ? h('div', { className: 'pt-archive-nav' }, button('‹ 设置', () => setPage('chat'), { className: 'pt-tab' }), h('strong', null, '已归档聊天')) : h('nav', { className: 'pt-tabs', role: 'tablist', 'aria-label': '设置分类' }, categories.map(([id, label]) => button(label, () => { setPage(id); setQuery('') }, { key: id, className: 'pt-tab', role: 'tab', 'aria-selected': page === id && !normalizedQuery, 'aria-current': page === id && !normalizedQuery ? 'page' : undefined }))), searchInput),
       error && h('div', { className: 'pt-error', role: 'alert' }, error),
-      !settings.enabled && h('div', { className: 'pt-notice' }, '增强已暂停，当前设置已保留。'),
-      page === 'archive' && !query
-        ? settings.enabled && settings.archiveChats ? props.renderSlot('powertools.archive', {}) : h('p', { className: 'pt-empty' }, '启用已归档聊天后可在这里管理会话。')
-        : h('div', { className: 'pt-card' }, items.length ? items.map(item => h(SettingRow, { key: item[1], item, settings, update })) : h('p', { className: 'pt-empty' }, '没有找到匹配的设置')),
-      page === 'general' && !query && h('div', { className: 'pt-bubble-preview' }, h('span', { style: settings.userBubbleTint ? { background: `color-mix(in srgb, ${settings.userBubbleColor} ${settings.userBubbleStrength}%, transparent)`, borderColor: settings.userBubbleColor } : {} }, '帮我检查一下这段实现有没有边界问题')),
-      h('footer', { className: 'pt-footer' }, h('span', null, '设置在当前客户端自动保存并即时生效'), confirmReset ? h('div', { className: 'pt-controls' }, h('span', null, '恢复全部默认设置？'), button('确认重置', () => { update(DEFAULTS); setConfirmReset(false) }), button('取消', () => setConfirmReset(false))) : button('恢复默认', () => setConfirmReset(true))))
+      !settings.enabled && page !== 'archive' && h('div', { className: 'pt-notice' }, '增强已暂停，当前设置已保留。'),
+      page === 'archive' ? settings.enabled && settings.archiveChats ? props.renderSlot('powertools.archive', {}) : h('p', { className: 'pt-empty' }, '启用已归档聊天后可在这里管理会话。') :
+        h('div', { className: 'pt-settings-panel' }, groups.length ? groups.map(group => {
+          const [category, section] = group.split('\u0000')
+          return h('section', { className: 'pt-settings-section', key: group }, h('h2', null, section), h('div', { className: 'pt-card', 'data-section': section }, matches.filter(item => item[0] === category && item[1] === section).map(item => h(SettingRow, { key: item[2], item, settings, update, openArchive }))))
+        }) : h('div', { className: 'pt-empty', role: 'status' }, '未找到匹配的设置项')),
+      page !== 'archive' && h('footer', { className: 'pt-footer' }, h('span', null, '设置自动保存在当前客户端并即时生效'), button('恢复默认', () => setConfirmReset(true))),
+      confirmReset && createPortal(h('div', { className: 'pt-modal-backdrop', onMouseDown: event => { if (event.target === event.currentTarget) setConfirmReset(false) } }, h('section', { className: 'pt-modal-card', role: 'alertdialog', 'aria-modal': true, 'aria-labelledby': 'pt-reset-title', 'aria-describedby': 'pt-reset-description' }, h('h2', { id: 'pt-reset-title' }, '恢复全部默认设置？'), h('p', { id: 'pt-reset-description', className: 'pt-muted' }, '所有 Powertools 开关和外观选项将恢复默认值。此操作不会删除会话或其他 DSH 数据。'), h('div', { className: 'pt-modal-actions' }, button('取消', () => setConfirmReset(false)), button('恢复默认', () => { update(DEFAULTS); setConfirmReset(false); setPage('general') }, { className: 'pt-primary-button' })))), document.body))
   }
 
   function StatContent({ pressure, usage, stats, settings }) {
     const reading = contextReading(pressure), tokens = usageReading(usage), speed = speedReading(stats)
     const fmt = v => formatTokens(v, settings.tokenUnit)
-    const rows = [['上下文', reading ? `${fmt(reading.used)} / ${fmt(reading.total)} · ${reading.percent}%` : '暂无上下文数据'], ['输入 Token', tokens ? fmt(tokens.input) : '—'], ['输出 Token', tokens ? fmt(tokens.output) : '—'], ['缓存命中', tokens?.cache == null ? '—' : `${tokens.cache.toFixed(1)}%`], ['生成速度', speed == null ? '—' : `${speed.toFixed(1)} tok/s`], ['模型总耗时', duration(stats?.llmMs)], ['工具总耗时', duration(stats?.toolMs)], ['平均首 Token', stats?.ttftSteps > 0 ? duration(stats.ttftMs / stats.ttftSteps) : '—'], ['已完成轮次 / 请求', stats ? `${stats.turns} / ${stats.steps}` : '—']]
+    const rows = [['上下文', reading ? `${fmt(reading.used)} / ${fmt(reading.total)} (${reading.percent}%)` : '暂无上下文数据'], ['输入 Token', tokens ? fmt(tokens.input) : '—'], ['输出 Token', tokens ? fmt(tokens.output) : '—'], ['缓存命中', tokens?.cache == null ? '—' : `${tokens.cache.toFixed(1)}%`], ['生成速度', speed == null ? '—' : `${speed.toFixed(1)} tok/s`], ['模型总耗时', duration(stats?.llmMs)], ['工具总耗时', duration(stats?.toolMs)], ['平均首 Token', stats?.ttftSteps > 0 ? duration(stats.ttftMs / stats.ttftSteps) : '—'], ['已完成轮次 / 请求', stats ? `${stats.turns} / ${stats.steps}` : '—']]
     return h('dl', { className: 'pt-metrics' }, rows.map(([key, value]) => h('div', { key }, h('dt', null, key), h('dd', null, value))))
   }
 
@@ -311,7 +385,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
     const pressure = props.useProjection('contextPressure'), usage = props.useProjection('tokenUsage'), stats = props.useProjection('sessionStats')
     const list = props.useSessions(s => s)
     const children = Object.values(list.byId ?? {}).filter(s => s.origin === 'subagent' && (s.parentSessionId === props.sessionId || s.parentId === props.sessionId))
-    return h('section', { className: 'pt-side-overview' }, h('h2', null, '会话概览'), h(StatContent, { pressure, usage, stats, settings }), settings.subagentTelemetry && children.length > 0 && h('div', { className: 'pt-children' }, h('strong', null, '子智能体'), children.map(child => h('div', { key: child.id }, h('span', null, child.title || child.id), ' · ', child.running ? '运行中' : '空闲', ' · ', formatTokens(child.projectionValues?.tokenUsage?.outputTokens, settings.tokenUnit), ' 输出 Token'))))
+    return h('section', { className: 'pt-side-overview' }, h('h2', null, '会话概览'), h(StatContent, { pressure, usage, stats, settings }), settings.subagentTelemetry && children.length > 0 && h('div', { className: 'pt-children' }, h('strong', null, '子智能体'), children.map(child => h('div', { key: child.id }, h('span', null, child.title || child.id), ' / ', child.running ? '运行中' : '空闲', ' / ', formatTokens(child.projectionValues?.tokenUsage?.outputTokens, settings.tokenUnit), ' 输出 Token'))))
   }
 
   function OverviewPresence({ sessionId }) {
@@ -332,11 +406,12 @@ function createPowertools(require, archivePlugin, editPlugin) {
       const node = document.querySelector(`[data-chat-anchor-key="${CSS.escape(entry.anchorKey)}"]`) ?? document.querySelector(`[data-chat-turn="${entry.turn}"]`)
       if (node) node.scrollIntoView({ block: 'center', behavior: 'instant' })
     }
-    return h('details', { className: 'pt-outline', open, onToggle: e => setOpen(e.currentTarget.open) }, h('summary', null, `会话大纲 · ${entries.length}`), h('div', { className: 'pt-outline-items' }, entries.map((entry, i) => button(`${i + 1}. ${entry.prompt || entry.response || '会话轮次'}`, () => jump(entry), { key: entry.anchorKey || i, title: entry.prompt }))))
+    return h('details', { className: 'pt-outline', open, onToggle: e => setOpen(e.currentTarget.open) }, h('summary', null, `会话大纲 (${entries.length})`), h('div', { className: 'pt-outline-items' }, entries.map((entry, i) => button(`${i + 1}. ${entry.prompt || entry.response || '会话轮次'}`, () => jump(entry), { key: entry.anchorKey || i, title: entry.prompt }))))
   }
 
   function TurnMetrics({ useChat, turn }) {
     const settings = useSettings()
+    const [expanded, setExpanded] = useState(false)
     const nodes = useChat(s => s.legacy.nodes)
     const steps = nodes.filter(node => node.kind === 'assistant' && node.turn === (typeof turn === 'object' ? turn.turn : turn))
     if (!steps.length) return null
@@ -348,7 +423,14 @@ function createPowertools(require, archivePlugin, editPlugin) {
     const decodeTokens = decodeSteps.reduce((sum,n) => sum + n.usage.outputTokens, 0)
     const speed = speedReading({ decodeMs, decodeTokens })
     const models = [...new Set(steps.map(n => n.requestConfig?.model).filter(Boolean))].join(', ')
-    return h('div', { className: 'pt-turn-meta' }, settings.timing && timed.length > 0 && `模型用时 ${duration(ms)}`, settings.turnMeta && h('span', null, [models, `${formatTokens(output, settings.tokenUnit)} 输出 Token`, speed == null ? '' : `${speed.toFixed(1)} tok/s`].filter(Boolean).join(' · ')))
+    const firstSeq = Math.min(...steps.map(node => node.seq)), lastSeq = Math.max(...steps.map(node => node.seq))
+    const tools = settings.toolDetails ? nodes.filter(node => node.kind === 'tool-result' && node.seq >= firstSeq && node.seq <= lastSeq) : []
+    return h('div', { className: 'pt-turn-meta' },
+      settings.timing && timed.length > 0 && (settings.toolDetails && tools.length
+        ? button(`模型用时 ${duration(ms)}`, () => setExpanded(!expanded), { className: 'pt-turn-time', 'aria-expanded': expanded })
+        : h('span', null, `模型用时 ${duration(ms)}`)),
+      settings.turnMeta && h('span', null, [models, `${formatTokens(output, settings.tokenUnit)} 输出 Token`, speed == null ? '' : `${speed.toFixed(1)} tok/s`].filter(Boolean).join(' / ')),
+      expanded && tools.length > 0 && h('ul', { className: 'pt-tool-details' }, tools.map(node => h('li', { key: node.seq }, h('span', null, node.call?.name || node.name || '工具调用'), h('span', null, node.callTime == null ? '—' : duration(Math.max(0, node.time - node.callTime)))))))
   }
 
   function SearchPanel() {
@@ -409,7 +491,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
   }
 
   return {
-    inject: ['slots', 'layout', 'locale', 'sessions', 'workspaces', 'uiWorkspace', 'sidebarRight', 'sidebarRightTabs'],
+    inject: ['slots', 'layout', 'locale', 'sessions', 'workspaces', 'uiWorkspace', 'sidebarRight', 'sidebarRightTabs', '@deepseek-ai/dsh-client-ui-context-menu', '@deepseek-ai/dsh-api-session-controller'],
     apply(ctx) {
       context = ctx
       ctx.effect(() => {
@@ -417,9 +499,26 @@ function createPowertools(require, archivePlugin, editPlugin) {
         const featureStyle = document.createElement('style'); featureStyle.dataset.dshPowertoolsFeatures = ''; document.head.append(featureStyle)
         const syncStyle = () => { featureStyle.textContent = featureCss(store.getSnapshot(), ctx.locale.bind('chat')('message.branch')) }
         syncStyle(); const unsubscribe = store.subscribe(syncStyle)
+        let lastEfficientIO = null
+        const syncHostEnhancements = () => {
+          const settings = store.getSnapshot()
+          const settingsKey = `${settings.enabled && settings.efficientIO}:${settings.enabled && settings.bundledRules}`
+          if (settingsKey === lastEfficientIO) return
+          lastEfficientIO = settingsKey
+          void fetch('/powertools/settings', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', 'x-dsh-powertools': '1' },
+            body: JSON.stringify({
+              efficientIO: settings.enabled && settings.efficientIO,
+              bundledRules: settings.enabled && settings.bundledRules,
+            }),
+          }).catch(() => {})
+        }
+        syncHostEnhancements()
+        const unsubscribeHost = store.subscribe(syncHostEnhancements)
         const storage = e => { if (e.key === store.key) store.receive(e.newValue) }; window.addEventListener('storage', storage)
         const cleanupDom = installDomEnhancements(store, ctx)
-        return () => { unsubscribe(); cleanupDom(); window.removeEventListener('storage', storage); featureStyle.remove(); style.remove() }
+        return () => { unsubscribe(); unsubscribeHost(); cleanupDom(); window.removeEventListener('storage', storage); featureStyle.remove(); style.remove() }
       }, 'powertools: presentation lifetime')
       ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: PANEL, children: { 'powertools.archive': { kind: 'single', scope: 'root' } } }, SettingsPanel))
       ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({ name: 'sidebar.panellist', id: PANEL, order: 15, label: 'Powertools' }, props => h(Icon, { width: props.size, height: props.size })))
@@ -457,6 +556,46 @@ function createPowertools(require, archivePlugin, editPlugin) {
         control('quick', on('titlebarQuickPanel'), () => slot('conversation.session.header.utilities', 'powertools.quick', () => button(h(Icon), () => openPanel(), { className: 'pt-icon-button', title: 'Powertools', 'aria-label': 'Powertools' })))
         control('searchPage', on('sessionSearch'), () => ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: 'powertools.search' }, SearchPanel)))
         control('search', on('sessionSearch'), () => slot('conversation.session.header.utilities', 'powertools.search', () => button(h(SearchIcon), () => ctx.layout.selectPanel('powertools.search'), { className: 'pt-icon-button', title: '全文搜索会话', 'aria-label': '全文搜索会话' })))
+        control('fileContextMenu', on('fileContextMenu') && !!ctx.contextMenus, () => {
+          const register = (target, id) => ctx.contextMenus.register({
+            id, target, order: 60,
+            resolve: async value => {
+              const actions = [
+                { id: 'copy-path', label: '复制文件路径', run: async () => {
+                await navigator.clipboard.writeText(value.path)
+                ctx.contextMenus.notify('文件路径已复制', true)
+                } },
+                { id: 'open-file', label: '打开文件', run: async () => {
+                const result = await ctx.remote.session.openWorkspacePath({ path: value.path })
+                if (result?.opened !== true) throw new Error('无法打开此文件')
+                } },
+                { id: 'reveal-path', label: '在文件管理器中显示', separatorBefore: true, run: async () => {
+                const result = await ctx.remote.session.openWorkspacePath({ path: value.path, action: 'reveal' })
+                if (result?.opened !== true) throw new Error('无法在文件管理器中显示此路径')
+                } },
+              ]
+              if (target === 'file') {
+                try {
+                  const applications = await ctx.remote.session.workspacePathApplications({ path: value.path })
+                  if (applications.length) actions.splice(2, 0, {
+                    id: 'open-with', label: '用其他应用打开', children: applications.map(application => ({
+                      id: `open-with-${application.id}`,
+                      label: application.name,
+                      run: async () => {
+                        const result = await ctx.remote.session.openWorkspacePath({ path: value.path, application: application.id })
+                        if (result?.opened !== true) throw new Error(`无法使用 ${application.name} 打开此文件`)
+                      },
+                    })),
+                  })
+                } catch { /* The default opener remains available if application discovery is unsupported. */ }
+              }
+              return actions
+            },
+          })
+          const file = register('file', 'powertools.file-actions')
+          const directory = register('directory', 'powertools.directory-actions')
+          return () => { file(); directory() }
+        })
       }
       ctx.effect(() => { sync(); const unsubscribe = store.subscribe(sync); return () => { unsubscribe(); for (const dispose of features.values()) dispose?.(); features.clear(); if ([PANEL, 'powertools.search'].includes(ctx.layout.panelInfo.getSnapshot().activePanelId)) ctx.layout.selectPanel(null) } }, 'powertools: feature registrations')
     },
