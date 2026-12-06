@@ -300,7 +300,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
   }
 
   return {
-    inject: ['slots', 'layout', 'locale', 'sessions', 'workspaces', 'uiWorkspace', 'sidebarRight', 'sidebarRightTabs', '@deepseek-ai/dsh-client-ui-context-menu', '@deepseek-ai/dsh-api-session-controller'],
+    inject: ['slots', 'layout', 'locale', 'sessions', 'workspaces', 'uiWorkspace', 'sidebarRight', 'sidebarRightTabs'],
     apply(ctx) {
       context = ctx
       ctx.effect(() => {
