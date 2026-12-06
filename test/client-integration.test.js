@@ -117,6 +117,8 @@ test('settings render, archive mounts, and disabling restores native slots and s
     await click('启用 Powertools')
     assert.equal(entries.filter(e => e.options.name === 'conversation.chat.node' && e.options.key === 'user').length, 1)
     const uiCss = document.querySelector('style[data-dsh-powertools]').textContent
+    const featureStyleCss = document.querySelector('style[data-dsh-powertools-features]').textContent
+    assert.doesNotMatch(featureStyleCss, /\[data-step-process\]\{margin-block/, 'compact mode does not force vertical margins on hidden collapsed step-process groups')
     assert.doesNotMatch(uiCss, /--dsw-specific-menu/, 'popovers use opaque surface colors rather than translucent menu glass')
     assert.doesNotMatch(uiCss, /\.pt-settings-section\s*\{\s*margin:\s*0/, 'settings cards preserve horizontal centering')
     assert.match(uiCss, /--primary:\s*#2563eb/, 'settings accent matches AGY blue instead of DSH black brand primary')

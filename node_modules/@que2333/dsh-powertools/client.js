@@ -100,7 +100,7 @@ function featureCss(s, branchLabel = '在新对话中分支') {
   let css = ''
   if (s.customFont) css += `body :not(.xterm):not(.xterm *){font-family:${JSON.stringify(s.customFont)},system-ui,sans-serif!important}`
   if (s.customFontWeight) css += `body :not(.xterm):not(.xterm *):not(svg):not(svg *){font-weight:${s.customFontWeight}!important}`
-  if (s.compact) css += '[data-chat-flow] p{line-height:1.4!important;margin-block:6px!important}[data-chat-flow] li{line-height:1.4!important}[data-chat-flow-kind=user]{margin-block:10px!important}[data-step-process]{margin-block:5px!important}'
+  if (s.compact) css += '[data-chat-flow] p{line-height:1.4!important;margin-block:6px!important}[data-chat-flow] li{line-height:1.4!important}[data-chat-flow-kind=user]:not([hidden]){margin-block:10px!important}'
   if (s.userBubbleTint) {
     const presets = { slate: '#52647a', ocean: '#2f6fb8', sage: '#3d7a64', sand: '#9a6b3c', plum: '#6f5a8e' }
     const color = s.userBubblePreset === 'custom' ? s.userBubbleColor : presets[s.userBubblePreset]
