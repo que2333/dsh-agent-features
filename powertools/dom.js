@@ -19,6 +19,10 @@ function featureCss(s, branchLabel = '在新对话中分支') {
   if (!s.responseBranch) css += `[data-chat-flow] button[aria-label=${JSON.stringify(branchLabel)}]{display:none!important}`
   const meter = nativeClass('ContextMeter', 'root')
   if (s.contextRing && meter) css += `.${meter}{display:none!important}`
+  const inputDock = nativeClass('InputBar', 'dock')
+  if (s.contextRing && s.speedStats && inputDock) css += `[data-composer-dock].${inputDock}{min-height:0!important;padding-top:0!important}`
+  const navFrame = nativeClass('TurnNavigator', 'frame')
+  if (s.keepTurnOutline && navFrame) css += `.${navFrame}{display:block!important;visibility:visible!important}`
   const turnUsage = nativeClass('TurnUsagePanel', 'root')
   if (s.turnMeta && turnUsage) css += `.${turnUsage}{display:none!important}`
   if (s.customCssEnabled) css += `\n${s.customCss}`
