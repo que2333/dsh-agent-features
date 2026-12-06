@@ -1,5 +1,9 @@
-// The root host entry is intentionally inert. It gives the client-module
-// scanner an exact package row for the aggregate browser bundle.
-export const inject = []
+import * as editMessage from './powertools/host/edit-message.js'
+import * as archivedChats from './powertools/host/session-delete.js'
+import * as agentEnhancements from './powertools/host/agent-enhancements.js'
 
-export function apply() {}
+export function apply(ctx) {
+  ctx.plugin(editMessage)
+  ctx.plugin(archivedChats)
+  ctx.plugin(agentEnhancements)
+}

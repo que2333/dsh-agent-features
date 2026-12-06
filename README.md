@@ -32,7 +32,7 @@
 - `https://raw.githubusercontent.com/que2333/dsh-agent-features/main/plugin-market.json`
 - `https://cdn.jsdelivr.net/gh/que2333/dsh-agent-features@main/plugin-market.json`
 
-为使旧用户能直接更新，仓库地址和根安装包标识 `@que2333/dsh-agent-features` 保持兼容；显示名称及实际功能组件已改为 **dsh-powertools**。2.0 起只加载一个组件，归档和编辑在 Powertools 内独立控制。更新包后按 DSH 提示重启。
+为使旧用户能直接更新，仓库地址和根安装包标识 `@que2333/dsh-agent-features` 保持兼容；显示名称及实际功能组件已改为 **dsh-powertools**。客户端入口由根安装包直接声明，以确保 DSH 正常注册左侧栏面板；归档和编辑仍在 Powertools 内独立控制。更新包后按 DSH 提示重启。
 
 ## 开发
 
