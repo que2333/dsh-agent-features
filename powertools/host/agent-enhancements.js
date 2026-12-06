@@ -1,12 +1,13 @@
 const ROUTE = '/powertools/settings'
 const MAX_BODY_BYTES = 4096
+const STAGE_UPDATES_RULE = 'During this task, communicate brief visible progress updates in the user-facing response alongside tool calls. Before the first substantial tool action, write one concise sentence explaining the immediate next action and its purpose. After a meaningful finding, change of direction, or a few execution steps, write one or two concise sentences stating the result and next action. These are intermediate updates, not final answers: continue executing the task after each update. Do not narrate every command. Do not put updates only in private thinking, tool summaries, task artifacts, or notifications. Use the user language. Never invent progress or expose private reasoning.'
 const EFFICIENT_IO_RULE = 'Reduce unnecessary model round trips while respecting the task and platform permissions. Locate relevant files and symbols with available purpose-built search tools first. Batch already-known, independent searches and file reads in the same tool round when supported. Keep dependent operations sequential, honor the requested order, read sufficient surrounding code once, reuse unchanged information, and prefer focused edits that preserve unrelated work.'
 const BUNDLED_RULES = 'When presenting session statistics, keep telemetry formatting clean and avoid middle-dot separators. For session branching, use DSH native Fork conversation behavior; never replace it with a summary, transcript export, or a new-conversation prompt.'
 
 export const inject = ['webServer', 'systemPrompt']
 
 export function apply(ctx) {
-  let preferences = { efficientIO: false, bundledRules: true }
+  let preferences = { efficientIO: false, bundledRules: true, stageUpdates: false }
 
   function send(res, status, body) {
     res.writeHead(status, {
@@ -56,10 +57,11 @@ export function apply(ctx) {
     let body
     try { body = await readJson(req) } catch { return send(res, 400, { ok: false, code: 'BODY' }) }
     if (!body || typeof body !== 'object' || Array.isArray(body)
-      || typeof body.efficientIO !== 'boolean' || typeof body.bundledRules !== 'boolean') {
+      || typeof body.efficientIO !== 'boolean' || typeof body.bundledRules !== 'boolean'
+      || typeof body.stageUpdates !== 'boolean') {
       return send(res, 400, { ok: false, code: 'SETTINGS' })
     }
-    preferences = { efficientIO: body.efficientIO, bundledRules: body.bundledRules }
+    preferences = { efficientIO: body.efficientIO, bundledRules: body.bundledRules, stageUpdates: body.stageUpdates }
     return send(res, 200, { ok: true })
   }
 
@@ -71,13 +73,14 @@ export function apply(ctx) {
     const additions = [
       ...(preferences.bundledRules ? [{ name: 'powertools:conversation-rules', text: BUNDLED_RULES, interpolate: false }] : []),
       ...(preferences.efficientIO ? [{ name: 'powertools:efficient-io', text: EFFICIENT_IO_RULE, interpolate: false }] : []),
+      ...(preferences.stageUpdates ? [{ name: 'powertools:stage-updates', text: STAGE_UPDATES_RULE, interpolate: false }] : []),
     ]
-    const ownedNames = new Set(['powertools:conversation-rules', 'powertools:efficient-io'])
+    const ownedNames = new Set(['powertools:conversation-rules', 'powertools:efficient-io', 'powertools:stage-updates'])
     if (!additions.length) return { ...current, sections: sections.filter(section => !ownedNames.has(section?.name)) }
     return { ...current, sections: [...sections.filter(section => !ownedNames.has(section?.name)), ...additions] }
   })
   ctx.effect(() => () => {
-    preferences = { efficientIO: false, bundledRules: false }
+    preferences = { efficientIO: false, bundledRules: false, stageUpdates: false }
     disposePrompt()
   }, 'powertools: prompt settings')
 }

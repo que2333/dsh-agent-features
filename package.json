@@ -1,6 +1,6 @@
 {
   "name": "@que2333/dsh-agent-features",
-  "version": "2.1.5",
+  "version": "2.1.6",
   "private": true,
   "type": "module",
   "description": "dsh-powertools: appearance, sidebar, conversation enhancements and telemetry.",
@@ -46,7 +46,7 @@
     }
   },
   "dependencies": {
-    "@que2333/dsh-powertools": "2.1.5"
+    "@que2333/dsh-powertools": "2.1.6"
   },
   "bundleDependencies": [
     "@que2333/dsh-powertools"

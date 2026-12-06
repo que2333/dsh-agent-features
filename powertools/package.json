@@ -1,11 +1,24 @@
 {
   "name": "@que2333/dsh-powertools",
-  "version": "2.1.5",
+  "version": "2.1.6",
   "private": true,
   "type": "module",
   "license": "MIT",
   "description": "DSH Powertools: appearance, sidebar, conversation enhancements, statistics, archived chats and message editing.",
   "main": "./index.js",
-  "exports": { ".": "./index.js", "./client": "./client.js", "./locale/*.json": "./locale/*.json", "./icon": "./icon.svg" },
-  "files": ["index.js", "client.js", "host", "locale", "icon.svg", "README.md", "THIRD_PARTY_NOTICES.md"]
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "host",
+    "locale",
+    "icon.svg",
+    "README.md",
+    "THIRD_PARTY_NOTICES.md"
+  ]
 }

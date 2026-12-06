@@ -34,8 +34,9 @@ test('settings expose supported session enhancements without unsafe placeholders
   assert.equal(DEFAULTS.toolDetails, true)
   assert.equal(DEFAULTS.fileContextMenu, true)
   assert.equal(DEFAULTS.efficientIO, false)
+  assert.equal(DEFAULTS.stageUpdates, false)
   assert.equal(DEFAULTS.bundledRules, true)
-  for (const key of ['stageUpdates', 'autoAllow', 'sshCommandPaste', 'sidebarFolderDrop']) {
+  for (const key of ['autoAllow', 'sshCommandPaste', 'sidebarFolderDrop']) {
     assert.equal(Object.hasOwn(DEFAULTS, key), false)
   }
 })

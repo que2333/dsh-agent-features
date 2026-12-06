@@ -32,6 +32,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
     ['sidebar', '侧栏与布局', 'keepOverviewOpen', '切换会话时保持概览', '在切换不同会话时保持右侧概览面板展开。'],
     ['sidebar', '侧栏与布局', 'pinOverview', '窄窗口固定概览面板', '窗口变窄时仍保持右侧概览面板展开。'],
     ['chat', '会话增强', 'sessionSearch', '原生搜索支持全文检索', '使用 DSH 原生会话搜索，匹配正文、代码块和命令。'],
+    ['chat', '会话增强', 'stageUpdates', '阶段汇报', '在任务执行过程中向用户简要说明进度。'],
     ['chat', '会话增强', 'bundledRules', '内置会话规则', '为新请求添加 Powertools 的会话统计与原生分支规则。'],
     ['chat', '会话增强', 'responseBranch', '分支会话功能', '显示 DSH 原生分支操作，从已完成轮次创建会话分支。'],
     ['chat', '会话增强', 'messageEdit', '消息编辑功能', '在回复完成后编辑已发送的消息并重新生成。'],
@@ -52,7 +53,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
 
   const valueSelect = (label, value, values, onChange, className = 'pt-field') => h('select', { 'aria-label': label, value, className, onChange: e => onChange(e.target.value) }, values.map(([v, text]) => h('option', { key: v, value: v }, text)))
   const switchControl = (key, label, settings, update) => h('button', { type: 'button', className: 'pt-switch', role: 'switch', 'aria-checked': settings[key], 'aria-label': label, onClick: () => update({ [key]: !settings[key] }) }, h('span'))
-  const subToggle = (key, label, description, settings, update) => h('div', { className: 'pt-subrow', key }, h('div', { className: 'pt-bubble-meta' }, h('div', { className: 'pt-bubble-title' }, label), h('div', { className: 'pt-muted' }, description)), switchControl(key, label, settings, update))
+  const subToggle = (key, label, _description, settings, update) => h('div', { className: 'pt-subrow', key }, h('div', { className: 'pt-bubble-meta' }, h('div', { className: 'pt-bubble-title' }, label)), switchControl(key, label, settings, update))
 
   function LocalFontPicker({ settings, update }) {
     const [open, setOpen] = useState(false), [query, setQuery] = useState(''), [fonts, setFonts] = useState(null), [error, setError] = useState(''), [loading, setLoading] = useState(false)
@@ -90,7 +91,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
     const color = settings.userBubblePreset === 'accent' ? 'var(--primary)' : settings.userBubblePreset === 'custom' ? settings.userBubbleColor : (presets.find(([key]) => key === settings.userBubblePreset)?.[1] ?? 'var(--primary)')
     const choose = (preset, userBubbleColor = settings.userBubbleColor) => update({ userBubblePreset: preset, userBubbleColor })
     return h('div', { className: 'pt-bubble-panel', 'data-testid': 'agy-setting-row-userBubbleColor' },
-      h('div', { className: 'pt-bubble-head' }, h('div', { className: 'pt-bubble-meta' }, h('div', { className: 'pt-bubble-title' }, '气泡颜色'), h('div', { className: 'pt-muted' }, '选择聊天中用户消息气泡的配色方案。')),
+      h('div', { className: 'pt-bubble-head' }, h('div', { className: 'pt-bubble-meta' }, h('div', { className: 'pt-bubble-title' }, '气泡颜色')),
         h('div', { className: 'pt-bubble-controls', role: 'group', 'aria-label': '气泡颜色' },
           button(h(React.Fragment, null, h('i', { className: 'pt-bubble-dot', style: { background: 'var(--primary)' } }), '强调色'), () => choose('accent'), { className: 'pt-bubble-pill', 'aria-pressed': settings.userBubblePreset === 'accent' }),
           h('span', { className: 'pt-bubble-divider', 'aria-hidden': true }),
@@ -113,11 +114,11 @@ function createPowertools(require, archivePlugin, editPlugin) {
         h('div', { className: 'pt-css-bar' }, h('code', { className: 'pt-css-path' }, 'DSH 本地设置 · custom.css'), button('复制 AI 定制提示词', async () => { try { await navigator.clipboard.writeText('请编辑 DSH Powertools 设置中的自定义 CSS，先保留现有规则，再按我的描述追加样式。'); setFeedback('已复制 AI 定制提示词') } catch { setFeedback('复制失败，请重试') } })),
         h('textarea', { className: 'pt-css-editor', 'aria-label': '自定义 CSS 编辑器', value: draft, onChange: event => { setDraft(event.target.value); setFeedback('') }, rows: 8, spellCheck: false, maxLength: 50000, onKeyDown: event => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') { event.preventDefault(); if (dirty) save(draft) } } }),
         h('div', { className: 'pt-css-actions' }, h('span', { className: 'pt-muted' }, `${new Blob([draft]).size} B / 50 KB${dirty ? ' (未保存)' : ''}`), h('div', { className: 'pt-css-btns' }, button('重新读取', () => { setDraft(settings.customCss); setFeedback('已重新读取设置') }), button('清空', () => { setDraft(''); save('') }, { disabled: !draft }), button(dirty ? '保存并应用' : '保存', () => save(draft), { disabled: !dirty }))),
-        feedback && h('div', { className: 'pt-css-hint', role: 'status' }, feedback), h('div', { className: 'pt-css-hint' }, '关闭 CSS 开关可立即停用自定义样式。')))
+        feedback && h('div', { className: 'pt-css-hint', role: 'status' }, feedback)))
   }
 
   function SettingRow({ item, settings, update, openArchive }) {
-    const [category, section, key, label, description] = item
+    const [category, section, key, label] = item
     let control
     if (key === 'font') control = h(LocalFontPicker, { settings, update })
     else if (key === 'customCssEnabled') control = h(CssEditor, { settings, update })
@@ -130,10 +131,10 @@ function createPowertools(require, archivePlugin, editPlugin) {
     let nested = null
     if (key === 'userBubbleTint' && settings.userBubbleTint) nested = h(BubblePanel, { settings, update })
     if (key === 'sidebarRunningGroup' && settings.sidebarRunningGroup) nested = h('div', { className: 'pt-nested' }, subToggle('keepUnread', '在顶部分组保留未读会话', '会话完成后保留未读项目，打开查看后自动移出。', settings, update), subToggle('keepRead', '在顶部分组保留已查看会话', '已查看的会话保留在监控分组，可手动移除。', settings, update))
-    if (key === 'pasteCollapse' && settings.pasteCollapse) nested = h('div', { className: 'pt-nested' }, h('div', { className: 'pt-subrow' }, h('div', { className: 'pt-bubble-meta' }, h('div', { className: 'pt-bubble-title' }, '触发阈值'), h('div', { className: 'pt-muted' }, '粘贴纯文本达到该字符数时自动转为 .txt 附件。')), valueSelect('触发阈值', settings.pasteCollapseThreshold, [[1000, '1000 字符'], [2000, '2000 字符'], [4000, '4000 字符'], [8000, '8000 字符']], value => update({ pasteCollapseThreshold: Number(value) }), 'pt-field')))
+    if (key === 'pasteCollapse' && settings.pasteCollapse) nested = h('div', { className: 'pt-nested' }, h('div', { className: 'pt-subrow' }, h('div', { className: 'pt-bubble-meta' }, h('div', { className: 'pt-bubble-title' }, '触发阈值')), valueSelect('触发阈值', settings.pasteCollapseThreshold, [[1000, '1000 字符'], [2000, '2000 字符'], [4000, '4000 字符'], [8000, '8000 字符']], value => update({ pasteCollapseThreshold: Number(value) }), 'pt-field')))
     if (key === 'timing' && settings.timing) nested = h('div', { className: 'pt-nested' }, subToggle('toolDetails', '点击用时展开工具', '点击每轮用时标签展开或收起工具调用详情。', settings, update))
     return h('div', { className: `pt-setting${nested ? ' pt-setting-has-nested' : ''}`, 'data-setting': key, 'data-category': category },
-      h('div', { className: 'pt-setting-main' }, h('div', { className: 'pt-setting-copy' }, h('div', { className: 'pt-label' }, label), h('div', { className: 'pt-muted' }, description)), h('div', { className: 'pt-setting-control' }, control)),
+      h('div', { className: 'pt-setting-main' }, h('div', { className: 'pt-setting-copy' }, h('div', { className: 'pt-label' }, label)), h('div', { className: 'pt-setting-control' }, control)),
       nested)
   }
 
@@ -151,13 +152,12 @@ function createPowertools(require, archivePlugin, editPlugin) {
       h('header', { className: 'pt-heading' }, h('h1', null, 'Powertools')),
       h('div', { className: 'pt-settings-nav' }, page === 'archive' ? h('div', { className: 'pt-archive-nav' }, button('‹ 设置', () => setPage('chat'), { className: 'pt-tab' }), h('strong', null, '已归档聊天')) : h('nav', { className: 'pt-tabs', role: 'tablist', 'aria-label': '设置分类' }, categories.map(([id, label]) => button(label, () => { setPage(id); setQuery('') }, { key: id, className: 'pt-tab', role: 'tab', 'aria-selected': page === id && !normalizedQuery, 'aria-current': page === id && !normalizedQuery ? 'page' : undefined }))), searchInput),
       error && h('div', { className: 'pt-error', role: 'alert' }, error),
-      !settings.enabled && page !== 'archive' && h('div', { className: 'pt-notice' }, '增强已暂停，当前设置已保留。'),
       page === 'archive' ? settings.enabled && settings.archiveChats ? props.renderSlot('powertools.archive', {}) : h('p', { className: 'pt-empty' }, '启用已归档聊天后可在这里管理会话。') :
         h('div', { className: 'pt-settings-panel' }, groups.length ? groups.map(group => {
           const [category, section] = group.split('\u0000')
           return h('section', { className: 'pt-settings-section', key: group }, h('h2', null, section), h('div', { className: 'pt-card', 'data-section': section }, matches.filter(item => item[0] === category && item[1] === section).map(item => h(SettingRow, { key: item[2], item, settings, update, openArchive }))))
         }) : h('div', { className: 'pt-empty', role: 'status' }, '未找到匹配的设置项')),
-      page !== 'archive' && h('footer', { className: 'pt-footer' }, h('span', null, '设置自动保存在当前客户端并即时生效'), button('恢复默认', () => setConfirmReset(true))),
+      page !== 'archive' && h('footer', { className: 'pt-footer' }, button('恢复默认', () => setConfirmReset(true))),
       confirmReset && createPortal(h('div', { className: 'pt-modal-backdrop', onMouseDown: event => { if (event.target === event.currentTarget) setConfirmReset(false) } }, h('section', { className: 'pt-modal-card', role: 'alertdialog', 'aria-modal': true, 'aria-labelledby': 'pt-reset-title', 'aria-describedby': 'pt-reset-description' }, h('h2', { id: 'pt-reset-title' }, '恢复全部默认设置？'), h('p', { id: 'pt-reset-description', className: 'pt-muted' }, '所有 Powertools 开关和外观选项将恢复默认值。此操作不会删除会话或其他 DSH 数据。'), h('div', { className: 'pt-modal-actions' }, button('取消', () => setConfirmReset(false)), button('恢复默认', () => { update(DEFAULTS); setConfirmReset(false); setPage('general') }, { className: 'pt-primary-button' })))), document.body))
   }
 
@@ -313,7 +313,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
         let lastEfficientIO = null
         const syncHostEnhancements = () => {
           const settings = store.getSnapshot()
-          const settingsKey = `${settings.enabled && settings.efficientIO}:${settings.enabled && settings.bundledRules}`
+          const settingsKey = `${settings.enabled && settings.efficientIO}:${settings.enabled && settings.bundledRules}:${settings.enabled && settings.stageUpdates}`
           if (settingsKey === lastEfficientIO) return
           lastEfficientIO = settingsKey
           void fetch('/powertools/settings', {
@@ -322,6 +322,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
             body: JSON.stringify({
               efficientIO: settings.enabled && settings.efficientIO,
               bundledRules: settings.enabled && settings.bundledRules,
+              stageUpdates: settings.enabled && settings.stageUpdates,
             }),
           }).catch(() => {})
         }

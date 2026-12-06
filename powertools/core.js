@@ -7,7 +7,7 @@ export const DEFAULTS = Object.freeze({
   sidebarProjectLimit: 0, keepTurnOutline: true, keepOverviewOpen: false,
   pinOverview: false, taskbarBadge: true,
   archiveChats: true, messageEdit: true, responseBranch: true, sessionSearch: true,
-  fileContextMenu: true, efficientIO: false, bundledRules: true,
+  fileContextMenu: true, efficientIO: false, bundledRules: true, stageUpdates: false,
   pasteCollapse: false, pasteCollapseThreshold: 2000,
   contextRing: true, speedStats: true, progress: true, subagentTelemetry: true,
   timing: true, toolDetails: true, turnMeta: false, tokenUnit: 'compact',
