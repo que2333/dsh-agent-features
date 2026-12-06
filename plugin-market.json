@@ -84,7 +84,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/que2333/dsh-agent-features",
-            "commit": "b31238e"
+            "commit": "b31238e5e0a736a959d3f3a77d9ba7d4e8975aca"
           }
         },
         {
