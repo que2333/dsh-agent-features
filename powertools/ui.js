@@ -75,7 +75,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
     const visibleFonts = (fonts ?? []).filter(font => font.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
     const choose = font => { update({ customFont: font, customFontWeight: 0 }); setOpen(false) }
     return h('div', { className: 'pt-font-control' },
-      button(settings.customFont || '跟随客户端', async () => { setOpen(!open); if (!open && fonts === null) await loadFonts() }, { ref: trigger, className: 'pt-field', 'aria-haspopup': 'dialog', 'aria-expanded': open, 'aria-label': '本地字体' }),
+      button(h(React.Fragment, null, h('span', null, settings.customFont || '跟随客户端'), h('svg', { width: 12, height: 12, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', className: 'pt-field-chevron', 'aria-hidden': true }, h('path', { d: 'M4.5 6.5 8 10l3.5-3.5' }))), async () => { setOpen(!open); if (!open && fonts === null) await loadFonts() }, { ref: trigger, className: 'pt-field pt-font-trigger', 'aria-haspopup': 'dialog', 'aria-expanded': open, 'aria-label': '本地字体' }),
       valueSelect('字重', settings.customFontWeight, [[0, '默认字重'], [300, '细体 (300)'], [400, '常规 (400)'], [500, '中等 (500)'], [600, '半粗 (600)'], [700, '粗体 (700)']], value => update({ customFontWeight: Number(value) })),
       open && createPortal(h('div', { ref: popup, className: 'pt-font-popup pt-popover-card', role: 'dialog', 'aria-label': '选择本地字体' },
         h('div', { className: 'pt-bubble-head' }, h('span', { className: 'pt-muted', role: 'status' }, loading ? '正在读取字体…' : fonts ? `${visibleFonts.length} / ${fonts.length} 个字体族` : '已安装字体'),
@@ -186,20 +186,21 @@ function createPowertools(require, archivePlugin, editPlugin) {
   const stepSeriesCache = new Map()
   const stepSeriesListeners = new Set()
   const publishStepTelemetry = (sessionId, data) => {
-    if (!sessionId) return
-    const prev = stepSeriesCache.get(sessionId)
+    const key = sessionId || '__active__'
+    const prev = stepSeriesCache.get(key)
     if (prev && prev.sig === data.sig) return
-    stepSeriesCache.set(sessionId, data)
+    stepSeriesCache.set(key, data)
     for (const fn of stepSeriesListeners) fn()
   }
   const useSessionStepTelemetry = (sessionId, useChat) => {
+    const key = sessionId || '__active__'
     const cached = useSyncExternalStore(
       listener => { stepSeriesListeners.add(listener); return () => stepSeriesListeners.delete(listener) },
-      () => (sessionId ? stepSeriesCache.get(sessionId) : null) ?? null,
+      () => stepSeriesCache.get(key) ?? stepSeriesCache.get('__active__') ?? null,
       () => null
     )
     const directNodes = typeof useChat === 'function' ? useChat(s => s?.legacy?.nodes) : null
-    if (Array.isArray(directNodes)) return extractStepTelemetry(directNodes)
+    if (Array.isArray(directNodes) && directNodes.length > 0) return extractStepTelemetry(directNodes)
     return cached
   }
   function extractStepTelemetry(nodes) {
@@ -213,14 +214,17 @@ function createPowertools(require, archivePlugin, editPlugin) {
       const first = node.timing?.firstTokenTime
       const done = node.timing?.completedTime
       const start = node.timing?.stepStartTime
-      if (Number.isFinite(outTok) && outTok > 0 && Number.isFinite(first) && Number.isFinite(done) && done > first) {
-        const tps = Number((outTok / ((done - first) / 1000)).toFixed(1))
+      const baseTime = Number.isFinite(first) && Number.isFinite(done) && done > first
+        ? first
+        : (Number.isFinite(start) && Number.isFinite(done) && done > start ? start : null)
+      if (Number.isFinite(outTok) && outTok > 0 && baseTime !== null) {
+        const tps = Number((outTok / ((done - baseTime) / 1000)).toFixed(1))
         if (Number.isFinite(tps) && tps > 0 && tps < 2000) {
           series.push({
             idx: series.length + 1,
             tps,
             outTok,
-            ttftMs: Number.isFinite(start) && first >= start ? first - start : null,
+            ttftMs: Number.isFinite(start) && Number.isFinite(first) && first >= start ? first - start : null,
             model: node.requestConfig?.model || '',
             completedTime: done,
           })
@@ -230,6 +234,15 @@ function createPowertools(require, archivePlugin, editPlugin) {
     const last = series.at(-1)
     const sig = `${series.length}:${toolCount}:${last?.tps ?? ''}:${last?.completedTime ?? ''}`
     return { series, toolCount, sig }
+  }
+
+  function StepTelemetryBridge({ sessionId, useSession, useChat }) {
+    const resolvedId = sessionId || (typeof useSession === 'function' ? useSession(s => s?.id) : null) || '__active__'
+    const nodes = typeof useChat === 'function' ? useChat(s => s?.legacy?.nodes) : null
+    useEffect(() => {
+      if (Array.isArray(nodes) && nodes.length > 0) publishStepTelemetry(resolvedId, extractStepTelemetry(nodes))
+    }, [resolvedId, nodes])
+    return null
   }
 
   function ContextRingSvg({ percent, size = 16 }) {
@@ -260,12 +273,14 @@ function createPowertools(require, archivePlugin, editPlugin) {
       if (!open) return
       const place = () => {
         const rect = anchorRef.current?.getBoundingClientRect?.()
-        if (!rect || (!rect.width && !rect.height)) { setPos({ bottom: 72, left: 24 }); return }
+        if (!rect || (!rect.width && !rect.height)) { setPos({ bottom: 96, left: 24 }); return }
+        const cardRect = anchorRef.current?.closest?.('[data-composer-card]')?.getBoundingClientRect?.()
+        const anchorTop = cardRect && cardRect.top > 0 ? Math.min(rect.top, cardRect.top) : rect.top
         const vw = window.innerWidth || 1024
         const vh = window.innerHeight || 768
         const w = Math.min(width, vw - 24)
         const left = Math.max(12, Math.min(rect.left, vw - w - 12))
-        const bottom = Math.max(12, vh - rect.top + 8)
+        const bottom = Math.max(12, vh - anchorTop + 10)
         setPos({ bottom, left })
       }
       place()
@@ -478,14 +493,15 @@ function createPowertools(require, archivePlugin, editPlugin) {
       row('首 Token 延迟', stats?.ttftSteps > 0 ? duration(stats.ttftMs / stats.ttftSteps) : '—', 'ttft'))
   }
 
-  function Statistics({ sessionId, useProjection, useSessions, useChat }) {
+  function Statistics({ sessionId, useSession, useProjection, useSessions, useChat }) {
     const settings = useSettings()
+    const resolvedId = sessionId || (typeof useSession === 'function' ? useSession(s => s?.id) : null) || '__active__'
     const pressure = useProjection('contextPressure')
     const breakdown = useProjection('contextBreakdown')
     const usage = useProjection('tokenUsage')
     const stats = useProjection('sessionStats')
     const sessions = typeof useSessions === 'function' ? useSessions(s => s) : null
-    const stepTelemetry = useSessionStepTelemetry(sessionId, useChat)
+    const stepTelemetry = useSessionStepTelemetry(resolvedId, useChat)
     const [activePop, setActivePop] = useState(null)
     const ctxBtnRef = useRef(null)
     const speedBtnRef = useRef(null)
@@ -587,13 +603,14 @@ function createPowertools(require, archivePlugin, editPlugin) {
     return null
   }
 
-  function TurnMetrics({ sessionId, useChat, turn }) {
+  function TurnMetrics({ sessionId, useSession, useChat, turn }) {
     const settings = useSettings()
     const [expanded, setExpanded] = useState(false)
+    const resolvedId = sessionId || (typeof useSession === 'function' ? useSession(s => s?.id) : null) || '__active__'
     const nodes = useChat(s => s.legacy.nodes)
     useEffect(() => {
-      if (sessionId && Array.isArray(nodes)) publishStepTelemetry(sessionId, extractStepTelemetry(nodes))
-    }, [sessionId, nodes])
+      if (Array.isArray(nodes) && nodes.length > 0) publishStepTelemetry(resolvedId, extractStepTelemetry(nodes))
+    }, [resolvedId, nodes])
     if (!settings.timing && !settings.turnMeta) return null
     const steps = nodes.filter(node => node.kind === 'assistant' && node.turn === (typeof turn === 'object' ? turn.turn : turn))
     if (!steps.length) return null
@@ -720,7 +737,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
         control('archive', on('archiveChats'), () => plugin(archivePlugin))
         control('edit', on('messageEdit'), () => plugin(editPlugin))
         control('stats', s.enabled && (s.contextRing || s.speedStats), () => slot('conversation.input.left', 'powertools.stats', Statistics, { order: 10 }))
-        control('activity', on('speedStats'), () => slot('conversation.composer.dock', 'activity', () => null))
+        control('activity', on('speedStats'), () => slot('conversation.composer.dock', 'activity', StepTelemetryBridge))
         control('usage', on('speedStats'), () => slot('conversation.composer.dock', 'usage', () => null))
         control('progress', on('progress'), () => slot('conversation.input.dock', 'todo', Progress, { order: 0 }))
         control('overviewType', s.enabled, () => {
