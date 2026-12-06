@@ -18,7 +18,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
   const select = (label, value, values, onChange) => h('select', { 'aria-label': label, value, onChange: e => onChange(e.target.value) }, values.map(([v, text]) => h('option', { key: v, value: v }, text)))
   const categories = [['general', '常规与外观'], ['sidebar', '侧栏与布局'], ['features', '统计与增强']]
   const definitions = [
-    ['general', '基础设置', 'enabled', '启用 Powertools', '关闭后暂停全部增强，重新开启即可恢复已保存的设置。'],
+    ['general', '常规与外观', 'enabled', '启用 Powertools', '关闭后暂停全部增强，重新开启即可恢复已保存的设置。'],
     ['general', '常规与外观', 'font', '本地字体', '替换界面、代码块与代码预览字体及字重。'],
     ['general', '常规与外观', 'compact', '紧凑排版', '收紧聊天行高、段落留白与工具行高，字号跟随客户端设置。'],
     ['general', '常规与外观', 'userBubbleTint', '用户消息气泡着色', '为用户消息添加低饱和底色与细边框，便于区分提问和回复。'],
@@ -161,7 +161,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
     }
     const searchInput = h('div', { className: 'pt-search pt-settings-search' }, h(SearchIcon, { 'aria-hidden': true }), field('搜索设置', query, setQuery, { placeholder: '搜索设置…', type: 'search', onKeyDown: event => { if (event.key === 'Escape' && query) setQuery('') } }), query && button('×', () => setQuery(''), { className: 'pt-settings-search-clear', 'aria-label': '清除搜索' }))
     return h('div', { className: 'pt-panel', 'data-testid': 'powertools-settings' },
-      h('header', { className: 'pt-heading' }, h('span', { className: 'pt-heading-icon', 'aria-hidden': true }, h(Icon)), h('h1', null, 'Powertools')),
+      h('header', { className: 'pt-heading' }, h('h1', null, h('span', { className: 'pt-heading-icon', 'aria-hidden': true }, h(Icon)), 'Powertools')),
       h('div', { className: 'pt-settings-nav', 'data-testid': 'agy-settings-nav' },
         h('nav', { className: 'pt-tabs pt-settings-tabs', role: 'tablist', 'aria-label': '设置分类', 'data-testid': 'agy-settings-categories' }, categories.map(([id, label], index) => button(label, () => activateCategory(id), {
           key: id, ref: node => { tabRefs.current[index] = node }, id: `${settingsId}-${id}`, className: 'pt-tab', role: 'tab', tabIndex: page === id ? 0 : -1,
@@ -171,7 +171,8 @@ function createPowertools(require, archivePlugin, editPlugin) {
       error && h('div', { className: 'pt-error', role: 'alert' }, error),
       h('div', { className: 'pt-settings-panel', id: `${settingsId}-panel`, role: 'tabpanel', 'aria-labelledby': `${settingsId}-${page}`, 'data-testid': 'agy-settings-panel' }, groups.length ? groups.map(group => {
           const [category, section] = group.split('\u0000')
-          return h('section', { className: 'pt-settings-section', key: group }, h('h2', { className: 'pt-section-title' }, section), h('div', { className: 'pt-card', 'data-section': section }, matches.filter(item => item[0] === category && item[1] === section).map(item => h(SettingRow, { key: item[2], item, settings, update }))))
+          const bare = !normalizedQuery && category === 'general'
+          return h('section', { className: `pt-settings-section${bare ? ' pt-settings-section-bare' : ''}`, key: group }, !bare && h('h2', { className: 'pt-section-title' }, section), h('div', { className: 'pt-card', 'data-section': section }, matches.filter(item => item[0] === category && item[1] === section).map(item => h(SettingRow, { key: item[2], item, settings, update }))))
         }) : h('div', { className: 'pt-empty', role: 'status' }, '未找到匹配的设置项')),
       h('footer', { className: 'pt-footer' }, button('恢复默认', () => setConfirmReset(true))),
       confirmReset && createPortal(h('div', { className: 'pt-modal-backdrop', onMouseDown: event => { if (event.target === event.currentTarget) setConfirmReset(false) } }, h('section', { className: 'pt-modal-card', role: 'alertdialog', 'aria-modal': true, 'aria-labelledby': 'pt-reset-title', 'aria-describedby': 'pt-reset-description' }, h('h2', { id: 'pt-reset-title' }, '恢复全部默认设置？'), h('p', { id: 'pt-reset-description', className: 'pt-muted' }, '所有 Powertools 开关和外观选项将恢复默认值。此操作不会删除会话或其他 DSH 数据。'), h('div', { className: 'pt-modal-actions' }, button('取消', () => setConfirmReset(false)), button('恢复默认', () => { update(DEFAULTS); setConfirmReset(false); setPage('general') }, { className: 'pt-primary-button' })))), document.body))

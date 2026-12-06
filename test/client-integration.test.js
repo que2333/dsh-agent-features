@@ -56,6 +56,8 @@ test('settings render, archive mounts, and disabling restores native slots and s
   try {
     await act(async () => root.render(React.createElement(main.component, { ...common, renderSlot })))
     assert.match(document.body.textContent, /常规与外观/)
+    assert.equal(document.querySelector('.pt-heading h1 > .pt-heading-icon') !== null, true, 'the title icon stays inside the heading rail')
+    assert.equal(document.querySelector('.pt-settings-section-bare h2'), null, 'the general tab keeps AGY\'s heading-free first card')
     assert.ok(document.querySelector('[role=switch][aria-label="启用 Powertools"]'))
     assert.equal(menuContributions.length, 2)
     const fileActions = await menuContributions.find(entry => entry.target === 'file').resolve({ sessionId: 'session-test', path: 'C:/repo/file.txt' })
