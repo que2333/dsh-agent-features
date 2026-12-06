@@ -79,6 +79,15 @@
       },
       "versions": [
         {
+          "version": "2.1.9",
+          "publishTimestamp": 1796579337,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/que2333/dsh-agent-features",
+            "commit": "2948472"
+          }
+        },
+        {
           "version": "2.1.8",
           "publishTimestamp": 1796577549,
           "source": {
