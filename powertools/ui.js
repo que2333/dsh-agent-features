@@ -39,7 +39,6 @@ function createPowertools(require, archivePlugin, editPlugin) {
     ['features', '统计与进度', 'subagentTelemetry', '子智能体上下文与统计', '在上下文与会话概览中显示子智能体状态与可用 Token 数据。'],
     ['features', '统计与进度', 'timing', '每轮用时', '在每轮已完成的回复底部展示总耗时。'],
     ['features', '统计与进度', 'turnMeta', '每轮底栏统计', '在每条回复底部显示所用模型、Token 与生成速度。'],
-    ['features', '会话增强', 'sessionSearch', '原生搜索支持全文检索', '原生会话搜索同步检索正文、代码块与终端命令，点击直达对应轮次。'],
     ['features', '会话增强', 'stageUpdates', '阶段汇报', '类似 Codex Agent，在任务执行过程中实时汇报当前进度。'],
     ['features', '会话增强', 'bundledRules', '内置会话规则', '为新请求添加会话统计、分支和工具调用规则。'],
     ['features', '会话增强', 'responseBranch', '分支会话功能', '在侧栏菜单与每条回复底部提供分支会话入口；支持调用过子智能体的会话，并按序号重命名分支。'],
@@ -632,24 +631,89 @@ function createPowertools(require, archivePlugin, editPlugin) {
       expanded && tools.length > 0 && h('ul', { className: 'pt-tool-details' }, tools.map(node => h('li', { key: node.seq }, h('span', null, node.call?.name || node.name || '工具调用'), h('span', null, node.callTime == null ? '—' : duration(Math.max(0, node.time - node.callTime)))))))
   }
 
-  function SearchPanel() {
-    const [query, setQuery] = useState(''), [results, setResults] = useState([]), [error, setError] = useState(''), [busy, setBusy] = useState(false)
+  function QuickPopover({ sessionId, useSession, useProjection, useSessions, useChat }) {
+    const settings = useSettings()
+    const [open, setOpen] = useState(false)
+    const [tab, setTab] = useState('overview')
+    const btnRef = useRef(null)
+    const popRef = useRef(null)
+    const [pos, setPos] = useState(null)
+    const resolvedId = sessionId || (typeof useSession === 'function' ? useSession(s => s?.id) : null) || '__active__'
+    const pressure = typeof useProjection === 'function' ? useProjection('contextPressure') : null
+    const breakdown = typeof useProjection === 'function' ? useProjection('contextBreakdown') : null
+    const usage = typeof useProjection === 'function' ? useProjection('tokenUsage') : null
+    const stats = typeof useProjection === 'function' ? useProjection('sessionStats') : null
+    const sessions = typeof useSessions === 'function' ? useSessions(s => s) : null
+    const stepTelemetry = useSessionStepTelemetry(resolvedId, useChat)
+    const subagents = sessions?.byId && resolvedId
+      ? Object.values(sessions.byId).filter(s => s.origin === 'subagent' && (s.parentSessionId === resolvedId || s.parentId === resolvedId))
+      : []
     useEffect(() => {
-      if (!query.trim()) { setResults([]); setBusy(false); return }
-      const abort = new AbortController()
-      const timer = setTimeout(async () => {
-        setBusy(true); setError('')
-        try {
-          const result = await context.sessions.search(query.slice(0, 500), abort.signal)
-          if (!abort.signal.aborted) {
-            if (!result.ok) throw new Error(result.error.message)
-            setResults(result.value.items ?? result.value)
-          }
-        } catch (e) { if (!abort.signal.aborted) setError(e.message) } finally { if (!abort.signal.aborted) setBusy(false) }
-      }, 250)
-      return () => { clearTimeout(timer); abort.abort() }
-    }, [query])
-    return h('div', { className: 'pt-panel' }, h('h1', null, '搜索会话'), field('全文搜索', query, setQuery, { autoFocus: true, type: 'search', placeholder: '搜索正文、代码与命令…', className: 'pt-full-search' }), error && h('p', { role: 'alert' }, error), busy && h('p', null, '搜索中…'), !busy && query && results.length === 0 && h('p', null, '没有匹配的会话'), h('div', { className: 'pt-search-results' }, Array.isArray(results) && results.map(item => button(h(React.Fragment, null, h('strong', null, item.title || item.sessionId), h('span', { className: 'pt-muted' }, item.snippet)), () => context.uiWorkspace.openSession(item.sessionId), { key: item.sessionId }))))
+      if (!open) return
+      const place = () => {
+        const rect = btnRef.current?.getBoundingClientRect?.()
+        const vw = window.innerWidth || 1024
+        if (!rect || (!rect.width && !rect.height)) { setPos({ top: 48, right: 16 }); return }
+        setPos({ top: Math.round(rect.bottom + 6), right: Math.max(12, Math.round(vw - rect.right)) })
+      }
+      place()
+      const outside = event => {
+        if (popRef.current?.contains(event.target) || btnRef.current?.contains(event.target)) return
+        setOpen(false)
+      }
+      const escape = event => { if (event.key === 'Escape') { event.preventDefault(); setOpen(false) } }
+      window.addEventListener('resize', place)
+      window.addEventListener('scroll', place, true)
+      document.addEventListener('pointerdown', outside, true)
+      window.addEventListener('keydown', escape, true)
+      return () => {
+        window.removeEventListener('resize', place)
+        window.removeEventListener('scroll', place, true)
+        document.removeEventListener('pointerdown', outside, true)
+        window.removeEventListener('keydown', escape, true)
+      }
+    }, [open])
+    const quickKeys = [
+      ['compact', '紧凑排版'],
+      ['userBubbleTint', '用户消息气泡着色'],
+      ['contextRing', '上下文圆环'],
+      ['speedStats', '速度与统计'],
+      ['stageUpdates', '阶段汇报'],
+      ['efficientIO', '并行检索与读取'],
+    ]
+    const update = patch => { try { store.update(patch) } catch {} }
+    return h(React.Fragment, null,
+      button(h(Icon), () => setOpen(prev => !prev), {
+        ref: btnRef,
+        className: 'pt-icon-button',
+        'data-testid': 'agy-titlebar-quick-trigger',
+        'aria-haspopup': 'dialog',
+        'aria-expanded': open,
+        title: 'Powertools 快捷概览',
+        'aria-label': 'Powertools 快捷概览',
+      }),
+      open && createPortal(h('div', {
+        ref: popRef,
+        className: 'pt-popover-card pt-qp-pop',
+        'data-testid': 'agy-quick-popover',
+        role: 'dialog',
+        'aria-label': 'Powertools 快捷概览',
+        style: { top: pos?.top ?? 48, right: pos?.right ?? 16 },
+      },
+        h('div', { className: 'pt-qp-head' },
+          h('div', { className: 'pt-qp-brand' }, h(Icon, { width: 15, height: 15 }), h('span', null, 'Powertools')),
+          h('div', { className: 'pt-qp-tabs', role: 'tablist' },
+            button('概览', () => setTab('overview'), { className: 'pt-qp-tab', role: 'tab', 'aria-current': tab === 'overview' ? 'page' : undefined }),
+            button('设置', () => setTab('settings'), { className: 'pt-qp-tab', role: 'tab', 'aria-current': tab === 'settings' ? 'page' : undefined })),
+          button('完整设置', () => { setOpen(false); openPanel() }, { className: 'pt-qp-open', title: '打开完整页' })),
+        h('div', { className: 'pt-qp-scroll' },
+          tab === 'overview'
+            ? h('div', { className: 'pt-qp-stack' },
+                h(ContextPopoverBody, { pressure, breakdown, usage, subagents, settings }),
+                h('div', { className: 'pt-pop-sep' }),
+                h(SessionStatsPopoverBody, { usage, stats, stepTelemetry, settings }))
+            : h('div', { className: 'pt-qp-toggles' }, quickKeys.map(([key, label]) =>
+                h('div', { key, className: 'pt-qp-row' }, h('span', null, label), switchControl(key, label, settings, update)))))), document.body))
   }
 
   function RunningSessions({ useSessions, useSessionStatus, useWorkspaces }) {
@@ -752,11 +816,8 @@ function createPowertools(require, archivePlugin, editPlugin) {
           }
         })
         control('overview', on('keepOverviewOpen'), () => slot('conversation.composer.dock', 'powertools.overview', OverviewPresence, { order: 10 }))
-        control('overviewButton', s.enabled, () => slot('conversation.session.header.utilities', 'powertools.overview', () => button(h(primitives.IconGaugeOutlineRegular), () => ctx.sidebarRight.openTab('powertools-overview'), { className: 'pt-icon-button', title: '会话概览', 'aria-label': '会话概览' })))
         control('timing', s.enabled && (s.timing || s.turnMeta || s.speedStats), () => slot('conversation.chat.turnTail', 'powertools.timing', TurnMetrics))
-        control('quick', on('titlebarQuickPanel'), () => slot('conversation.session.header.utilities', 'powertools.quick', () => button(h(Icon), () => openPanel(), { className: 'pt-icon-button', title: 'Powertools', 'aria-label': 'Powertools' })))
-        control('searchPage', on('sessionSearch'), () => ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: 'powertools.search' }, SearchPanel)))
-        control('search', on('sessionSearch'), () => slot('conversation.session.header.utilities', 'powertools.search', () => button(h(SearchIcon), () => ctx.layout.selectPanel('powertools.search'), { className: 'pt-icon-button', title: '全文搜索会话', 'aria-label': '全文搜索会话' })))
+        control('quick', on('titlebarQuickPanel'), () => slot('conversation.session.header.utilities', 'powertools.quick', QuickPopover))
         control('fileContextMenu', on('fileContextMenu') && !!contextMenus, () => {
           const register = (target, id) => contextMenus.register({
             id, target, order: 60,
@@ -798,7 +859,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
           return () => { file(); directory() }
         })
       }
-      ctx.effect(() => { sync(); const unsubscribe = store.subscribe(sync); return () => { unsubscribe(); for (const dispose of features.values()) dispose?.(); features.clear(); if ([PANEL, 'powertools.search'].includes(ctx.layout.panelInfo.getSnapshot().activePanelId)) ctx.layout.selectPanel(null) } }, 'powertools: feature registrations')
+      ctx.effect(() => { sync(); const unsubscribe = store.subscribe(sync); return () => { unsubscribe(); for (const dispose of features.values()) dispose?.(); features.clear(); if (ctx.layout.panelInfo.getSnapshot().activePanelId === PANEL) ctx.layout.selectPanel(null) } }, 'powertools: feature registrations')
     },
   }
 }

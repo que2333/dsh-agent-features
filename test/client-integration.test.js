@@ -82,9 +82,9 @@ test('settings render, archive mounts, and disabling restores native slots and s
     assert.match(document.querySelector('style[data-dsh-powertools-features]').textContent, /#52647a/)
     const click = async label => { const target = [...document.querySelectorAll('button')].find(e => e.textContent === label || e.getAttribute('aria-label') === label); assert.ok(target, label); await act(async () => target.click()) }
     await click('统计与增强')
-    assert.match(document.body.textContent, /原生搜索支持全文检索/)
-    assert.match(document.body.textContent, /原生会话搜索同步检索正文、代码块与终端命令/)
     assert.match(document.body.textContent, /类似 Codex Agent，在任务执行过程中实时汇报当前进度/)
+    assert.equal(entries.some(e => e.options.name === 'conversation.session.header.utilities'), false, 'no unsolicited overview or search icons clutter the conversation header by default')
+    assert.equal(entries.some(e => e.options.key === 'powertools.search'), false, 'no standalone unstyled SearchPanel page is registered')
     const settingsTabs = [...document.querySelectorAll('[data-testid="agy-settings-categories"] [role="tab"]')]
     assert.equal(settingsTabs.length, 3)
     assert.equal(document.querySelector('[data-testid="agy-settings-panel"]').getAttribute('aria-labelledby'), 'powertools-settings-features')
