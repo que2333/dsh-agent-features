@@ -62,7 +62,7 @@ body[data-ds-dark-theme] .dshem-editor:focus-within{border-color:#3b82f6;box-sha
 .dshem-input{box-sizing:border-box;width:100%;min-height:calc(22px + var(--dsh-content-font-delta,0px));max-height:40vh;margin:0;padding:0;border:none;outline:none;background:transparent;resize:none;overflow-y:auto;color:var(--dsw-alias-label-primary);font-family:inherit;font-size:var(--dsh-content-font-size,14px);line-height:calc(22px + var(--dsh-content-font-delta,0px));white-space:pre-wrap;word-break:break-word}
 .dshem-input::placeholder{color:var(--dsw-alias-label-tertiary)}
 .dshem-editor-actions{display:flex;justify-content:flex-end;gap:8px;padding-top:2px}
-.dshem-button{height:30px;padding:0 15px;border-radius:9999px;border:1px solid transparent;font-family:inherit;font-size:12.5px;font-weight:var(--agy-fw-medium,500);line-height:1;cursor:pointer;transition:background-color .12s,border-color .12s,color .12s,opacity .12s}
+.dshem-button{height:30px;padding:0 15px;border-radius:9999px;corner-shape:round;border:1px solid transparent;font-family:inherit;font-size:12.5px;font-weight:var(--agy-fw-medium,500);line-height:1;cursor:pointer;transition:background-color .12s,border-color .12s,color .12s,opacity .12s}
 .dshem-button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 .dshem-button:disabled{opacity:.42;cursor:not-allowed}
 .dshem-cancel{border-color:var(--dsw-alias-border-l1,#e5e7eb);background:var(--dsw-alias-interactive-bg-hover,#f3f4f6);color:var(--dsw-alias-label-secondary)}

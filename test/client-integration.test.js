@@ -312,3 +312,23 @@ test('settings render, archive mounts, and disabling restores native slots and s
     delete globalThis.IS_REACT_ACT_ENVIRONMENT
   }
 })
+
+test('every full-round pill/circle CSS rule pairs corner-shape: round to counter DSH superellipse', () => {
+  const files = [
+    new URL('../powertools/style.css', import.meta.url),
+    new URL('../session-delete/client.js', import.meta.url),
+    new URL('../edit-message/client.js', import.meta.url),
+  ]
+  for (const fileUrl of files) {
+    const text = readFileSync(fileUrl, 'utf8')
+    const blocks = text.match(/\{[^{}]*\}/g) || []
+    for (const block of blocks) {
+      if (/border-radius\s*:\s*(999\d*px|50%|100%)\b/i.test(block)) {
+        assert.match(block, /corner-shape\s*:\s*round\b/i, `${fileUrl.pathname} missing corner-shape: round in ${block.slice(0, 120)}`)
+      }
+    }
+  }
+  const style = readFileSync(new URL('../powertools/style.css', import.meta.url), 'utf8')
+  assert.match(style, /\.pt-switch\s*\{[^}]*border-radius:\s*9999px !important;[^}]*corner-shape:\s*round !important;/s)
+  assert.match(style, /\.pt-switch span\s*\{[^}]*border-radius:\s*50%;[^}]*corner-shape:\s*round !important;/s)
+})
