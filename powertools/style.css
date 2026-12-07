@@ -834,12 +834,19 @@ body[data-ds-dark-theme] .pt-popover-card {
 .pt-monitor-host:empty { display: none; }
 
 /* AGY Composer Inline Context & Speed Pills + Floating Popover Cards */
+[data-phase=hero] .pt-composer-stats { display: none !important; }
 .pt-composer-stats {
   display: inline-flex;
   align-items: center;
   gap: 2px;
   flex: none;
   min-width: 0;
+}
+.pt-composer-trigger-icon {
+  width: 28px;
+  min-width: 28px;
+  padding: 0;
+  gap: 0;
 }
 .pt-composer-trigger {
   display: inline-flex;

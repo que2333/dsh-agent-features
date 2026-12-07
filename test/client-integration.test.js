@@ -78,6 +78,7 @@ test('settings render, archive mounts, and disabling restores native slots and s
     await act(async () => document.querySelector('[role=switch][aria-label="启用自定义样式"]').click())
     assert.equal(document.querySelector('[aria-label="自定义 CSS 编辑器"]'), null)
     await act(async () => document.querySelector('[role=switch][aria-label="用户消息气泡着色"]').click())
+    assert.doesNotMatch(document.querySelector('style[data-dsh-powertools-features]').textContent, /var\(--primary\)/, 'default accent bubble tint uses a real color token instead of undefined --primary')
     await act(async () => document.querySelector('[aria-label="石墨青灰"]').click())
     assert.match(document.querySelector('style[data-dsh-powertools-features]').textContent, /#52647a/)
     const click = async label => { const target = [...document.querySelectorAll('button')].find(e => e.textContent === label || e.getAttribute('aria-label') === label); assert.ok(target, label); await act(async () => target.click()) }
@@ -125,6 +126,32 @@ test('settings render, archive mounts, and disabling restores native slots and s
     const stats = entries.find(e => e.options.id === 'powertools.stats')
     assert.equal(stats.options.name, 'conversation.input.left', 'context and speed pills mount inside the composer toolbar like AGY')
     assert.equal(entries.some(e => e.options.id === 'powertools.outline'), false, 'no legacy details outline box is injected above the composer')
+    // Blank new session with zero-filled projections must stay completely hidden like AGY.
+    const blankCommon = {
+      ...common,
+      sessionId: 'session-blank',
+      useSession: fn => fn({ id: 'session-blank', running: false, blank: true, pendingSubmissions: [] }),
+      useSessions: fn => fn({ ids: ['session-blank'], byId: { 'session-blank': { id: 'session-blank', blank: true } } }),
+      useChat: fn => fn({ navigation: { items: () => [] }, legacy: { nodes: [] } }),
+      useProjection: name => ({
+        contextPressure: { projectedTokens: 0, contextWindow: 0 },
+        tokenUsage: { uncachedInputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: 0 },
+        sessionStats: { turns: 0, steps: 0, llmMs: 0, toolMs: 0, ttftMs: 0, ttftSteps: 0, decodeMs: 0, decodeTokens: 0 },
+      }[name]),
+    }
+    await act(async () => root.render(React.createElement(stats.component, blankCommon)))
+    assert.equal(document.querySelector('[data-testid="agy-context-ring-trigger"]'), null, 'blank new session hides context ring')
+    assert.equal(document.querySelector('[data-testid="agy-speed-stats-trigger"]'), null, 'blank new session hides speed indicator')
+    // Once first message is running before numbers arrive, show clean icons without placeholder dashes.
+    const runningCommon = {
+      ...blankCommon,
+      useSession: fn => fn({ id: 'session-blank', running: true, blank: false, pendingSubmissions: [{ requestId: 'r1' }] }),
+      useSessions: fn => fn({ ids: ['session-blank'], byId: { 'session-blank': { id: 'session-blank', blank: false } } }),
+    }
+    await act(async () => root.render(React.createElement(stats.component, runningCommon)))
+    assert.ok(document.querySelector('[data-testid="agy-context-ring-trigger"]'), 'sending first message reveals context ring icon')
+    assert.ok(document.querySelector('[data-testid="agy-speed-stats-trigger"]'), 'sending first message reveals speed dial icon')
+    assert.doesNotMatch(document.body.textContent, /— tok\/s/, 'active session before metrics never shows ugly placeholder dash')
     await act(async () => root.render(React.createElement(stats.component, common)))
     assert.match(document.body.textContent, /10%/)
     assert.match(document.body.textContent, /20.0 tok\/s/)

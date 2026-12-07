@@ -72,7 +72,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
       return () => { document.removeEventListener('pointerdown', outside, true); window.removeEventListener('keydown', escape, true) }
     }, [open])
     const visibleFonts = (fonts ?? []).filter(font => font.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
-    const choose = font => { update({ customFont: font, customFontWeight: 0 }); setOpen(false) }
+    const choose = font => { update({ customFont: font }); setOpen(false) }
     return h('div', { className: 'pt-font-control' },
       button(h(React.Fragment, null, h('span', null, settings.customFont || '跟随客户端'), h('svg', { width: 12, height: 12, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', className: 'pt-field-chevron', 'aria-hidden': true }, h('path', { d: 'M4.5 6.5 8 10l3.5-3.5' }))), async () => { setOpen(!open); if (!open && fonts === null) await loadFonts() }, { ref: trigger, className: 'pt-field pt-font-trigger', 'aria-haspopup': 'dialog', 'aria-expanded': open, 'aria-label': '本地字体' }),
       valueSelect('字重', settings.customFontWeight, [[0, '默认字重'], [300, '细体 (300)'], [400, '常规 (400)'], [500, '中等 (500)'], [600, '半粗 (600)'], [700, '粗体 (700)']], value => update({ customFontWeight: Number(value) })),
@@ -185,21 +185,20 @@ function createPowertools(require, archivePlugin, editPlugin) {
   const stepSeriesCache = new Map()
   const stepSeriesListeners = new Set()
   const publishStepTelemetry = (sessionId, data) => {
-    const key = sessionId || '__active__'
-    const prev = stepSeriesCache.get(key)
+    if (!sessionId) return
+    const prev = stepSeriesCache.get(sessionId)
     if (prev && prev.sig === data.sig) return
-    stepSeriesCache.set(key, data)
+    stepSeriesCache.set(sessionId, data)
     for (const fn of stepSeriesListeners) fn()
   }
   const useSessionStepTelemetry = (sessionId, useChat) => {
-    const key = sessionId || '__active__'
     const cached = useSyncExternalStore(
       listener => { stepSeriesListeners.add(listener); return () => stepSeriesListeners.delete(listener) },
-      () => stepSeriesCache.get(key) ?? stepSeriesCache.get('__active__') ?? null,
+      () => (sessionId ? stepSeriesCache.get(sessionId) : null) ?? null,
       () => null
     )
     const directNodes = typeof useChat === 'function' ? useChat(s => s?.legacy?.nodes) : null
-    if (Array.isArray(directNodes) && directNodes.length > 0) return extractStepTelemetry(directNodes)
+    if (Array.isArray(directNodes)) return extractStepTelemetry(directNodes)
     return cached
   }
   function extractStepTelemetry(nodes) {
@@ -236,10 +235,10 @@ function createPowertools(require, archivePlugin, editPlugin) {
   }
 
   function StepTelemetryBridge({ sessionId, useSession, useChat }) {
-    const resolvedId = sessionId || (typeof useSession === 'function' ? useSession(s => s?.id) : null) || '__active__'
+    const resolvedId = sessionId || (typeof useSession === 'function' ? useSession(s => s?.id) : null) || null
     const nodes = typeof useChat === 'function' ? useChat(s => s?.legacy?.nodes) : null
     useEffect(() => {
-      if (Array.isArray(nodes) && nodes.length > 0) publishStepTelemetry(resolvedId, extractStepTelemetry(nodes))
+      if (resolvedId && Array.isArray(nodes)) publishStepTelemetry(resolvedId, extractStepTelemetry(nodes))
     }, [resolvedId, nodes])
     return null
   }
@@ -494,7 +493,8 @@ function createPowertools(require, archivePlugin, editPlugin) {
 
   function Statistics({ sessionId, useSession, useProjection, useSessions, useChat }) {
     const settings = useSettings()
-    const resolvedId = sessionId || (typeof useSession === 'function' ? useSession(s => s?.id) : null) || '__active__'
+    const session = typeof useSession === 'function' ? useSession(s => s) : null
+    const resolvedId = sessionId || session?.id || null
     const pressure = useProjection('contextPressure')
     const breakdown = useProjection('contextBreakdown')
     const usage = useProjection('tokenUsage')
@@ -504,27 +504,38 @@ function createPowertools(require, archivePlugin, editPlugin) {
     const [activePop, setActivePop] = useState(null)
     const ctxBtnRef = useRef(null)
     const speedBtnRef = useRef(null)
+    useEffect(() => { setActivePop(null) }, [resolvedId])
     const reading = contextReading(pressure)
+    const tokens = usageReading(usage)
     const avgSpeed = speedReading(stats)
     const liveSpeed = avgSpeed ?? (stepTelemetry?.series?.length ? stepTelemetry.series.at(-1).tps : null)
-    if (!settings.enabled) return null
-    if (!reading && liveSpeed == null && !usage && !(stats?.steps > 0)) return null
+    const summary = resolvedId ? sessions?.byId?.[resolvedId] : null
+    const hasPending = (session?.pendingSubmissions?.length ?? 0) > 0
+    const hasTokens = tokens != null && (tokens.input > 0 || tokens.output > 0)
+    const hasActivity = Boolean(
+      session?.running || hasPending || (reading != null && reading.used > 0) || liveSpeed != null || hasTokens || (stats?.steps ?? 0) > 0 || (stats?.turns ?? 0) > 0
+    )
+    const isBlankSession = Boolean((summary?.blank || session?.blank) && !session?.running && !hasPending && !hasTokens && !(stats?.steps > 0) && !(reading?.used > 0))
+    if (!settings.enabled || isBlankSession || !hasActivity) return null
     const muted = settings.composerIndicatorTone === 'muted'
     const compact = Boolean(settings.composerIndicatorCompact)
+    const ringText = reading ? (reading.percent > 0 ? `${reading.percent}%` : (reading.used > 0 ? '<0.1%' : '')) : ''
+    const showRingLabel = Boolean(ringText && !compact)
+    const showSpeedLabel = Boolean(liveSpeed != null && !compact)
     const ringColor = muted || !reading ? undefined : reading.percent >= 95 ? 'var(--error)' : reading.percent >= 80 ? 'var(--warning)' : undefined
     const speedColor = muted || liveSpeed == null ? undefined : liveSpeed >= 60 ? 'var(--success)' : liveSpeed < 25 ? 'var(--warning)' : undefined
-    const subagents = sessions?.byId && sessionId
-      ? Object.values(sessions.byId).filter(s => s.origin === 'subagent' && (s.parentSessionId === sessionId || s.parentId === sessionId))
+    const subagents = sessions?.byId && resolvedId
+      ? Object.values(sessions.byId).filter(s => s.origin === 'subagent' && (s.parentSessionId === resolvedId || s.parentId === resolvedId))
       : []
     const toggle = which => setActivePop(prev => prev === which ? null : which)
     return h('span', { className: 'pt-composer-stats', 'data-tone': settings.composerIndicatorTone, 'data-compact': compact ? 'true' : undefined },
       settings.contextRing && h(React.Fragment, null,
         button(h(React.Fragment, null,
           h(ContextRingSvg, { percent: reading?.percent ?? 0 }),
-          !compact && h('span', { className: 'pt-composer-label' }, reading ? `${reading.percent}%` : '—')),
+          showRingLabel && h('span', { className: 'pt-composer-label' }, ringText)),
         () => toggle('context'), {
           ref: ctxBtnRef,
-          className: 'pt-composer-trigger',
+          className: `pt-composer-trigger${showRingLabel ? '' : ' pt-composer-trigger-icon'}`,
           'data-testid': 'agy-context-ring-trigger',
           'aria-label': '上下文统计',
           'aria-haspopup': 'dialog',
@@ -539,10 +550,10 @@ function createPowertools(require, archivePlugin, editPlugin) {
       settings.speedStats && h(React.Fragment, null,
         button(h(React.Fragment, null,
           h(SpeedDialSvg, { tps: liveSpeed }),
-          !compact && h('span', { className: 'pt-composer-label' }, liveSpeed == null ? '— tok/s' : `${liveSpeed.toFixed(1)} tok/s`)),
+          showSpeedLabel && h('span', { className: 'pt-composer-label' }, `${liveSpeed.toFixed(1)} tok/s`)),
         () => toggle('stats'), {
           ref: speedBtnRef,
-          className: 'pt-composer-trigger',
+          className: `pt-composer-trigger${showSpeedLabel ? '' : ' pt-composer-trigger-icon'}`,
           'data-testid': 'agy-speed-stats-trigger',
           'aria-label': '速度与统计',
           'aria-haspopup': 'dialog',
@@ -555,9 +566,10 @@ function createPowertools(require, archivePlugin, editPlugin) {
           h(SessionStatsPopoverBody, { usage, stats, stepTelemetry, settings }))))
   }
 
-  function Progress({ useProjection }) {
+  function Progress({ sessionId, useProjection }) {
     const todos = useProjection('todos') ?? []
     const [expanded, setExpanded] = useState(false)
+    useEffect(() => { setExpanded(false) }, [sessionId])
     if (!todos.length) return null
     const done = todos.filter(item => item.status === 'completed').length
     const pct = Math.round((done / todos.length) * 100)
@@ -580,35 +592,42 @@ function createPowertools(require, archivePlugin, editPlugin) {
 
   function Overview(props) {
     const settings = useSettings()
+    const resolvedId = props.sessionId || (typeof props.useSession === 'function' ? props.useSession(s => s?.id) : null) || null
     const pressure = props.useProjection('contextPressure')
     const breakdown = props.useProjection('contextBreakdown')
     const usage = props.useProjection('tokenUsage')
     const stats = props.useProjection('sessionStats')
     const list = props.useSessions(s => s)
-    const stepTelemetry = useSessionStepTelemetry(props.sessionId, props.useChat)
-    const children = Object.values(list.byId ?? {}).filter(s => s.origin === 'subagent' && (s.parentSessionId === props.sessionId || s.parentId === props.sessionId))
-    return h('section', { className: 'pt-side-overview' },
+    const stepTelemetry = useSessionStepTelemetry(resolvedId, props.useChat)
+    const children = resolvedId
+      ? Object.values(list.byId ?? {}).filter(s => s.origin === 'subagent' && (s.parentSessionId === resolvedId || s.parentId === resolvedId))
+      : []
+    return h('section', { className: `pt-side-overview${settings.pinOverview ? ' pt-overview-pinned' : ''}` },
       h('h2', null, '会话概览'),
       h('div', { className: 'pt-card pt-ov-card' }, h(ContextPopoverBody, { pressure, breakdown, usage, subagents: children, settings })),
       h('div', { className: 'pt-card pt-ov-card' }, h(SessionStatsPopoverBody, { usage, stats, stepTelemetry, settings })))
   }
 
-  function OverviewPresence({ sessionId }) {
+  function OverviewPresence({ sessionId, useSession, useSessions }) {
     const settings = useSettings()
+    const session = typeof useSession === 'function' ? useSession(s => s) : null
+    const resolvedId = sessionId || session?.id || null
+    const summaryBlank = typeof useSessions === 'function' ? useSessions(s => resolvedId ? s.byId?.[resolvedId]?.blank : true) : false
+    const isBlank = Boolean((summaryBlank || session?.blank) && !session?.running)
     useEffect(() => {
-      if (!settings.enabled || !settings.keepOverviewOpen || (!settings.pinOverview && window.innerWidth < 700)) return
+      if (!settings.enabled || !settings.keepOverviewOpen || isBlank || (!settings.pinOverview && window.innerWidth < 700)) return
       context.sidebarRight.openTab('powertools-overview')
-    }, [sessionId, settings.enabled, settings.keepOverviewOpen, settings.pinOverview])
+    }, [resolvedId, isBlank, settings.enabled, settings.keepOverviewOpen, settings.pinOverview])
     return null
   }
 
   function TurnMetrics({ sessionId, useSession, useChat, turn }) {
     const settings = useSettings()
     const [expanded, setExpanded] = useState(false)
-    const resolvedId = sessionId || (typeof useSession === 'function' ? useSession(s => s?.id) : null) || '__active__'
+    const resolvedId = sessionId || (typeof useSession === 'function' ? useSession(s => s?.id) : null) || null
     const nodes = useChat(s => s.legacy.nodes)
     useEffect(() => {
-      if (Array.isArray(nodes) && nodes.length > 0) publishStepTelemetry(resolvedId, extractStepTelemetry(nodes))
+      if (resolvedId && Array.isArray(nodes)) publishStepTelemetry(resolvedId, extractStepTelemetry(nodes))
     }, [resolvedId, nodes])
     if (!settings.timing && !settings.turnMeta) return null
     const steps = nodes.filter(node => node.kind === 'assistant' && node.turn === (typeof turn === 'object' ? turn.turn : turn))
@@ -623,11 +642,15 @@ function createPowertools(require, archivePlugin, editPlugin) {
     const models = [...new Set(steps.map(n => n.requestConfig?.model).filter(Boolean))].join(', ')
     const firstSeq = Math.min(...steps.map(node => node.seq)), lastSeq = Math.max(...steps.map(node => node.seq))
     const tools = settings.toolDetails ? nodes.filter(node => node.kind === 'tool-result' && node.seq >= firstSeq && node.seq <= lastSeq) : []
+    const showTiming = settings.timing && timed.length > 0
+    const metaParts = [models, output > 0 ? `${formatTokens(output, settings.tokenUnit)} 输出 Token` : '', speed == null ? '' : `${speed.toFixed(1)} tok/s`].filter(Boolean)
+    const showTurnMeta = settings.turnMeta && metaParts.length > 0
+    if (!showTiming && !showTurnMeta) return null
     return h('div', { className: 'pt-turn-meta' },
-      settings.timing && timed.length > 0 && (settings.toolDetails && tools.length
+      showTiming && (settings.toolDetails && tools.length
         ? button(`模型用时 ${duration(ms)}`, () => setExpanded(!expanded), { className: 'pt-turn-time', 'aria-expanded': expanded })
         : h('span', null, `模型用时 ${duration(ms)}`)),
-      settings.turnMeta && h('span', null, [models, `${formatTokens(output, settings.tokenUnit)} 输出 Token`, speed == null ? '' : `${speed.toFixed(1)} tok/s`].filter(Boolean).join(' / ')),
+      showTurnMeta && h('span', null, metaParts.join(' / ')),
       expanded && tools.length > 0 && h('ul', { className: 'pt-tool-details' }, tools.map(node => h('li', { key: node.seq }, h('span', null, node.call?.name || node.name || '工具调用'), h('span', null, node.callTime == null ? '—' : duration(Math.max(0, node.time - node.callTime)))))))
   }
 
@@ -638,16 +661,23 @@ function createPowertools(require, archivePlugin, editPlugin) {
     const btnRef = useRef(null)
     const popRef = useRef(null)
     const [pos, setPos] = useState(null)
-    const resolvedId = sessionId || (typeof useSession === 'function' ? useSession(s => s?.id) : null) || '__active__'
+    const session = typeof useSession === 'function' ? useSession(s => s) : null
+    const resolvedId = sessionId || session?.id || null
     const pressure = typeof useProjection === 'function' ? useProjection('contextPressure') : null
     const breakdown = typeof useProjection === 'function' ? useProjection('contextBreakdown') : null
     const usage = typeof useProjection === 'function' ? useProjection('tokenUsage') : null
     const stats = typeof useProjection === 'function' ? useProjection('sessionStats') : null
     const sessions = typeof useSessions === 'function' ? useSessions(s => s) : null
     const stepTelemetry = useSessionStepTelemetry(resolvedId, useChat)
+    const summary = resolvedId ? sessions?.byId?.[resolvedId] : null
+    const reading = contextReading(pressure)
+    const tokens = usageReading(usage)
+    const hasTokens = tokens != null && (tokens.input > 0 || tokens.output > 0)
+    const isBlank = Boolean((summary?.blank || session?.blank) && !session?.running && !hasTokens && !(stats?.steps > 0) && !(reading?.used > 0))
     const subagents = sessions?.byId && resolvedId
       ? Object.values(sessions.byId).filter(s => s.origin === 'subagent' && (s.parentSessionId === resolvedId || s.parentId === resolvedId))
       : []
+    useEffect(() => { setOpen(false) }, [resolvedId])
     useEffect(() => {
       if (!open) return
       const place = () => {
@@ -708,19 +738,38 @@ function createPowertools(require, archivePlugin, editPlugin) {
           button('完整设置', () => { setOpen(false); openPanel() }, { className: 'pt-qp-open', title: '打开完整页' })),
         h('div', { className: 'pt-qp-scroll' },
           tab === 'overview'
-            ? h('div', { className: 'pt-qp-stack' },
-                h(ContextPopoverBody, { pressure, breakdown, usage, subagents, settings }),
-                h('div', { className: 'pt-pop-sep' }),
-                h(SessionStatsPopoverBody, { usage, stats, stepTelemetry, settings }))
+            ? (isBlank
+                ? h('div', { className: 'pt-empty' }, '发送第一条消息后显示上下文与会话统计')
+                : h('div', { className: 'pt-qp-stack' },
+                    h(ContextPopoverBody, { pressure, breakdown, usage, subagents, settings }),
+                    h('div', { className: 'pt-pop-sep' }),
+                    h(SessionStatsPopoverBody, { usage, stats, stepTelemetry, settings })))
             : h('div', { className: 'pt-qp-toggles' }, quickKeys.map(([key, label]) =>
                 h('div', { key, className: 'pt-qp-row' }, h('span', null, label), switchControl(key, label, settings, update)))))), document.body))
   }
 
   function RunningSessions({ useSessions, useSessionStatus, useWorkspaces }) {
     const settings = useSettings(), sessions = useSessions(s => s), statuses = useSessionStatus(s => s), workspaces = useWorkspaces(s => s)
-    const [target, setTarget] = useState(null), [dismissed, setDismissed] = useState(new Set())
+    const [target, setTarget] = useState(null), [dismissed, setDismissed] = useState(() => new Set())
     const seen = useRef(new Set())
     const archived = new Set(workspaces.archivedSessionIds ?? [])
+    useEffect(() => {
+      let changed = false
+      for (const id of dismissed) {
+        const status = statuses.get(id)
+        if (status?.running || status?.pendingInteraction || !sessions.byId?.[id]) { changed = true; break }
+      }
+      if (changed) {
+        setDismissed(prev => {
+          const next = new Set(prev)
+          for (const id of prev) {
+            const status = statuses.get(id)
+            if (status?.running || status?.pendingInteraction || !sessions.byId?.[id]) next.delete(id)
+          }
+          return next
+        })
+      }
+    }, [statuses, sessions, dismissed])
     const candidates = Object.values(sessions.byId ?? {}).filter(s => {
       const status = statuses.get(s.id)
       if (archived.has(s.id) || s.blank) return false
@@ -728,7 +777,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
       if (dismissed.has(s.id)) return false
       return (settings.keepUnread && status?.completionUnread) || (settings.keepRead && seen.current.has(s.id))
     })
-    const unread = [...statuses.values()].filter(s => s.completionUnread).length
+    const unread = Object.values(sessions.byId ?? {}).filter(s => !archived.has(s.id) && !s.blank && statuses.get(s.id)?.completionUnread).length
     useEffect(() => {
       if (!settings.enabled || !settings.taskbarBadge) return
       let ownTitle = ''
