@@ -88,7 +88,7 @@ function speedReading(stats) {
     ? stats.decodeTokens / (stats.decodeMs / 1000) : null
 }
 
-const UI_CSS = "/* Authentic AGY Powertools design system mapped onto DSH light + dark themes. */\n.pt-panel,\n.pt-popover-card,\n.pt-composer-stats,\n.pt-side-overview,\n.pt-progress,\n.pt-modal-backdrop,\n.pt-turn-meta,\n.pt-monitor {\n  --background: var(--dsw-alias-bg-base, #ffffff);\n  --card: #ffffff;\n  --secondary: #f3f4f6;\n  --border: #e5e7eb;\n  --border-subtle: #eef0f3;\n  --foreground: var(--dsw-alias-label-primary, #111827);\n  --secondary-foreground: #4b5563;\n  --muted-foreground: #6b7280;\n  --primary: #2563eb;\n  --switch-off: #d6dae1;\n  --success: #16a34a;\n  --warning: #d97706;\n  --error: #dc2626;\n  --pt-success-text: color-mix(in srgb, var(--success) 78%, var(--foreground));\n  --pt-error-text: color-mix(in srgb, var(--error) 78%, var(--foreground));\n  --pt-page-width: 880px;\n}\n\nbody[data-ds-dark-theme] .pt-panel,\nbody[data-ds-dark-theme] .pt-popover-card,\nbody[data-ds-dark-theme] .pt-composer-stats,\nbody[data-ds-dark-theme] .pt-side-overview,\nbody[data-ds-dark-theme] .pt-progress,\nbody[data-ds-dark-theme] .pt-modal-backdrop,\nbody[data-ds-dark-theme] .pt-turn-meta,\nbody[data-ds-dark-theme] .pt-monitor {\n  --background: var(--dsw-alias-bg-base, #141518);\n  --card: #1c1e23;\n  --secondary: rgba(255, 255, 255, .08);\n  --border: rgba(255, 255, 255, .1);\n  --border-subtle: rgba(255, 255, 255, .07);\n  --foreground: var(--dsw-alias-label-primary, #f3f4f6);\n  --secondary-foreground: #a1a8b5;\n  --muted-foreground: #8b93a2;\n  --primary: #3b82f6;\n  --switch-off: #374151;\n}\n\n.pt-panel,\n.pt-panel *,\n.pt-popover-card,\n.pt-popover-card *,\n.pt-composer-stats,\n.pt-composer-stats *,\n.pt-side-overview,\n.pt-side-overview *,\n.pt-progress,\n.pt-progress *,\n.pt-monitor,\n.pt-monitor * {\n  box-sizing: border-box;\n}\n\n@keyframes pt-view-in {\n  from { opacity: .6; transform: translateY(3px); }\n  to { opacity: 1; transform: none; }\n}\n@keyframes pt-spin {\n  from { transform: rotate(0deg); }\n  to { transform: rotate(360deg); }\n}\n.pt-view-in { animation: pt-view-in 160ms cubic-bezier(.22, 1, .36, 1); }\n.pt-spin { animation: pt-spin 420ms linear infinite; }\n\n/* Main AGY Powertools Page */\n.pt-panel {\n  display: grid;\n  grid-template-rows: auto minmax(0, 1fr);\n  width: 100%;\n  height: 100%;\n  min-width: 0;\n  min-height: 0;\n  overflow: clip;\n  background: var(--background);\n  color: var(--foreground);\n  font: inherit;\n  container: pt-page / inline-size;\n}\n.pt-panel button,\n.pt-panel input,\n.pt-panel select,\n.pt-panel textarea,\n.pt-qp-pop button,\n.pt-qp-pop input,\n.pt-qp-pop select,\n.pt-qp-pop textarea {\n  font: inherit;\n  color: inherit;\n}\n.pt-panel button,\n.pt-qp-pop button { cursor: pointer; }\n.pt-panel button:focus-visible,\n.pt-panel input:focus-visible,\n.pt-panel select:focus-visible,\n.pt-panel textarea:focus-visible,\n.pt-qp-pop button:focus-visible,\n.pt-qp-pop input:focus-visible,\n.pt-qp-pop select:focus-visible {\n  outline: 2px solid var(--primary);\n  outline-offset: -1px;\n}\n.pt-panel button:disabled,\n.pt-panel input:disabled,\n.pt-panel select:disabled,\n.pt-qp-pop button:disabled {\n  opacity: .42;\n  cursor: not-allowed;\n}\n\n.pt-header-wrap {\n  position: relative;\n  z-index: 20;\n  width: 100%;\n  padding: 18px 24px 12px;\n  background: var(--background);\n}\n.pt-header {\n  display: grid;\n  grid-template-columns: max-content minmax(0, 1fr);\n  align-items: center;\n  gap: 12px 20px;\n  width: 100%;\n  max-width: var(--pt-page-width);\n  margin-inline: auto;\n  min-width: 0;\n}\n.pt-header h1 {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  margin: 0;\n  font-size: 20px;\n  font-weight: var(--agy-fw-semibold, 600);\n  letter-spacing: -.025em;\n  line-height: 1.25;\n}\n.pt-heading-icon {\n  display: grid;\n  flex: none;\n  place-items: center;\n  width: 32px;\n  height: 32px;\n  border-radius: 8px;\n  background: color-mix(in srgb, var(--primary) 12%, var(--card));\n  color: var(--primary);\n}\n.pt-heading-icon svg { width: 17px; height: 17px; }\n.pt-toolbar {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 8px;\n  min-width: 0;\n}\n\n/* AGY Rounded Pill Tabs */\n.pt-tabs {\n  display: inline-flex;\n  align-items: center;\n  min-height: 32px;\n  max-width: 100%;\n  padding: 2px;\n  gap: 2px;\n  border: 1px solid var(--border);\n  border-radius: 9999px;\n  background: color-mix(in srgb, var(--secondary) 35%, transparent);\n  overflow-x: auto;\n  overflow-y: hidden;\n  scrollbar-width: none;\n  user-select: none;\n}\n.pt-tabs::-webkit-scrollbar { display: none; }\n.pt-seg-mini { min-height: 28px; }\n.pt-seg-mini .pt-tab { min-height: 22px; padding: 0 10px; font-size: 12px; }\n.pt-tab {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  min-height: 26px;\n  padding: 0 11px;\n  border: 0 !important;\n  border-radius: 9999px !important;\n  background: transparent !important;\n  color: var(--secondary-foreground);\n  font: inherit;\n  font-size: 13px;\n  font-weight: var(--agy-fw-normal, 400);\n  line-height: 1.25;\n  white-space: nowrap;\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n.pt-tab:hover:not([aria-current=page]) {\n  background: color-mix(in srgb, var(--foreground) 5%, transparent) !important;\n  color: var(--foreground);\n}\n.pt-tab[aria-current=page],\n.pt-tab[aria-selected=true] {\n  background: var(--secondary) !important;\n  color: var(--foreground);\n  font-weight: var(--agy-fw-medium, 500);\n}\n\n/* AGY Content & Settings Shell */\n.pt-content {\n  width: 100%;\n  min-height: 0;\n  padding: 4px 24px 28px;\n  overflow: auto;\n  scrollbar-gutter: stable;\n  background: var(--background);\n}\n.pt-body {\n  width: 100%;\n  max-width: var(--pt-page-width);\n  margin-inline: auto;\n  min-width: 0;\n}\n\n.pt-settings {\n  display: flex;\n  flex-direction: column;\n  flex: 1;\n  min-width: 0;\n  min-height: 0;\n  overflow: hidden;\n  background: var(--background);\n}\n.pt-settings-compact { background: var(--card); }\n.pt-settings-nav {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px 12px;\n  flex-wrap: wrap;\n  flex: none;\n  width: 100%;\n  max-width: calc(var(--pt-page-width) + 48px);\n  margin-inline: auto;\n  padding: 4px 24px 14px;\n}\n.pt-settings-nav-compact {\n  max-width: none;\n  padding: 12px 16px 10px;\n}\n\n/* AGY Pill Search Input */\n.pt-search {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  height: 34px;\n  min-height: 34px;\n  padding: 0 8px 0 12px;\n  border: 1px solid transparent;\n  border-radius: 9999px;\n  background: var(--secondary);\n  color: var(--muted-foreground);\n  font-size: 13px;\n  line-height: 1.35;\n  transition: border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;\n}\n.pt-settings-search {\n  flex: 0 1 220px;\n  min-width: 150px;\n  max-width: 230px;\n}\n.pt-search:focus-within {\n  border-color: var(--primary);\n  background: var(--card);\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 16%, transparent);\n}\n.pt-search > svg { width: 14px; height: 14px; flex: none; opacity: .7; }\n.pt-search input {\n  width: 100%;\n  min-width: 0;\n  padding: 0;\n  border: 0;\n  outline: 0;\n  background: transparent;\n  color: var(--foreground);\n  font: inherit;\n}\n.pt-search input::placeholder { color: var(--muted-foreground); }\n.pt-search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }\n.pt-settings-search-clear {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  width: 20px;\n  height: 20px;\n  padding: 0 !important;\n  border: 0 !important;\n  border-radius: 9999px !important;\n  background: transparent !important;\n  color: var(--muted-foreground);\n  font-size: 14px;\n  line-height: 1;\n}\n.pt-settings-search-clear:hover {\n  background: color-mix(in srgb, var(--foreground) 10%, transparent) !important;\n  color: var(--foreground);\n}\n\n/* AGY Settings Panel & Crisp 1px White Cards */\n.pt-settings-panel {\n  display: flex;\n  flex: 1;\n  flex-direction: column;\n  gap: 18px;\n  min-width: 0;\n  min-height: 0;\n  overflow: auto;\n  scrollbar-gutter: stable;\n  scroll-padding-top: 12px;\n  padding: 0 24px 28px;\n  background: var(--background);\n}\n.pt-settings-panel-compact {\n  padding: 0 16px 16px;\n  gap: 14px;\n  background: var(--card);\n}\n.pt-settings-panel > * {\n  flex: none;\n  width: 100%;\n  max-width: var(--pt-page-width);\n  margin-inline: auto;\n}\n.pt-settings-section { margin-block: 0; }\n.pt-settings-section h2,\n.pt-section-title {\n  margin: 0;\n  padding: 0 0 10px;\n  color: var(--foreground);\n  font-size: 14.5px;\n  font-weight: var(--agy-fw-semibold, 600);\n  line-height: 1.35;\n  letter-spacing: -.01em;\n}\n.pt-settings-section-bare h2 { display: none; }\n\n.pt-card {\n  min-width: 0;\n  overflow: hidden;\n  border: 1px solid var(--border);\n  border-radius: 12px;\n  background: var(--card);\n}\n.pt-card-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 14px 18px 10px;\n  flex-wrap: wrap;\n}\n.pt-card-title-group {\n  display: inline-flex;\n  align-items: baseline;\n  gap: 10px;\n  min-width: 0;\n  flex-wrap: wrap;\n}\n.pt-card-head h2 {\n  margin: 0;\n  font-size: 14px;\n  font-weight: var(--agy-fw-medium, 500);\n  line-height: 1.35;\n  color: var(--foreground);\n}\n\n.pt-setting {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  min-height: 60px;\n  padding: 0 20px;\n}\n.pt-setting + .pt-setting { border-top: 1px solid var(--border-subtle); }\n.pt-setting-main {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n  min-height: 60px;\n}\n.pt-setting-copy {\n  display: flex;\n  flex: 1;\n  flex-direction: column;\n  gap: 3px;\n  min-width: 0;\n  padding: 12px 0;\n}\n.pt-label {\n  margin: 0;\n  color: var(--foreground);\n  font-size: 14px;\n  font-weight: var(--agy-fw-medium, 500);\n  line-height: 1.4;\n}\n.pt-setting-description {\n  margin: 0;\n  color: var(--muted-foreground);\n  font-size: 12px;\n  font-weight: var(--agy-fw-normal, 400);\n  line-height: 1.45;\n}\n.pt-muted {\n  color: var(--muted-foreground);\n  font-size: 12px;\n  font-weight: var(--agy-fw-normal, 400);\n  line-height: 1.45;\n}\n.pt-setting-control {\n  display: flex;\n  flex: none;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 8px;\n  max-width: 54%;\n  min-width: 0;\n}\n.pt-setting-control > .pt-field { max-width: 220px; }\n\n/* AGY About Row */\n.pt-about-head {\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n  flex-wrap: wrap;\n}\n.pt-about-link {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  color: var(--muted-foreground);\n  transition: color 120ms ease;\n}\n.pt-about-link:hover { color: var(--primary); }\n.pt-about-ver {\n  display: inline-flex;\n  align-items: center;\n  height: 20px;\n  padding: 0 7px;\n  border-radius: 9999px;\n  border: 1px solid var(--border);\n  background: var(--secondary);\n  color: var(--muted-foreground);\n  font-size: 11.5px;\n  font-weight: var(--agy-fw-medium, 500);\n  font-variant-numeric: tabular-nums;\n}\n.pt-about-btn {\n  min-height: 30px;\n  padding: 0 12px;\n  border: 1px solid var(--border);\n  border-radius: 9999px;\n  background: var(--secondary);\n  color: var(--foreground);\n  font-size: 12.5px;\n  font-weight: var(--agy-fw-medium, 500);\n  transition: background-color 120ms ease, border-color 120ms ease;\n}\n.pt-about-btn:hover {\n  background: color-mix(in srgb, var(--foreground) 7%, var(--secondary));\n}\n\n/* AGY Ultra-Clean Ghost-Bordered Pill Dropdowns */\n.pt-field {\n  display: inline-flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 7px;\n  min-width: 0;\n  height: 32px;\n  min-height: 32px;\n  max-width: 100%;\n  padding: 0 11px;\n  border: 1px solid var(--border);\n  border-radius: 9999px;\n  background: color-mix(in srgb, var(--secondary) 45%, var(--card));\n  color: var(--foreground);\n  font-size: 13px;\n  font-weight: var(--agy-fw-normal, 400);\n  line-height: 1.3;\n  cursor: pointer;\n  transition: background-color 120ms ease, border-color 120ms ease;\n}\n.pt-field-muted { color: var(--muted-foreground); }\n.pt-field:hover:not(:disabled),\n.pt-field[aria-expanded=true] {\n  background: var(--secondary);\n  border-color: color-mix(in srgb, var(--foreground) 16%, var(--border));\n  color: var(--foreground);\n}\n.pt-field > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.pt-field-chevron { flex: none; color: var(--muted-foreground); }\n.pt-font-trigger { gap: 6px; padding: 0 10px 0 12px; }\n.pt-panel select.pt-field,\n.pt-qp-pop select.pt-field {\n  display: inline-flex;\n  align-items: center;\n  overflow: hidden;\n  -webkit-appearance: none !important;\n  appearance: none !important;\n  min-width: 96px;\n  padding: 0 28px 0 12px;\n  text-align: left;\n  background-color: color-mix(in srgb, var(--secondary) 45%, var(--card));\n  background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='none' stroke='%236b7280' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 6.5 8 10l3.5-3.5'/%3E%3C/svg%3E\");\n  background-position: right 9px center;\n  background-size: 12px 12px;\n  background-repeat: no-repeat;\n}\n.pt-panel select.pt-field::picker-icon,\n.pt-qp-pop select.pt-field::picker-icon {\n  display: none !important;\n}\n\n/* AGY Toggle Switch */\n.pt-switch {\n  position: relative;\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  width: 40px;\n  height: 22px;\n  padding: 2px !important;\n  border: 0 !important;\n  border-radius: 9999px !important;\n  background: var(--switch-off) !important;\n  transition: background-color 140ms ease;\n}\n.pt-switch span {\n  width: 18px;\n  height: 18px;\n  border-radius: 50%;\n  background: #ffffff;\n  box-shadow: 0 1px 2.5px rgba(0, 0, 0, .18);\n  transition: transform 160ms cubic-bezier(.22, 1, .36, 1);\n}\n.pt-switch[aria-checked=true] { background: var(--primary) !important; }\n.pt-switch[aria-checked=true] span { transform: translateX(18px); }\n\n/* Overview Filter Bar */\n.pt-filter-bar {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n.pt-filter-pill {\n  height: 30px !important;\n  min-height: 30px !important;\n  font-size: 12.5px !important;\n  min-width: 88px !important;\n}\n.pt-filter-chip-action {\n  height: 28px;\n  padding: 0 10px;\n  border: 1px solid var(--border);\n  border-radius: 9999px;\n  background: transparent;\n  color: var(--muted-foreground);\n  font-size: 12px;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n.pt-filter-chip-action:hover { background: var(--secondary); color: var(--foreground); }\n.pt-filter-summary {\n  margin-left: 4px;\n  font-variant-numeric: tabular-nums;\n}\n\n/* AGY Overview Dashboard: 3-column KPI cards with Mini Sparklines */\n.pt-dashboard {\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n}\n.pt-metrics {\n  display: grid;\n  grid-template-columns: repeat(3, minmax(0, 1fr));\n  gap: 14px;\n}\n.pt-card.pt-metric {\n  display: flex;\n  flex-direction: column;\n  gap: 7px;\n  padding: 15px 16px 12px;\n}\n.pt-card.pt-metric:first-child {\n  background: linear-gradient(155deg, color-mix(in srgb, var(--primary) 5%, var(--card)), var(--card) 68%);\n}\n.pt-metric-label {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  min-width: 0;\n}\n.pt-metric-icon {\n  display: grid;\n  place-items: center;\n  flex: none;\n  width: 28px;\n  height: 28px;\n  border-radius: 8px;\n  color: var(--primary);\n  background: color-mix(in srgb, var(--primary) 11%, var(--card));\n}\n.pt-value {\n  font-size: 26px;\n  line-height: 1.2;\n  font-weight: var(--agy-fw-semibold, 600);\n  letter-spacing: -.02em;\n  color: var(--foreground);\n  font-variant-numeric: tabular-nums;\n}\n.pt-metric-sub { font-variant-numeric: tabular-nums; min-height: 18px; }\n.pt-spark {\n  width: 100%;\n  height: 32px;\n  margin-top: auto;\n  padding-top: 4px;\n  display: block;\n}\n.pt-metric-counts {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 4px 10px;\n}\n.pt-metric-stack {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n.pt-kpi-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n}\n.pt-kpi-chip i {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  background: var(--muted-foreground);\n}\n.pt-kpi-chip[data-tone=running] { color: var(--primary); font-weight: var(--agy-fw-medium, 500); }\n.pt-kpi-chip[data-tone=running] i { background: var(--primary); }\n.pt-kpi-chip[data-tone=warn] { color: var(--warning); font-weight: var(--agy-fw-medium, 500); }\n.pt-kpi-chip[data-tone=warn] i { background: var(--warning); }\n.pt-kpi-chip[data-tone=ok] { color: var(--pt-success-text); font-weight: var(--agy-fw-medium, 500); }\n.pt-kpi-chip[data-tone=ok] i { background: var(--success); }\n.pt-kpi-hit { color: var(--pt-success-text); font-weight: var(--agy-fw-medium, 500); }\n\n/* Usage Heatmap Card */\n.pt-heat {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  padding: 2px 18px 16px;\n  overflow-x: auto;\n}\n.pt-heat-grid {\n  display: grid;\n  grid-template-rows: repeat(7, 1fr);\n  grid-auto-flow: column;\n  grid-auto-columns: minmax(8px, 1fr);\n  gap: 4px;\n  min-width: 420px;\n  aspect-ratio: 32 / 7;\n  width: 100%;\n}\n.pt-heat-cell {\n  border-radius: 3px;\n  min-width: 0;\n  min-height: 8px;\n  background: color-mix(in srgb, var(--secondary) 92%, var(--border));\n  transition: transform 100ms ease, background-color 120ms ease;\n}\n.pt-heat-cell:hover { transform: scale(1.15); }\n.pt-heat-cell[data-level=\"1\"] { background: color-mix(in srgb, var(--primary) 26%, var(--card)); }\n.pt-heat-cell[data-level=\"2\"] { background: color-mix(in srgb, var(--primary) 50%, var(--card)); }\n.pt-heat-cell[data-level=\"3\"] { background: color-mix(in srgb, var(--primary) 76%, var(--card)); }\n.pt-heat-cell[data-level=\"4\"] { background: var(--primary); }\n.pt-heat-axis {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  min-width: 420px;\n  font-size: 10.5px;\n  color: var(--muted-foreground);\n  font-variant-numeric: tabular-nums;\n}\n\n/* Workspace Activity Timeline (horizontal 32-segment bar per row) */\n.pt-health {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  padding: 2px 14px 14px;\n}\n.pt-health-row {\n  display: grid;\n  grid-template-columns: 128px minmax(0, 1fr) 44px;\n  align-items: center;\n  gap: 10px;\n  width: 100%;\n  padding: 4px 6px;\n  border: 0 !important;\n  border-radius: 7px !important;\n  background: transparent !important;\n  font-size: 12px;\n  text-align: left;\n  transition: background-color 120ms ease;\n}\n.pt-health-row:hover { background: var(--secondary) !important; }\n.pt-health-row[data-selected=true] {\n  background: color-mix(in srgb, var(--primary) 9%, transparent) !important;\n}\n.pt-health-name {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  color: var(--foreground);\n  font-weight: var(--agy-fw-normal, 400);\n}\n.pt-health-rail {\n  display: grid;\n  grid-template-columns: repeat(32, minmax(0, 1fr));\n  gap: 3px;\n}\n.pt-health-cell {\n  height: 16px;\n  border-radius: 3px;\n  background: color-mix(in srgb, var(--secondary) 92%, var(--border));\n}\n.pt-health-cell[data-state=active] { background: color-mix(in srgb, var(--success) 76%, var(--card)); }\n.pt-health-cell[data-state=running] { background: var(--primary); }\n.pt-health-pct {\n  text-align: right;\n  font-size: 11.5px;\n  color: var(--muted-foreground);\n  font-variant-numeric: tabular-nums;\n}\n\n/* 2-Column Interactive Donut Distribution Cards */\n.pt-grid2 {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 14px;\n}\n.pt-dist-card {\n  display: grid;\n  grid-template-columns: 128px minmax(0, 1fr);\n  align-items: center;\n  gap: 16px;\n  padding: 4px 18px 18px;\n  min-width: 0;\n}\n.pt-donut {\n  position: relative;\n  width: 128px;\n  max-width: 100%;\n  aspect-ratio: 1;\n}\n.pt-donut svg { width: 100%; height: 100%; display: block; }\n.pt-donut-track { stroke: color-mix(in srgb, var(--muted-foreground) 16%, transparent); }\n.pt-donut-segment {\n  stroke: var(--pt-chart);\n  transition: opacity 130ms ease, stroke-width 130ms ease;\n}\n.pt-donut-segment[data-clickable=true] { cursor: pointer; }\n.pt-donut-segment[data-dim=true] { opacity: .26; }\n.pt-donut-total {\n  position: absolute;\n  inset: 0;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: 2px;\n  pointer-events: none;\n}\n.pt-donut-total strong {\n  font-size: 17px;\n  line-height: 1.2;\n  font-weight: var(--agy-fw-semibold, 600);\n  letter-spacing: -.02em;\n  color: var(--foreground);\n  font-variant-numeric: tabular-nums;\n}\n.pt-donut-total .pt-muted { font-size: 11px; }\n.pt-dist-card-legend {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  min-width: 0;\n}\n.pt-dist-card-row {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) max-content 44px;\n  align-items: center;\n  column-gap: 8px;\n  width: 100%;\n  padding: 4px 6px;\n  margin: 0 -6px;\n  border: 0 !important;\n  border-radius: 6px !important;\n  background: transparent !important;\n  font-size: 12px;\n  text-align: left;\n  font-variant-numeric: tabular-nums;\n  transition: background-color 120ms ease, opacity 120ms ease;\n}\n.pt-dist-card-row:hover { background: var(--secondary) !important; }\n.pt-dist-card-row[data-selected=true] { background: color-mix(in srgb, var(--primary) 10%, transparent) !important; }\n.pt-dist-card-row[data-dim=true] { opacity: .4; }\n.pt-distribution-model {\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n}\n.pt-distribution-model .pt-label {\n  font-size: 12px;\n  font-weight: var(--agy-fw-normal, 400);\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.pt-donut-dot {\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  flex: none;\n}\n.pt-dist-val {\n  text-align: right;\n  color: var(--foreground);\n  font-weight: var(--agy-fw-medium, 500);\n  white-space: nowrap;\n}\n.pt-dist-card-share {\n  text-align: right;\n  font-size: 11px;\n  color: var(--muted-foreground);\n  white-space: nowrap;\n}\n\n/* Recent & Running Sessions List */\n.pt-recent-list {\n  display: flex;\n  flex-direction: column;\n  padding: 0 8px 8px;\n}\n.pt-recent-row {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  width: 100%;\n  padding: 8px 10px;\n  border: 0 !important;\n  border-radius: 8px !important;\n  background: transparent !important;\n  color: var(--foreground);\n  font: inherit;\n  font-size: 12.5px;\n  text-align: left;\n  cursor: pointer;\n  transition: background-color 120ms ease;\n}\n.pt-recent-row:hover { background: var(--secondary) !important; }\n.pt-recent-row[data-current=true] {\n  background: color-mix(in srgb, var(--primary) 8%, transparent) !important;\n}\n.pt-recent-title {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-weight: var(--agy-fw-medium, 500);\n}\n.pt-recent-tag {\n  flex: none;\n  max-width: 112px;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  padding: 2px 7px;\n  border-radius: 6px;\n  background: var(--secondary);\n  color: var(--secondary-foreground);\n  font-size: 11px;\n}\n.pt-recent-tok {\n  flex: none;\n  font-size: 11.5px;\n  color: var(--muted-foreground);\n  font-variant-numeric: tabular-nums;\n}\n.pt-recent-time {\n  flex: none;\n  font-size: 11px;\n  color: var(--muted-foreground);\n  white-space: nowrap;\n}\n\n@keyframes pt-pulse {\n  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 45%, transparent); }\n  65% { box-shadow: 0 0 0 4px transparent; }\n}\n.pt-status-dot {\n  width: 6px;\n  height: 6px;\n  flex: none;\n  border-radius: 50%;\n  background: var(--switch-off);\n}\n.pt-status-dot[data-state=running] {\n  background: var(--primary);\n  animation: pt-pulse 1.8s ease-in-out infinite;\n}\n.pt-status-dot[data-state=warn] { background: var(--warning); }\n.pt-status-dot[data-state=unread] { background: var(--success); }\n\n.pt-badge {\n  flex: none;\n  padding: 2px 7px;\n  border-radius: 9999px;\n  font-size: 10.5px;\n  font-weight: var(--agy-fw-medium, 500);\n  line-height: 1.3;\n  white-space: nowrap;\n}\n.pt-badge[data-tone=running] {\n  background: color-mix(in srgb, var(--primary) 12%, transparent);\n  color: var(--primary);\n}\n.pt-badge[data-tone=warn] {\n  background: color-mix(in srgb, var(--warning) 15%, transparent);\n  color: var(--warning);\n}\n.pt-badge[data-tone=ok] {\n  background: color-mix(in srgb, var(--success) 13%, transparent);\n  color: var(--pt-success-text);\n}\n\n/* Custom CSS Editor */\n.pt-setting[data-setting=customCssEnabled] { align-items: stretch; }\n.pt-setting[data-setting=customCssEnabled] .pt-setting-main { align-items: center; }\n.pt-setting[data-setting=customCssEnabled] .pt-setting-control { max-width: none; }\n.pt-css-actions,\n.pt-css-bar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n.pt-css-path {\n  flex: 1 1 200px;\n  max-width: 100%;\n  overflow: hidden;\n  padding: 3px 8px;\n  border: 1px solid var(--border);\n  border-radius: 6px;\n  background: var(--card);\n  color: var(--muted-foreground);\n  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);\n  font-size: 11.5px;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.pt-css-editor {\n  width: 100%;\n  min-height: 148px;\n  max-height: 360px;\n  resize: vertical;\n  padding: 10px 12px;\n  border: 1px solid var(--border);\n  border-radius: 8px;\n  background: var(--card);\n  color: var(--foreground);\n  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace) !important;\n  font-size: 12px;\n  line-height: 1.5;\n  tab-size: 2;\n  outline: 0;\n}\n.pt-css-editor:focus {\n  border-color: var(--primary);\n  box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 24%, transparent);\n}\n.pt-css-btns { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }\n.pt-css-btns button,\n.pt-css-actions > button,\n.pt-footer > button,\n.pt-modal-actions button {\n  min-height: 30px;\n  padding: 4px 12px;\n  border: 1px solid var(--border);\n  border-radius: 8px;\n  background: var(--card);\n  color: var(--foreground);\n  font-size: 12.5px;\n  font-weight: var(--agy-fw-medium, 500);\n  transition: background-color 120ms ease, border-color 120ms ease;\n}\n.pt-css-btns button:hover,\n.pt-css-actions > button:hover,\n.pt-footer > button:hover,\n.pt-modal-actions button:hover {\n  background: var(--secondary);\n}\n.pt-css-hint { color: var(--muted-foreground); font-size: 12px; line-height: 1.5; }\n.pt-proxy-cand-tag {\n  padding: 0 6px;\n  border-radius: 4px;\n  background: var(--secondary);\n  color: var(--muted-foreground);\n  font-size: 11px;\n  line-height: 18px;\n  font-variant-numeric: tabular-nums;\n}\n\n/* Nested setting rows & AGY Bubble Color Panel */\n.pt-nested {\n  display: flex;\n  flex-direction: column;\n  margin: 0 -20px;\n  padding: 2px 20px 6px;\n  border-top: 1px solid var(--border-subtle);\n  background: color-mix(in srgb, var(--secondary) 32%, var(--card));\n}\n.pt-subrow {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  min-height: 50px;\n  padding: 8px 0;\n}\n.pt-subrow + .pt-subrow { border-top: 1px solid var(--border-subtle); }\n.pt-bubble-meta {\n  display: flex;\n  flex: 1 1 220px;\n  flex-direction: column;\n  gap: 3px;\n  min-width: 0;\n}\n.pt-bubble-title {\n  color: var(--foreground);\n  font-size: 13px;\n  font-weight: var(--agy-fw-medium, 500);\n  line-height: 1.45;\n}\n.pt-bubble-panel {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  margin: 0 -20px;\n  padding: 13px 20px 15px;\n  border-top: 1px solid var(--border-subtle);\n  background: color-mix(in srgb, var(--secondary) 28%, var(--card));\n}\n.pt-bubble-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px 14px;\n  flex-wrap: wrap;\n}\n.pt-bubble-controls {\n  display: inline-flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 6px;\n  flex-wrap: wrap;\n  margin-inline-start: auto;\n}\n.pt-bubble-divider { width: 1px; height: 16px; flex: none; background: var(--border); }\n.pt-bubble-pill {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  gap: 5.5px;\n  height: 26px;\n  padding: 0 9px;\n  border: 1px solid var(--border);\n  border-radius: 9999px;\n  background: var(--card);\n  color: var(--secondary-foreground);\n  font-size: 12px;\n  line-height: 1;\n  white-space: nowrap;\n  cursor: pointer;\n  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease, box-shadow 120ms ease;\n}\n.pt-bubble-pill:hover { background: var(--secondary); color: var(--foreground); }\n.pt-bubble-pill[aria-pressed=true] {\n  border-color: color-mix(in srgb, var(--primary) 68%, var(--border));\n  background: color-mix(in srgb, var(--primary) 12%, var(--card));\n  color: var(--foreground);\n  box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 16%, transparent);\n}\n.pt-bubble-pill input[type=color] {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  padding: 0;\n  border: 0;\n  opacity: 0;\n  cursor: pointer;\n}\n.pt-bubble-dot {\n  width: 10px;\n  height: 10px;\n  flex: none;\n  border-radius: 9999px;\n  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 18%, transparent);\n}\n.pt-bubble-swatches { display: inline-flex; align-items: center; gap: 7px; height: 26px; }\n.pt-bubble-swatch {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 20px;\n  height: 20px;\n  padding: 0 !important;\n  border: 1px solid color-mix(in srgb, var(--foreground) 18%, transparent) !important;\n  border-radius: 9999px !important;\n  background: var(--pt-swatch) !important;\n  color: #ffffff;\n  transition: box-shadow 120ms ease;\n}\n.pt-bubble-swatch[aria-pressed=true] {\n  box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--primary);\n}\n.pt-bubble-strength-row {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding-top: 2px;\n}\n.pt-bubble-strength-label {\n  color: var(--foreground);\n  font-size: 13px;\n  white-space: nowrap;\n  flex: none;\n}\n.pt-bubble-range {\n  flex: 1;\n  min-width: 120px;\n  height: 6px;\n  appearance: none;\n  -webkit-appearance: none;\n  border-radius: 9999px;\n  outline: none;\n  cursor: pointer;\n  background: var(--secondary);\n}\n.pt-bubble-range::-webkit-slider-thumb {\n  -webkit-appearance: none;\n  appearance: none;\n  width: 15px;\n  height: 15px;\n  border-radius: 9999px;\n  background: var(--background);\n  border: 2px solid var(--primary);\n  box-shadow: 0 1px 3px rgba(0, 0, 0, .2);\n  cursor: pointer;\n  transition: transform 120ms ease;\n}\n.pt-bubble-range::-webkit-slider-thumb:hover { transform: scale(1.12); }\n.pt-bubble-strength-val {\n  min-width: 56px;\n  text-align: right;\n  font-size: 12px;\n  font-variant-numeric: tabular-nums;\n  color: var(--foreground);\n}\n.pt-bubble-stage {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 14px 16px;\n  border: 1px solid var(--border);\n  border-radius: 10px;\n  background: var(--card);\n}\n.pt-bubble-preview {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  max-width: 100%;\n  padding: 7px 14px;\n  border: 1px solid color-mix(in srgb, var(--pt-preview-tint) var(--pt-preview-border), var(--border));\n  border-radius: 18px;\n  background: color-mix(in srgb, var(--pt-preview-tint) var(--pt-preview-bg), var(--card));\n  color: var(--foreground);\n  font-size: 13px;\n  line-height: 1.4;\n}\n\n/* Font picker & modal dialogs */\n.pt-font-control {\n  position: relative;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  min-width: 0;\n}\n.pt-font-control > .pt-field:first-child {\n  max-width: 168px;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.pt-font-control > .pt-field:last-child { min-width: 96px; }\n\n.pt-popover-card {\n  border: 1px solid var(--border);\n  border-radius: 12px;\n  background: var(--card);\n  color: var(--foreground);\n  box-shadow: 0 12px 32px rgba(0, 0, 0, .12), 0 2px 8px rgba(0, 0, 0, .06);\n}\nbody[data-ds-dark-theme] .pt-popover-card {\n  box-shadow: 0 18px 44px rgba(0, 0, 0, .5), 0 4px 12px rgba(0, 0, 0, .28);\n}\n.pt-font-popup {\n  position: fixed;\n  z-index: 10001;\n  top: 50%;\n  left: 50%;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  width: 360px;\n  max-width: calc(100vw - 32px);\n  max-height: min(440px, calc(100vh - 32px));\n  padding: 12px;\n  transform: translate(-50%, -50%);\n}\n.pt-font-popup > .pt-acct-input {\n  width: 100%;\n  height: 36px;\n  padding: 0 12px;\n  border: 1px solid var(--border);\n  border-radius: 8px;\n  background: var(--background);\n  color: var(--foreground);\n  font-size: 13px;\n}\n.pt-font-popup > .pt-acct-input:focus {\n  border-color: var(--primary);\n  outline: none;\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 18%, transparent);\n}\n.pt-font-options {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  max-height: 240px;\n  min-height: 40px;\n  overflow-y: auto;\n  margin-top: 2px;\n}\n.pt-font-option-main {\n  display: inline-flex;\n  align-items: baseline;\n  gap: 8px;\n  min-width: 0;\n  overflow: hidden;\n}\n.pt-font-option-main > span:first-child {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.pt-font-alias {\n  color: var(--muted-foreground);\n  font-size: 11.5px;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.pt-font-option {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  flex: none;\n  width: 100%;\n  padding: 7px 9px;\n  border: 0 !important;\n  border-radius: 6px !important;\n  background: transparent !important;\n  color: var(--foreground);\n  font-size: 13px;\n  text-align: left;\n  cursor: pointer;\n}\n.pt-font-option:hover,\n.pt-font-option:focus-visible,\n.pt-font-option[aria-selected=true] {\n  background: var(--secondary) !important;\n}\n.pt-font-option[aria-selected=true] {\n  color: var(--primary);\n  font-weight: var(--agy-fw-medium, 500);\n}\n\n.pt-error {\n  margin: 0 auto 12px;\n  padding: 9px 12px;\n  border: 1px solid color-mix(in srgb, var(--error) 30%, var(--border));\n  border-radius: 8px;\n  background: color-mix(in srgb, var(--error) 8%, var(--card));\n  color: var(--pt-error-text);\n  font-size: 12px;\n}\n.pt-empty {\n  padding: 28px 18px;\n  text-align: center;\n  color: var(--muted-foreground);\n  font-size: 13px;\n}\n.pt-footer {\n  display: flex;\n  flex: none;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 12px;\n  padding: 2px 0 4px;\n}\n@keyframes pt-modal-in {\n  from { opacity: 0; transform: scale(.97); }\n  to { opacity: 1; transform: scale(1); }\n}\n.pt-modal-backdrop {\n  position: fixed;\n  z-index: 10020;\n  inset: 0;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 16px;\n  background: rgba(0, 0, 0, .42);\n}\n.pt-modal-card {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  width: min(420px, 100%);\n  padding: 20px;\n  border: 1px solid var(--border);\n  border-radius: 12px;\n  background: var(--background);\n  color: var(--foreground);\n  box-shadow: 0 12px 32px rgba(0, 0, 0, .2);\n  animation: pt-modal-in 150ms cubic-bezier(.22, 1, .36, 1);\n}\n.pt-modal-card h2 { margin: 0; font-size: 15.5px; font-weight: var(--agy-fw-semibold, 600); }\n.pt-modal-card p { margin: 0; }\n.pt-modal-actions {\n  display: flex;\n  justify-content: flex-end;\n  gap: 8px;\n  margin-top: 4px;\n}\n.pt-modal-actions .pt-primary-button {\n  border-color: var(--primary);\n  background: var(--primary);\n  color: #ffffff;\n}\n.pt-modal-actions .pt-primary-button:hover {\n  background: color-mix(in srgb, var(--primary) 88%, #000);\n}\n\n/* Header icon button & Sidebar Running Monitor */\n.pt-icon-button {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 28px;\n  height: 28px;\n  padding: 0;\n  border: 0;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n.pt-icon-button:hover,\n.pt-icon-button[aria-expanded=true] {\n  background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, .06));\n  color: var(--dsw-alias-label-primary);\n}\n.pt-icon-button svg { width: 16px; height: 16px; }\n\n.pt-monitor {\n  margin: 4px 8px 8px;\n  padding: 6px;\n  border-radius: 10px;\n  border: 1px solid var(--border);\n  background: var(--card);\n  font-size: 12px;\n}\n.pt-monitor-heading {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 2px 6px 6px;\n  color: var(--muted-foreground);\n  font-size: 11px;\n  font-weight: var(--agy-fw-medium, 500);\n}\n.pt-monitor-heading span {\n  padding: 1px 6px;\n  border-radius: 9999px;\n  background: color-mix(in srgb, var(--primary) 12%, transparent);\n  color: var(--primary);\n  font-size: 10.5px;\n  font-variant-numeric: tabular-nums;\n}\n.pt-monitor-row { display: flex; align-items: center; gap: 2px; }\n.pt-monitor-row button {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n  padding: 5px 7px;\n  border: 0;\n  border-radius: 7px;\n  background: transparent;\n  color: var(--foreground);\n  font: inherit;\n  text-align: left;\n  cursor: pointer;\n  transition: background-color 120ms ease;\n}\n.pt-monitor-row button:first-child { flex: 1; }\n.pt-monitor-row button:hover { background: var(--secondary); }\n.pt-monitor-row small {\n  padding: 1px 6px;\n  border-radius: 9999px;\n  background: var(--secondary);\n  color: var(--muted-foreground);\n  font-size: 10px;\n  white-space: nowrap;\n}\n.pt-monitor-row i {\n  width: 6px;\n  height: 6px;\n  flex-shrink: 0;\n  border-radius: 50%;\n  background: var(--success);\n}\n.pt-monitor-row i[data-active=true] {\n  background: var(--primary);\n  animation: pt-pulse 1.8s ease-in-out infinite;\n}\n.pt-monitor-row i[data-pending=true] {\n  background: var(--warning);\n  animation: none;\n}\n.pt-ellipsis { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.pt-monitor-host:empty { display: none; }\n\n/* AGY Composer Inline Context & Speed Pills + Pure White Popovers */\n[data-phase=hero] .pt-composer-stats { display: none !important; }\n.pt-composer-stats {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n  flex: none;\n  min-width: 0;\n}\n.pt-composer-trigger {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 5px;\n  height: 28px;\n  padding: 0 7px;\n  border: 0;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--secondary-foreground);\n  font: inherit;\n  font-size: 13px;\n  font-weight: var(--agy-fw-normal, 400);\n  line-height: 1;\n  font-variant-numeric: tabular-nums;\n  white-space: nowrap;\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n.pt-composer-trigger-icon {\n  width: 28px;\n  min-width: 28px;\n  padding: 0;\n  gap: 0;\n}\n.pt-composer-trigger:hover,\n.pt-composer-trigger[data-open=true] {\n  background: var(--secondary);\n}\n.pt-composer-stats[data-tone=muted] .pt-composer-trigger:hover,\n.pt-composer-stats[data-tone=muted] .pt-composer-trigger[data-open=true] {\n  color: var(--foreground);\n}\n.pt-composer-stats[data-compact=true] .pt-composer-trigger {\n  width: 28px;\n  min-width: 28px;\n  padding: 0;\n  gap: 0;\n}\n.pt-composer-label {\n  font-size: 13px;\n  line-height: 1;\n  font-variant-numeric: tabular-nums;\n}\n.pt-ring-svg { display: block; flex: none; transform: rotate(-90deg); }\n.pt-dial-svg { display: block; flex: none; }\n\n@keyframes pt-popover-in {\n  from { opacity: 0; transform: translateY(4px) scale(.985); }\n  to { opacity: 1; transform: translateY(0) scale(1); }\n}\n.pt-composer-popover {\n  position: fixed;\n  z-index: 1200;\n  max-width: calc(100vw - 24px);\n  max-height: min(80vh, 560px);\n  overflow-y: auto;\n  padding: 14px 16px;\n  border-radius: 14px;\n  background: var(--card);\n  font-size: 12px;\n  line-height: 1.45;\n  animation: pt-popover-in 150ms cubic-bezier(.22, 1, .36, 1);\n}\n.pt-pop-kicker {\n  font-size: 12px;\n  font-weight: var(--agy-fw-medium, 500);\n  color: var(--muted-foreground);\n  margin-bottom: 6px;\n}\n.pt-pop-sep {\n  height: 1px;\n  margin: 8px 0;\n  background: var(--border);\n}\n\n/* Context breakdown card */\n.pt-ctx-body { display: flex; flex-direction: column; }\n.pt-ctx-headline {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  gap: 12px;\n  margin-bottom: 8px;\n  font-variant-numeric: tabular-nums;\n}\n.pt-ctx-used { font-size: 14.5px; font-weight: var(--agy-fw-semibold, 600); color: var(--foreground); }\n.pt-ctx-cap { font-size: 12px; color: var(--muted-foreground); white-space: nowrap; }\n.pt-ctx-bar {\n  display: flex;\n  height: 6px;\n  gap: 1px;\n  border-radius: 9999px;\n  overflow: hidden;\n  background: var(--secondary);\n  margin-bottom: 8px;\n}\n.pt-ctx-seg {\n  height: 100%;\n  transition: opacity 140ms ease, filter 140ms ease;\n  cursor: pointer;\n}\n.pt-ctx-seg[data-active=true] { filter: brightness(1.1); }\n.pt-ctx-seg[data-dimmed=true] { opacity: .32; }\n.pt-ctx-rows { display: flex; flex-direction: column; gap: 1px; }\n.pt-ctx-row {\n  display: flex;\n  align-items: center;\n  gap: 9px;\n  padding: 4px 6px;\n  margin-inline: -6px;\n  border-radius: 6px;\n  font-size: 12px;\n  font-variant-numeric: tabular-nums;\n  transition: background-color 120ms ease, opacity 140ms ease;\n}\n.pt-ctx-row:hover,\n.pt-ctx-row[data-active=true] {\n  background: var(--secondary);\n}\n.pt-ctx-row[data-dimmed=true] { opacity: .45; }\n.pt-ctx-swatch {\n  width: 9px;\n  height: 9px;\n  flex: none;\n  border-radius: 2.5px;\n}\n.pt-ctx-dot {\n  width: 7px;\n  height: 7px;\n  flex: none;\n  border-radius: 9999px;\n}\n.pt-ctx-label {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  color: var(--secondary-foreground);\n}\n.pt-ctx-tok { color: var(--muted-foreground); text-align: right; white-space: nowrap; }\n.pt-ctx-pct { min-width: 3.4em; color: var(--foreground); font-weight: var(--agy-fw-medium, 500); text-align: right; white-space: nowrap; }\n.pt-ctx-cache {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  margin-top: 8px;\n  padding-top: 10px;\n  border-top: 1px solid var(--border);\n}\n.pt-cache-bar {\n  display: flex;\n  height: 5px;\n  gap: 2px;\n  border-radius: 9999px;\n  overflow: hidden;\n  background: var(--secondary);\n  margin-bottom: 6px;\n}\n.pt-cache-bar > span { height: 100%; transition: width 220ms ease; }\n.pt-ctx-subagents {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  margin-top: 8px;\n  padding-top: 10px;\n  border-top: 1px solid var(--border);\n}\n.pt-subagent-line {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  font-size: 12px;\n  font-variant-numeric: tabular-nums;\n}\n.pt-subagent-dot {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  flex: none;\n  background: var(--success);\n}\n.pt-subagent-dot[data-running=true] { background: var(--primary); }\n.pt-subagent-meta { color: var(--muted-foreground); font-size: 11px; white-space: nowrap; }\n\n/* Session Stats card */\n.pt-stats-body { display: flex; flex-direction: column; }\n.pt-stat-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 4px 2px;\n  font-size: 12px;\n  font-variant-numeric: tabular-nums;\n}\n.pt-stat-label { color: var(--muted-foreground); white-space: nowrap; }\n.pt-stat-val { color: var(--foreground); font-weight: var(--agy-fw-medium, 500); text-align: right; white-space: nowrap; }\n\n.pt-spark-card {\n  display: flex;\n  flex-direction: column;\n  gap: 5px;\n  margin: 6px 0;\n  padding: 9px 11px 8px;\n  border: 1px solid var(--border);\n  border-radius: 10px;\n  background: color-mix(in srgb, var(--secondary) 55%, var(--card));\n}\n.pt-spark-head {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  gap: 8px;\n  min-height: 15px;\n  font-size: 11px;\n  line-height: 1.35;\n  font-variant-numeric: tabular-nums;\n}\n.pt-spark-val { color: var(--primary); font-weight: var(--agy-fw-semibold, 600); white-space: nowrap; }\n.pt-spark-meta { color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.pt-spark-svg { width: 100%; height: 44px; display: block; overflow: visible; cursor: crosshair; }\n.pt-spark-detail {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding-top: 4px;\n  border-top: 1px solid var(--border);\n  font-size: 10.5px;\n  color: var(--muted-foreground);\n  font-variant-numeric: tabular-nums;\n}\n\n.pt-stats-more-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  width: 100%;\n  padding: 5px 2px;\n  border: 0;\n  border-radius: 6px;\n  background: transparent;\n  color: var(--muted-foreground);\n  font: inherit;\n  font-size: 12px;\n  text-align: left;\n  cursor: pointer;\n}\n.pt-stats-more-btn:hover { color: var(--foreground); }\n.pt-ctx-chevron {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  transition: transform 140ms ease;\n}\n.pt-ctx-chevron[data-open=true] { transform: rotate(90deg); }\n.pt-stats-more-list { display: flex; flex-direction: column; padding-left: 8px; }\n\n/* AGY Right Sidebar Overview */\n.pt-side-overview {\n  display: flex;\n  flex-direction: column;\n  gap: 0;\n  height: 100%;\n  overflow: auto;\n  padding: 14px 12px;\n  background: var(--background);\n  color: var(--foreground);\n}\n.pt-side-overview h2 {\n  margin: 0 0 10px;\n  padding: 0 4px;\n  font-family: inherit;\n  font-size: 14px;\n  font-weight: var(--agy-fw-semibold, 600);\n  letter-spacing: -.01em;\n}\n.pt-ov-sec {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  padding: 10px 4px;\n  border-top: 1px solid var(--border);\n}\n.pt-ov-sec-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n}\n.pt-ov-sec-title {\n  font-size: 12px;\n  font-weight: var(--agy-fw-medium, 500);\n  color: var(--muted-foreground);\n}\n.pt-ov-kpi-grid {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 8px;\n}\n.pt-ov-kpi {\n  display: flex;\n  flex-direction: column;\n  gap: 3px;\n  padding: 8px 10px;\n  border-radius: 8px;\n  background: color-mix(in srgb, var(--secondary) 65%, var(--card));\n  font-variant-numeric: tabular-nums;\n}\n.pt-ov-kpi span { font-size: 11px; color: var(--muted-foreground); }\n.pt-ov-kpi strong { font-size: 13.5px; font-weight: var(--agy-fw-semibold, 600); color: var(--foreground); }\n.pt-ov-ctx-strip {\n  display: flex;\n  flex-direction: column;\n  gap: 5px;\n}\n.pt-ov-ctx-head {\n  display: flex;\n  justify-content: space-between;\n  gap: 8px;\n  font-size: 11.5px;\n  color: var(--muted-foreground);\n  font-variant-numeric: tabular-nums;\n}\n.pt-ov-ctx-track {\n  height: 5px;\n  border-radius: 9999px;\n  background: var(--secondary);\n  overflow: hidden;\n}\n.pt-ov-ctx-fill {\n  height: 100%;\n  border-radius: 9999px;\n  background: var(--primary);\n  transition: width 240ms ease;\n}\n.pt-ov-ctx-fill[data-tone=warn] { background: var(--warning); }\n.pt-ov-ctx-fill[data-tone=error] { background: var(--error); }\n.pt-ov-sublist {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n\n/* AGY 20-dot Capsule Task Progress Bar */\n.pt-progress {\n  width: 100%;\n  padding: 10px 12px;\n  border: 1px solid var(--border);\n  border-radius: 10px;\n  background: var(--card);\n  color: var(--foreground);\n  font-size: 12.5px;\n}\n.pt-side-overview .pt-progress {\n  padding: 0;\n  border: 0;\n  border-radius: 0;\n  background: transparent;\n}\n.pt-progress-head {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  width: 100%;\n  padding: 0;\n  border: 0;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  text-align: left;\n  cursor: pointer;\n}\n.pt-progress-title {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-weight: var(--agy-fw-medium, 500);\n}\n.pt-progress-badge {\n  display: inline-flex;\n  align-items: center;\n  height: 18px;\n  padding: 0 7px;\n  border-radius: 9999px;\n  background: color-mix(in srgb, var(--primary) 13%, transparent);\n  color: var(--primary);\n  font-size: 10.5px;\n  font-weight: var(--agy-fw-medium, 500);\n  font-variant-numeric: tabular-nums;\n}\n.pt-progress-pct {\n  flex: none;\n  font-size: 11.5px;\n  font-variant-numeric: tabular-nums;\n  color: var(--muted-foreground);\n}\n.pt-dot-progress {\n  position: relative;\n  width: 100%;\n  height: 13px;\n  margin-top: 8px;\n  border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);\n  border-radius: 6px;\n  background: color-mix(in srgb, var(--foreground) 3.5%, transparent);\n  overflow: hidden;\n}\n.pt-dot-progress-fill {\n  position: absolute;\n  inset: 0 auto 0 0;\n  border-radius: 5px 2px 2px 5px;\n  background: color-mix(in srgb, var(--foreground) 12%, transparent);\n  transition: width 260ms cubic-bezier(.22, 1, .36, 1);\n}\n.pt-dot-progress-fill[data-full=true] { border-radius: inherit; }\n.pt-dot-progress-edge {\n  position: absolute;\n  right: 0;\n  top: 50%;\n  transform: translateY(-50%);\n  width: 2px;\n  height: 62%;\n  border-radius: 1px;\n  background: color-mix(in srgb, var(--foreground) 60%, transparent);\n}\n.pt-dot-progress-dots {\n  position: relative;\n  z-index: 2;\n  display: grid;\n  grid-template-columns: repeat(20, 1fr);\n  align-items: center;\n  justify-items: center;\n  width: 100%;\n  height: 100%;\n  pointer-events: none;\n}\n.pt-dot-progress-pip {\n  width: 2.5px;\n  height: 2.5px;\n  border-radius: 9999px;\n  background: color-mix(in srgb, var(--foreground) 22%, transparent);\n}\n.pt-dot-progress-pip[data-filled=true] {\n  background: color-mix(in srgb, var(--foreground) 58%, transparent);\n}\n.pt-progress-steps {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  margin: 8px 0 0;\n  padding: 0;\n  list-style: none;\n}\n.pt-progress-steps li {\n  display: flex;\n  align-items: baseline;\n  gap: 7px;\n  padding: 4px 7px;\n  border-radius: 6px;\n  font-size: 12px;\n  line-height: 1.45;\n  color: var(--secondary-foreground);\n}\n.pt-progress-steps li[data-status=completed] { color: var(--muted-foreground); }\n.pt-progress-steps li[data-status=in_progress] {\n  background: var(--secondary);\n  color: var(--foreground);\n  font-weight: var(--agy-fw-medium, 500);\n}\n.pt-progress-steps li[data-status=in_progress] .pt-step-mark { color: var(--primary); }\n.pt-step-mark { flex: none; font-size: 11px; }\n\n/* Per-turn footer */\n.pt-turn-meta {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 10px;\n  padding: 5px 0;\n  color: var(--muted-foreground);\n  font-size: 11.5px;\n  font-variant-numeric: tabular-nums;\n}\n.pt-turn-time {\n  padding: 2px 6px;\n  margin-left: -6px;\n  border: 0;\n  border-radius: 6px;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n.pt-turn-time:hover {\n  background: var(--secondary);\n  color: var(--foreground);\n}\n.pt-tool-details {\n  display: grid;\n  flex-basis: 100%;\n  gap: 4px;\n  margin: 2px 0 0;\n  padding: 8px 11px;\n  border: 1px solid var(--border);\n  border-radius: 8px;\n  background: color-mix(in srgb, var(--secondary) 55%, var(--card));\n  list-style: none;\n}\n.pt-tool-details li {\n  display: flex;\n  justify-content: space-between;\n  gap: 12px;\n  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);\n  font-size: 11px;\n}\n.pt-branch button { border: 0; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 11px; cursor: pointer; }\n.pt-branch [role=alert] { color: var(--error); }\n\n/* AGY Titlebar QuickPopover */\n[data-conversation-header-corner]:has(> .pt-quick-host) {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n}\n.pt-quick-host { display: inline-flex; align-items: center; }\n.pt-qp-pop {\n  position: fixed;\n  z-index: 1200;\n  display: flex;\n  flex-direction: column;\n  width: min(820px, calc(100vw - 24px));\n  height: clamp(440px, 76vh, 680px);\n  max-height: calc(100vh - 80px);\n  padding: 0;\n  overflow: hidden;\n  animation: pt-popover-in 150ms cubic-bezier(.22, 1, .36, 1);\n}\n.pt-qp {\n  display: flex;\n  flex-direction: column;\n  flex: 1;\n  min-width: 0;\n  min-height: 0;\n  width: 100%;\n  height: 100%;\n  container: agy-qp / inline-size;\n  color: var(--foreground);\n  font-size: 13px;\n}\n.pt-qp-head {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px 10px;\n  padding: 10px 14px;\n  border-bottom: 1px solid var(--border);\n  background: color-mix(in srgb, var(--secondary) 24%, var(--card));\n  flex: none;\n  min-width: 0;\n}\n.pt-qp-brand {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  flex: none;\n}\n.pt-qp-title {\n  font-size: 14px;\n  font-weight: var(--agy-fw-semibold, 600);\n  line-height: 1.3;\n  letter-spacing: -.01em;\n  white-space: nowrap;\n}\n.pt-qp-tabs {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n  padding: 2px;\n  border: 1px solid var(--border);\n  border-radius: 9999px;\n  background: color-mix(in srgb, var(--secondary) 48%, var(--card));\n  max-width: 100%;\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n.pt-qp-tabs::-webkit-scrollbar { display: none; }\n.pt-qp-tab {\n  border: 0 !important;\n  border-radius: 9999px !important;\n  background: transparent !important;\n  color: var(--muted-foreground);\n  font: inherit;\n  font-size: 12px;\n  font-weight: var(--agy-fw-medium, 500);\n  line-height: 1;\n  padding: 6px 12px;\n  cursor: pointer;\n  white-space: nowrap;\n  transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease;\n}\n.pt-qp-tab:hover:not([aria-current=page]) { color: var(--foreground); }\n.pt-qp-tab[aria-current=page] {\n  background: var(--card) !important;\n  color: var(--foreground);\n  box-shadow: 0 1px 2px rgba(0, 0, 0, .12);\n}\n.pt-qp-actions {\n  display: inline-flex;\n  align-items: center;\n  gap: 3px;\n  flex: none;\n}\n.pt-qp-open {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 28px;\n  height: 28px;\n  padding: 0;\n  border: 0;\n  border-radius: 7px;\n  background: transparent;\n  color: var(--muted-foreground);\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n.pt-qp-open:hover { background: var(--secondary); color: var(--foreground); }\n.pt-qp-scroll {\n  display: flex;\n  flex-direction: column;\n  flex: 1;\n  min-height: 0;\n  overflow-y: auto;\n  overflow-x: hidden;\n  padding: 14px 16px;\n  gap: 14px;\n  background: var(--card);\n  scrollbar-gutter: stable;\n}\n.pt-qp-scroll-settings {\n  padding: 0;\n  overflow: hidden;\n  scrollbar-gutter: auto;\n}\n\n/* Sidebar project session limit extras */\n[data-pt-hidden] { display: none !important; }\n.pt-project-more,\n.pt-project-extra {\n  display: block;\n  width: 100%;\n  padding: 7px 12px;\n  border: 0;\n  border-radius: 6px;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font: inherit;\n  font-size: 12px;\n  text-align: left;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  overflow: hidden;\n  cursor: pointer;\n}\n.pt-project-extra { color: var(--dsw-alias-label-primary); }\n.pt-project-extra:hover,\n.pt-project-more:hover { background: #8881; }\n\n/* Responsive container queries */\n@container agy-qp (max-width: 640px) {\n  .pt-metrics, .pt-grid2 { grid-template-columns: 1fr; }\n  .pt-health-row { grid-template-columns: 96px minmax(0, 1fr) 38px; }\n  .pt-settings-search { flex: 1 1 100%; max-width: none; }\n}\n@container pt-page (max-width: 720px) {\n  .pt-header-wrap { padding: 14px 16px 10px; }\n  .pt-content { padding: 6px 16px 20px; }\n  .pt-settings-nav { padding: 2px 16px 10px; }\n  .pt-settings-search { flex: 1 1 100%; max-width: none; }\n  .pt-settings-panel { padding: 0 16px 20px; }\n  .pt-setting { padding-inline: 14px; }\n  .pt-setting-control { max-width: 54%; }\n  .pt-font-control { flex-wrap: wrap; justify-content: flex-end; }\n  .pt-bubble-head { align-items: flex-start; flex-direction: column; }\n  .pt-bubble-controls { justify-content: flex-start; margin-inline-start: 0; }\n  .pt-grid2 { grid-template-columns: 1fr; }\n}\n@container pt-page (max-width: 560px) {\n  .pt-metrics { grid-template-columns: 1fr; }\n  .pt-health-row { grid-template-columns: 96px minmax(0, 1fr) 38px; }\n  .pt-dist-card { grid-template-columns: 1fr; justify-items: center; }\n  .pt-dist-card-legend { width: 100%; }\n}\n@container pt-page (max-width: 520px) {\n  .pt-tabs.pt-settings-tabs {\n    display: grid;\n    grid-template-columns: repeat(3, minmax(0, 1fr));\n    width: 100%;\n    gap: 3px;\n    overflow: visible;\n    border-radius: 12px;\n  }\n  .pt-tabs.pt-settings-tabs .pt-tab {\n    min-width: 0;\n    min-height: 32px;\n    padding: 4px 6px;\n    border-radius: 9px !important;\n    white-space: normal;\n  }\n}\n@media (max-width: 640px) {\n  .pt-side-overview:not(.pt-overview-pinned) { display: none; }\n  .pt-monitor { max-height: 140px; overflow: auto; }\n}\n@container (max-width: 520px) {\n  .pt-composer-trigger { width: 28px; min-width: 28px; padding: 0; gap: 0; }\n  .pt-composer-label { display: none; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .pt-view-in,\n  .pt-spin,\n  .pt-composer-popover,\n  .pt-qp-pop,\n  .pt-modal-card,\n  .pt-dot-progress-fill,\n  .pt-ctx-seg,\n  .pt-ctx-row,\n  .pt-status-dot,\n  .pt-monitor-row i { animation: none; transition: none; }\n}\n";
+const UI_CSS = "/* Authentic AGY Powertools design system mapped onto DSH light + dark themes. */\n.pt-panel,\n.pt-popover-card,\n.pt-composer-stats,\n.pt-side-overview,\n.pt-progress,\n.pt-modal-backdrop,\n.pt-turn-meta,\n.pt-monitor {\n  --background: var(--dsw-alias-bg-base, #ffffff);\n  --card: #ffffff;\n  --secondary: #f3f4f6;\n  --border: #e5e7eb;\n  --border-subtle: #eef0f3;\n  --foreground: var(--dsw-alias-label-primary, #111827);\n  --secondary-foreground: #4b5563;\n  --muted-foreground: #6b7280;\n  --primary: #2563eb;\n  --switch-off: #d6dae1;\n  --success: #16a34a;\n  --warning: #d97706;\n  --error: #dc2626;\n  --pt-success-text: color-mix(in srgb, var(--success) 78%, var(--foreground));\n  --pt-error-text: color-mix(in srgb, var(--error) 78%, var(--foreground));\n  --pt-page-width: 880px;\n}\n\nbody[data-ds-dark-theme] .pt-panel,\nbody[data-ds-dark-theme] .pt-popover-card,\nbody[data-ds-dark-theme] .pt-composer-stats,\nbody[data-ds-dark-theme] .pt-side-overview,\nbody[data-ds-dark-theme] .pt-progress,\nbody[data-ds-dark-theme] .pt-modal-backdrop,\nbody[data-ds-dark-theme] .pt-turn-meta,\nbody[data-ds-dark-theme] .pt-monitor {\n  --background: var(--dsw-alias-bg-base, #141518);\n  --card: #1c1e23;\n  --secondary: rgba(255, 255, 255, .08);\n  --border: rgba(255, 255, 255, .1);\n  --border-subtle: rgba(255, 255, 255, .07);\n  --foreground: var(--dsw-alias-label-primary, #f3f4f6);\n  --secondary-foreground: #a1a8b5;\n  --muted-foreground: #8b93a2;\n  --primary: #3b82f6;\n  --switch-off: #374151;\n}\n\n.pt-panel,\n.pt-panel *,\n.pt-popover-card,\n.pt-popover-card *,\n.pt-composer-stats,\n.pt-composer-stats *,\n.pt-side-overview,\n.pt-side-overview *,\n.pt-progress,\n.pt-progress *,\n.pt-monitor,\n.pt-monitor * {\n  box-sizing: border-box;\n}\n\n@keyframes pt-view-in {\n  from { opacity: .6; transform: translateY(3px); }\n  to { opacity: 1; transform: none; }\n}\n@keyframes pt-spin {\n  from { transform: rotate(0deg); }\n  to { transform: rotate(360deg); }\n}\n.pt-view-in { animation: pt-view-in 160ms cubic-bezier(.22, 1, .36, 1); }\n.pt-spin { animation: pt-spin 420ms linear infinite; }\n\n/* Main AGY Powertools Page */\n.pt-panel {\n  display: grid;\n  grid-template-rows: auto minmax(0, 1fr);\n  width: 100%;\n  height: 100%;\n  min-width: 0;\n  min-height: 0;\n  overflow: clip;\n  background: var(--background);\n  color: var(--foreground);\n  font: inherit;\n  container: pt-page / inline-size;\n}\n.pt-panel button,\n.pt-panel input,\n.pt-panel select,\n.pt-panel textarea,\n.pt-qp-pop button,\n.pt-qp-pop input,\n.pt-qp-pop select,\n.pt-qp-pop textarea {\n  font: inherit;\n  color: inherit;\n}\n.pt-panel button,\n.pt-qp-pop button { cursor: pointer; }\n.pt-panel button:focus-visible,\n.pt-panel input:focus-visible,\n.pt-panel select:focus-visible,\n.pt-panel textarea:focus-visible,\n.pt-qp-pop button:focus-visible,\n.pt-qp-pop input:focus-visible,\n.pt-qp-pop select:focus-visible {\n  outline: 2px solid var(--primary);\n  outline-offset: -1px;\n}\n.pt-panel button:disabled,\n.pt-panel input:disabled,\n.pt-panel select:disabled,\n.pt-qp-pop button:disabled {\n  opacity: .42;\n  cursor: not-allowed;\n}\n\n.pt-header-wrap {\n  position: relative;\n  z-index: 20;\n  width: 100%;\n  padding: 18px 24px 12px;\n  background: var(--background);\n}\n.pt-header {\n  display: grid;\n  grid-template-columns: max-content minmax(0, 1fr);\n  align-items: center;\n  gap: 12px 20px;\n  width: 100%;\n  max-width: var(--pt-page-width);\n  margin-inline: auto;\n  min-width: 0;\n}\n.pt-header h1 {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  margin: 0;\n  font-size: 20px;\n  font-weight: var(--agy-fw-semibold, 600);\n  letter-spacing: -.025em;\n  line-height: 1.25;\n}\n.pt-heading-icon {\n  display: grid;\n  flex: none;\n  place-items: center;\n  width: 32px;\n  height: 32px;\n  border-radius: 8px;\n  background: color-mix(in srgb, var(--primary) 12%, var(--card));\n  color: var(--primary);\n}\n.pt-heading-icon svg { width: 17px; height: 17px; }\n.pt-toolbar {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 8px;\n  min-width: 0;\n}\n\n/* AGY Rounded Pill Tabs */\n.pt-tabs {\n  display: inline-flex;\n  align-items: center;\n  min-height: 32px;\n  max-width: 100%;\n  padding: 2px;\n  gap: 2px;\n  border: 1px solid var(--border);\n  border-radius: 9999px;\n  background: color-mix(in srgb, var(--secondary) 35%, transparent);\n  overflow-x: auto;\n  overflow-y: hidden;\n  scrollbar-width: none;\n  user-select: none;\n}\n.pt-tabs::-webkit-scrollbar { display: none; }\n.pt-seg-mini { min-height: 28px; }\n.pt-seg-mini .pt-tab { min-height: 22px; padding: 0 10px; font-size: 12px; }\n.pt-tab {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  min-height: 26px;\n  padding: 0 11px;\n  border: 0 !important;\n  border-radius: 9999px !important;\n  background: transparent !important;\n  color: var(--secondary-foreground);\n  font: inherit;\n  font-size: 13px;\n  font-weight: var(--agy-fw-normal, 400);\n  line-height: 1.25;\n  white-space: nowrap;\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n.pt-tab:hover:not([aria-current=page]) {\n  background: color-mix(in srgb, var(--foreground) 5%, transparent) !important;\n  color: var(--foreground);\n}\n.pt-tab[aria-current=page],\n.pt-tab[aria-selected=true] {\n  background: var(--secondary) !important;\n  color: var(--foreground);\n  font-weight: var(--agy-fw-medium, 500);\n}\n\n/* AGY Content & Settings Shell */\n.pt-content {\n  width: 100%;\n  min-height: 0;\n  padding: 4px 24px 28px;\n  overflow: auto;\n  scrollbar-gutter: stable;\n  background: var(--background);\n}\n.pt-body {\n  width: 100%;\n  max-width: var(--pt-page-width);\n  margin-inline: auto;\n  min-width: 0;\n}\n\n.pt-settings {\n  display: flex;\n  flex-direction: column;\n  flex: 1;\n  min-width: 0;\n  min-height: 0;\n  overflow: hidden;\n  background: var(--background);\n}\n.pt-settings-compact { background: var(--card); }\n.pt-settings-nav {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px 12px;\n  flex-wrap: wrap;\n  flex: none;\n  width: 100%;\n  max-width: calc(var(--pt-page-width) + 48px);\n  margin-inline: auto;\n  padding: 4px 24px 14px;\n}\n.pt-settings-nav-compact {\n  max-width: none;\n  padding: 12px 16px 10px;\n}\n\n/* AGY Pill Search Input */\n.pt-search {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  height: 34px;\n  min-height: 34px;\n  padding: 0 8px 0 12px;\n  border: 1px solid transparent;\n  border-radius: 9999px;\n  background: var(--secondary);\n  color: var(--muted-foreground);\n  font-size: 13px;\n  line-height: 1.35;\n  transition: border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;\n}\n.pt-settings-search {\n  flex: 0 1 220px;\n  min-width: 150px;\n  max-width: 230px;\n}\n.pt-search:focus-within {\n  border-color: var(--primary);\n  background: var(--card);\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 16%, transparent);\n}\n.pt-search > svg { width: 14px; height: 14px; flex: none; opacity: .7; }\n.pt-search input {\n  width: 100%;\n  min-width: 0;\n  padding: 0;\n  border: 0;\n  outline: 0;\n  background: transparent;\n  color: var(--foreground);\n  font: inherit;\n}\n.pt-search input::placeholder { color: var(--muted-foreground); }\n.pt-search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }\n.pt-settings-search-clear {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  width: 20px;\n  height: 20px;\n  padding: 0 !important;\n  border: 0 !important;\n  border-radius: 9999px !important;\n  background: transparent !important;\n  color: var(--muted-foreground);\n  font-size: 14px;\n  line-height: 1;\n}\n.pt-settings-search-clear:hover {\n  background: color-mix(in srgb, var(--foreground) 10%, transparent) !important;\n  color: var(--foreground);\n}\n\n/* AGY Settings Panel & Crisp 1px White Cards */\n.pt-settings-panel {\n  display: flex;\n  flex: 1;\n  flex-direction: column;\n  gap: 18px;\n  min-width: 0;\n  min-height: 0;\n  overflow: auto;\n  scrollbar-gutter: stable;\n  scroll-padding-top: 12px;\n  padding: 0 24px 28px;\n  background: var(--background);\n}\n.pt-settings-panel-compact {\n  padding: 0 16px 16px;\n  gap: 14px;\n  background: var(--card);\n}\n.pt-settings-panel > * {\n  flex: none;\n  width: 100%;\n  max-width: var(--pt-page-width);\n  margin-inline: auto;\n}\n.pt-settings-section { margin-block: 0; }\n.pt-settings-section h2,\n.pt-section-title {\n  margin: 0;\n  padding: 0 0 10px;\n  color: var(--foreground);\n  font-size: 14.5px;\n  font-weight: var(--agy-fw-semibold, 600);\n  line-height: 1.35;\n  letter-spacing: -.01em;\n}\n.pt-settings-section-bare h2 { display: none; }\n\n.pt-card {\n  min-width: 0;\n  overflow: hidden;\n  border: 1px solid var(--border);\n  border-radius: 12px;\n  background: var(--card);\n}\n.pt-card-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 14px 18px 10px;\n  flex-wrap: wrap;\n}\n.pt-card-title-group {\n  display: inline-flex;\n  align-items: baseline;\n  gap: 10px;\n  min-width: 0;\n  flex-wrap: wrap;\n}\n.pt-card-head h2 {\n  margin: 0;\n  font-size: 14px;\n  font-weight: var(--agy-fw-medium, 500);\n  line-height: 1.35;\n  color: var(--foreground);\n}\n\n.pt-setting {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  min-height: 60px;\n  padding: 0 20px;\n}\n.pt-setting + .pt-setting { border-top: 1px solid var(--border-subtle); }\n.pt-setting-main {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n  min-height: 60px;\n}\n.pt-setting-copy {\n  display: flex;\n  flex: 1;\n  flex-direction: column;\n  gap: 3px;\n  min-width: 0;\n  padding: 12px 0;\n}\n.pt-label {\n  margin: 0;\n  color: var(--foreground);\n  font-size: 14px;\n  font-weight: var(--agy-fw-medium, 500);\n  line-height: 1.4;\n}\n.pt-setting-description {\n  margin: 0;\n  color: var(--muted-foreground);\n  font-size: 12px;\n  font-weight: var(--agy-fw-normal, 400);\n  line-height: 1.45;\n}\n.pt-muted {\n  color: var(--muted-foreground);\n  font-size: 12px;\n  font-weight: var(--agy-fw-normal, 400);\n  line-height: 1.45;\n}\n.pt-setting-control {\n  display: flex;\n  flex: none;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 8px;\n  max-width: 54%;\n  min-width: 0;\n}\n.pt-setting-control > .pt-field { max-width: 220px; }\n\n/* AGY About Row */\n.pt-about-head {\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n  flex-wrap: wrap;\n}\n.pt-about-link {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  color: var(--muted-foreground);\n  transition: color 120ms ease;\n}\n.pt-about-link:hover { color: var(--primary); }\n.pt-about-ver {\n  display: inline-flex;\n  align-items: center;\n  height: 20px;\n  padding: 0 7px;\n  border-radius: 9999px;\n  border: 1px solid var(--border);\n  background: var(--secondary);\n  color: var(--muted-foreground);\n  font-size: 11.5px;\n  font-weight: var(--agy-fw-medium, 500);\n  font-variant-numeric: tabular-nums;\n}\n.pt-about-btn {\n  min-height: 30px;\n  padding: 0 12px;\n  border: 1px solid var(--border);\n  border-radius: 9999px;\n  background: var(--secondary);\n  color: var(--foreground);\n  font-size: 12.5px;\n  font-weight: var(--agy-fw-medium, 500);\n  transition: background-color 120ms ease, border-color 120ms ease;\n}\n.pt-about-btn:hover {\n  background: color-mix(in srgb, var(--foreground) 7%, var(--secondary));\n}\n\n/* AGY Ultra-Clean Ghost-Bordered Pill Dropdowns + Modern Floating Select Menu */\n.pt-field {\n  display: inline-flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 7px;\n  min-width: 0;\n  height: 32px;\n  min-height: 32px;\n  max-width: 100%;\n  padding: 0 11px 0 12px;\n  border: 1px solid var(--border);\n  border-radius: 9999px;\n  background: color-mix(in srgb, var(--secondary) 45%, var(--card));\n  color: var(--foreground);\n  font-size: 13px;\n  font-weight: var(--agy-fw-normal, 400);\n  line-height: 1.3;\n  cursor: pointer;\n  transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;\n}\n.pt-field-muted { color: var(--muted-foreground); }\n.pt-field:hover:not(:disabled),\n.pt-field[aria-expanded=true] {\n  background: var(--secondary);\n  border-color: color-mix(in srgb, var(--foreground) 16%, var(--border));\n  color: var(--foreground);\n}\n.pt-field[aria-expanded=true] {\n  border-color: color-mix(in srgb, var(--primary) 55%, var(--border));\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 14%, transparent);\n}\n.pt-field > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.pt-field-chevron {\n  flex: none;\n  color: var(--muted-foreground);\n  transition: transform 150ms cubic-bezier(.22, 1, .36, 1), color 120ms ease;\n}\n.pt-field[aria-expanded=true] .pt-select-chevron {\n  transform: rotate(180deg);\n  color: var(--primary);\n}\n.pt-font-trigger { gap: 6px; padding: 0 10px 0 12px; }\n.pt-select-trigger { min-width: 96px; text-align: left; }\n.pt-select-value { flex: 1; min-width: 0; text-align: left; }\n\n@keyframes pt-menu-in {\n  from { opacity: 0; transform: translateY(-4px) scale(.98); }\n  to { opacity: 1; transform: translateY(0) scale(1); }\n}\n@keyframes pt-menu-in-up {\n  from { opacity: 0; transform: translateY(4px) scale(.98); }\n  to { opacity: 1; transform: translateY(0) scale(1); }\n}\n.pt-select-menu {\n  position: fixed;\n  z-index: 10010;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  padding: 5px;\n  overflow-y: auto;\n  max-width: min(320px, calc(100vw - 16px));\n  border-radius: 12px;\n  animation: pt-menu-in 130ms cubic-bezier(.22, 1, .36, 1);\n  transform-origin: top center;\n}\n.pt-select-menu[data-placement=top] {\n  animation-name: pt-menu-in-up;\n  transform-origin: bottom center;\n}\n.pt-select-option {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  width: 100%;\n  min-height: 32px;\n  padding: 6px 10px;\n  border: 0 !important;\n  border-radius: 8px !important;\n  background: transparent !important;\n  color: var(--foreground);\n  font: inherit;\n  font-size: 13px;\n  line-height: 1.35;\n  text-align: left;\n  cursor: pointer;\n  transition: background-color 100ms ease, color 100ms ease;\n}\n.pt-select-option:hover,\n.pt-select-option:focus-visible {\n  background: var(--secondary) !important;\n  outline: none;\n}\n.pt-select-option[aria-selected=true] {\n  background: color-mix(in srgb, var(--primary) 10%, transparent) !important;\n  color: var(--primary);\n  font-weight: var(--agy-fw-medium, 500);\n}\n.pt-select-option-label {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.pt-select-check {\n  flex: none;\n  color: var(--primary);\n}\n\n/* AGY Toggle Switch */\n.pt-switch {\n  position: relative;\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  width: 40px;\n  height: 22px;\n  padding: 2px !important;\n  border: 0 !important;\n  border-radius: 9999px !important;\n  background: var(--switch-off) !important;\n  transition: background-color 140ms ease;\n}\n.pt-switch span {\n  width: 18px;\n  height: 18px;\n  border-radius: 50%;\n  background: #ffffff;\n  box-shadow: 0 1px 2.5px rgba(0, 0, 0, .18);\n  transition: transform 160ms cubic-bezier(.22, 1, .36, 1);\n}\n.pt-switch[aria-checked=true] { background: var(--primary) !important; }\n.pt-switch[aria-checked=true] span { transform: translateX(18px); }\n\n/* Overview Filter Bar */\n.pt-filter-bar {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n.pt-filter-pill {\n  height: 30px !important;\n  min-height: 30px !important;\n  font-size: 12.5px !important;\n  min-width: 88px !important;\n}\n.pt-filter-chip-action {\n  height: 28px;\n  padding: 0 10px;\n  border: 1px solid var(--border);\n  border-radius: 9999px;\n  background: transparent;\n  color: var(--muted-foreground);\n  font-size: 12px;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n.pt-filter-chip-action:hover { background: var(--secondary); color: var(--foreground); }\n.pt-filter-summary {\n  margin-left: 4px;\n  font-variant-numeric: tabular-nums;\n}\n\n/* AGY Overview Dashboard: 3-column KPI cards with Mini Sparklines */\n.pt-dashboard {\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n}\n.pt-metrics {\n  display: grid;\n  grid-template-columns: repeat(3, minmax(0, 1fr));\n  gap: 14px;\n}\n.pt-card.pt-metric {\n  display: flex;\n  flex-direction: column;\n  gap: 7px;\n  padding: 15px 16px 12px;\n}\n.pt-card.pt-metric:first-child {\n  background: linear-gradient(155deg, color-mix(in srgb, var(--primary) 5%, var(--card)), var(--card) 68%);\n}\n.pt-metric-label {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  min-width: 0;\n}\n.pt-metric-icon {\n  display: grid;\n  place-items: center;\n  flex: none;\n  width: 28px;\n  height: 28px;\n  border-radius: 8px;\n  color: var(--primary);\n  background: color-mix(in srgb, var(--primary) 11%, var(--card));\n}\n.pt-value {\n  font-size: 26px;\n  line-height: 1.2;\n  font-weight: var(--agy-fw-semibold, 600);\n  letter-spacing: -.02em;\n  color: var(--foreground);\n  font-variant-numeric: tabular-nums;\n}\n.pt-metric-sub { font-variant-numeric: tabular-nums; min-height: 18px; }\n.pt-spark {\n  width: 100%;\n  height: 32px;\n  margin-top: auto;\n  padding-top: 4px;\n  display: block;\n}\n.pt-metric-counts {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 4px 10px;\n}\n.pt-metric-stack {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n.pt-kpi-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n}\n.pt-kpi-chip i {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  background: var(--muted-foreground);\n}\n.pt-kpi-chip[data-tone=running] { color: var(--primary); font-weight: var(--agy-fw-medium, 500); }\n.pt-kpi-chip[data-tone=running] i { background: var(--primary); }\n.pt-kpi-chip[data-tone=warn] { color: var(--warning); font-weight: var(--agy-fw-medium, 500); }\n.pt-kpi-chip[data-tone=warn] i { background: var(--warning); }\n.pt-kpi-chip[data-tone=ok] { color: var(--pt-success-text); font-weight: var(--agy-fw-medium, 500); }\n.pt-kpi-chip[data-tone=ok] i { background: var(--success); }\n.pt-kpi-hit { color: var(--pt-success-text); font-weight: var(--agy-fw-medium, 500); }\n\n/* Model Performance & Usage Comparison */\n.pt-model-list {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  padding: 2px 12px 14px;\n}\n.pt-model-perf-row {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  width: 100%;\n  padding: 8px 10px;\n  border: 0 !important;\n  border-radius: 9px !important;\n  background: transparent !important;\n  text-align: left;\n  cursor: pointer;\n  transition: background-color 120ms ease;\n}\n.pt-model-perf-row:hover { background: var(--secondary) !important; }\n.pt-model-perf-row[data-selected=true] {\n  background: color-mix(in srgb, var(--primary) 9%, transparent) !important;\n  box-shadow: inset 3px 0 0 var(--primary);\n}\n.pt-model-perf-top {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  min-width: 0;\n  flex-wrap: wrap;\n}\n.pt-model-perf-metrics {\n  display: inline-flex;\n  align-items: center;\n  gap: 10px;\n  flex-wrap: wrap;\n  font-size: 12px;\n  font-variant-numeric: tabular-nums;\n}\n.pt-model-pill {\n  display: inline-flex;\n  align-items: center;\n  height: 20px;\n  padding: 0 7px;\n  border-radius: 9999px;\n  background: var(--secondary);\n  color: var(--secondary-foreground);\n  font-size: 11px;\n  font-weight: var(--agy-fw-medium, 500);\n}\n.pt-model-pill-speed {\n  background: color-mix(in srgb, var(--primary) 11%, transparent);\n  color: var(--primary);\n}\n.pt-model-tok {\n  min-width: 52px;\n  text-align: right;\n  font-size: 12.5px;\n  font-weight: var(--agy-fw-semibold, 600);\n  color: var(--foreground);\n}\n.pt-model-bar-track {\n  width: 100%;\n  height: 5px;\n  border-radius: 9999px;\n  background: color-mix(in srgb, var(--secondary) 92%, var(--border));\n  overflow: hidden;\n}\n.pt-model-bar-fill {\n  height: 100%;\n  border-radius: 9999px;\n  transition: width 240ms cubic-bezier(.22, 1, .36, 1);\n}\n\n/* 2-Column Interactive Donut Distribution Cards */\n.pt-grid2 {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 14px;\n}\n.pt-dist-card {\n  display: grid;\n  grid-template-columns: 128px minmax(0, 1fr);\n  align-items: center;\n  gap: 16px;\n  padding: 4px 18px 18px;\n  min-width: 0;\n}\n.pt-donut {\n  position: relative;\n  width: 128px;\n  max-width: 100%;\n  aspect-ratio: 1;\n}\n.pt-donut svg { width: 100%; height: 100%; display: block; }\n.pt-donut-track { stroke: color-mix(in srgb, var(--muted-foreground) 16%, transparent); }\n.pt-donut-segment {\n  stroke: var(--pt-chart);\n  transition: opacity 130ms ease, stroke-width 130ms ease;\n}\n.pt-donut-segment[data-clickable=true] { cursor: pointer; }\n.pt-donut-segment[data-dim=true] { opacity: .26; }\n.pt-donut-total {\n  position: absolute;\n  inset: 0;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: 2px;\n  pointer-events: none;\n}\n.pt-donut-total strong {\n  font-size: 17px;\n  line-height: 1.2;\n  font-weight: var(--agy-fw-semibold, 600);\n  letter-spacing: -.02em;\n  color: var(--foreground);\n  font-variant-numeric: tabular-nums;\n}\n.pt-donut-total .pt-muted { font-size: 11px; }\n.pt-dist-card-legend {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  min-width: 0;\n}\n.pt-dist-card-row {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) max-content 44px;\n  align-items: center;\n  column-gap: 8px;\n  width: 100%;\n  padding: 4px 6px;\n  margin: 0 -6px;\n  border: 0 !important;\n  border-radius: 6px !important;\n  background: transparent !important;\n  font-size: 12px;\n  text-align: left;\n  font-variant-numeric: tabular-nums;\n  transition: background-color 120ms ease, opacity 120ms ease;\n}\n.pt-dist-card-row:hover { background: var(--secondary) !important; }\n.pt-dist-card-row[data-selected=true] { background: color-mix(in srgb, var(--primary) 10%, transparent) !important; }\n.pt-dist-card-row[data-dim=true] { opacity: .4; }\n.pt-distribution-model {\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n}\n.pt-distribution-model .pt-label {\n  font-size: 12px;\n  font-weight: var(--agy-fw-normal, 400);\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.pt-donut-dot {\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  flex: none;\n}\n.pt-dist-val {\n  text-align: right;\n  color: var(--foreground);\n  font-weight: var(--agy-fw-medium, 500);\n  white-space: nowrap;\n}\n.pt-dist-card-share {\n  text-align: right;\n  font-size: 11px;\n  color: var(--muted-foreground);\n  white-space: nowrap;\n}\n\n/* Recent & Running Sessions List */\n.pt-recent-list {\n  display: flex;\n  flex-direction: column;\n  padding: 0 8px 8px;\n}\n.pt-recent-row {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  width: 100%;\n  padding: 8px 10px;\n  border: 0 !important;\n  border-radius: 8px !important;\n  background: transparent !important;\n  color: var(--foreground);\n  font: inherit;\n  font-size: 12.5px;\n  text-align: left;\n  cursor: pointer;\n  transition: background-color 120ms ease;\n}\n.pt-recent-row:hover:not(:disabled) { background: var(--secondary) !important; }\n.pt-recent-row[data-archived=true] { opacity: .74; cursor: default; }\n.pt-recent-row[data-current=true] {\n  background: color-mix(in srgb, var(--primary) 8%, transparent) !important;\n}\n.pt-recent-title {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-weight: var(--agy-fw-medium, 500);\n}\n.pt-recent-tag {\n  flex: none;\n  max-width: 124px;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  padding: 2px 7px;\n  border-radius: 6px;\n  background: var(--secondary);\n  color: var(--secondary-foreground);\n  font-size: 11px;\n}\n.pt-recent-model {\n  max-width: 148px;\n  background: color-mix(in srgb, var(--primary) 9%, transparent);\n  color: var(--primary);\n}\n.pt-ctx-pill {\n  flex: none;\n  padding: 1px 6px;\n  border-radius: 9999px;\n  background: var(--secondary);\n  color: var(--secondary-foreground);\n  font-size: 10.5px;\n  font-weight: var(--agy-fw-medium, 500);\n  font-variant-numeric: tabular-nums;\n}\n.pt-ctx-pill[data-tone=warn] {\n  background: color-mix(in srgb, var(--warning) 15%, transparent);\n  color: var(--warning);\n}\n.pt-ctx-pill[data-tone=error] {\n  background: color-mix(in srgb, var(--error) 14%, transparent);\n  color: var(--pt-error-text);\n}\n.pt-recent-tok {\n  flex: none;\n  font-size: 11.5px;\n  color: var(--muted-foreground);\n  font-variant-numeric: tabular-nums;\n}\n.pt-recent-time {\n  flex: none;\n  font-size: 11px;\n  color: var(--muted-foreground);\n  white-space: nowrap;\n}\n\n@keyframes pt-pulse {\n  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 45%, transparent); }\n  65% { box-shadow: 0 0 0 4px transparent; }\n}\n.pt-status-dot {\n  width: 6px;\n  height: 6px;\n  flex: none;\n  border-radius: 50%;\n  background: var(--switch-off);\n}\n.pt-status-dot[data-state=running] {\n  background: var(--primary);\n  animation: pt-pulse 1.8s ease-in-out infinite;\n}\n.pt-status-dot[data-state=warn] { background: var(--warning); }\n.pt-status-dot[data-state=unread] { background: var(--success); }\n\n.pt-badge {\n  flex: none;\n  padding: 2px 7px;\n  border-radius: 9999px;\n  font-size: 10.5px;\n  font-weight: var(--agy-fw-medium, 500);\n  line-height: 1.3;\n  white-space: nowrap;\n}\n.pt-badge[data-tone=running] {\n  background: color-mix(in srgb, var(--primary) 12%, transparent);\n  color: var(--primary);\n}\n.pt-badge[data-tone=warn] {\n  background: color-mix(in srgb, var(--warning) 15%, transparent);\n  color: var(--warning);\n}\n.pt-badge[data-tone=ok] {\n  background: color-mix(in srgb, var(--success) 13%, transparent);\n  color: var(--pt-success-text);\n}\n.pt-badge[data-tone=muted] {\n  background: var(--secondary);\n  color: var(--muted-foreground);\n}\n\n/* Custom CSS Editor */\n.pt-setting[data-setting=customCssEnabled] { align-items: stretch; }\n.pt-setting[data-setting=customCssEnabled] .pt-setting-main { align-items: center; }\n.pt-setting[data-setting=customCssEnabled] .pt-setting-control { max-width: none; }\n.pt-css-actions,\n.pt-css-bar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n.pt-css-path {\n  flex: 1 1 200px;\n  max-width: 100%;\n  overflow: hidden;\n  padding: 3px 8px;\n  border: 1px solid var(--border);\n  border-radius: 6px;\n  background: var(--card);\n  color: var(--muted-foreground);\n  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);\n  font-size: 11.5px;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.pt-css-editor {\n  width: 100%;\n  min-height: 148px;\n  max-height: 360px;\n  resize: vertical;\n  padding: 10px 12px;\n  border: 1px solid var(--border);\n  border-radius: 8px;\n  background: var(--card);\n  color: var(--foreground);\n  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace) !important;\n  font-size: 12px;\n  line-height: 1.5;\n  tab-size: 2;\n  outline: 0;\n}\n.pt-css-editor:focus {\n  border-color: var(--primary);\n  box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 24%, transparent);\n}\n.pt-css-btns { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }\n.pt-css-btns button,\n.pt-css-actions > button,\n.pt-footer > button,\n.pt-modal-actions button {\n  min-height: 30px;\n  padding: 4px 12px;\n  border: 1px solid var(--border);\n  border-radius: 8px;\n  background: var(--card);\n  color: var(--foreground);\n  font-size: 12.5px;\n  font-weight: var(--agy-fw-medium, 500);\n  transition: background-color 120ms ease, border-color 120ms ease;\n}\n.pt-css-btns button:hover,\n.pt-css-actions > button:hover,\n.pt-footer > button:hover,\n.pt-modal-actions button:hover {\n  background: var(--secondary);\n}\n.pt-css-hint { color: var(--muted-foreground); font-size: 12px; line-height: 1.5; }\n.pt-proxy-cand-tag {\n  padding: 0 6px;\n  border-radius: 4px;\n  background: var(--secondary);\n  color: var(--muted-foreground);\n  font-size: 11px;\n  line-height: 18px;\n  font-variant-numeric: tabular-nums;\n}\n\n/* Nested setting rows & AGY Bubble Color Panel */\n.pt-nested {\n  display: flex;\n  flex-direction: column;\n  margin: 0 -20px;\n  padding: 2px 20px 6px;\n  border-top: 1px solid var(--border-subtle);\n  background: color-mix(in srgb, var(--secondary) 32%, var(--card));\n}\n.pt-subrow {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  min-height: 50px;\n  padding: 8px 0;\n}\n.pt-subrow + .pt-subrow { border-top: 1px solid var(--border-subtle); }\n.pt-bubble-meta {\n  display: flex;\n  flex: 1 1 220px;\n  flex-direction: column;\n  gap: 3px;\n  min-width: 0;\n}\n.pt-bubble-title {\n  color: var(--foreground);\n  font-size: 13px;\n  font-weight: var(--agy-fw-medium, 500);\n  line-height: 1.45;\n}\n.pt-bubble-panel {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  margin: 0 -20px;\n  padding: 13px 20px 15px;\n  border-top: 1px solid var(--border-subtle);\n  background: color-mix(in srgb, var(--secondary) 28%, var(--card));\n}\n.pt-bubble-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px 14px;\n  flex-wrap: wrap;\n}\n.pt-bubble-controls {\n  display: inline-flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 6px;\n  flex-wrap: wrap;\n  margin-inline-start: auto;\n}\n.pt-bubble-divider { width: 1px; height: 16px; flex: none; background: var(--border); }\n.pt-bubble-pill {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  gap: 5.5px;\n  height: 26px;\n  padding: 0 9px;\n  border: 1px solid var(--border);\n  border-radius: 9999px;\n  background: var(--card);\n  color: var(--secondary-foreground);\n  font-size: 12px;\n  line-height: 1;\n  white-space: nowrap;\n  cursor: pointer;\n  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease, box-shadow 120ms ease;\n}\n.pt-bubble-pill:hover { background: var(--secondary); color: var(--foreground); }\n.pt-bubble-pill[aria-pressed=true] {\n  border-color: color-mix(in srgb, var(--primary) 68%, var(--border));\n  background: color-mix(in srgb, var(--primary) 12%, var(--card));\n  color: var(--foreground);\n  box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 16%, transparent);\n}\n.pt-bubble-pill input[type=color] {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  padding: 0;\n  border: 0;\n  opacity: 0;\n  cursor: pointer;\n}\n.pt-bubble-dot {\n  width: 10px;\n  height: 10px;\n  flex: none;\n  border-radius: 9999px;\n  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 18%, transparent);\n}\n.pt-bubble-swatches { display: inline-flex; align-items: center; gap: 7px; height: 26px; }\n.pt-bubble-swatch {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 20px;\n  height: 20px;\n  padding: 0 !important;\n  border: 1px solid color-mix(in srgb, var(--foreground) 18%, transparent) !important;\n  border-radius: 9999px !important;\n  background: var(--pt-swatch) !important;\n  color: #ffffff;\n  transition: box-shadow 120ms ease;\n}\n.pt-bubble-swatch[aria-pressed=true] {\n  box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--primary);\n}\n.pt-bubble-strength-row {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding-top: 2px;\n}\n.pt-bubble-strength-label {\n  color: var(--foreground);\n  font-size: 13px;\n  white-space: nowrap;\n  flex: none;\n}\n.pt-bubble-range {\n  flex: 1;\n  min-width: 120px;\n  height: 6px;\n  appearance: none;\n  -webkit-appearance: none;\n  border-radius: 9999px;\n  outline: none;\n  cursor: pointer;\n  background: var(--secondary);\n}\n.pt-bubble-range::-webkit-slider-thumb {\n  -webkit-appearance: none;\n  appearance: none;\n  width: 15px;\n  height: 15px;\n  border-radius: 9999px;\n  background: var(--background);\n  border: 2px solid var(--primary);\n  box-shadow: 0 1px 3px rgba(0, 0, 0, .2);\n  cursor: pointer;\n  transition: transform 120ms ease;\n}\n.pt-bubble-range::-webkit-slider-thumb:hover { transform: scale(1.12); }\n.pt-bubble-strength-val {\n  min-width: 56px;\n  text-align: right;\n  font-size: 12px;\n  font-variant-numeric: tabular-nums;\n  color: var(--foreground);\n}\n.pt-bubble-stage {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 14px 16px;\n  border: 1px solid var(--border);\n  border-radius: 10px;\n  background: var(--card);\n}\n.pt-bubble-preview {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  max-width: 100%;\n  padding: 7px 14px;\n  border: 1px solid color-mix(in srgb, var(--pt-preview-tint) var(--pt-preview-border), var(--border));\n  border-radius: 18px;\n  background: color-mix(in srgb, var(--pt-preview-tint) var(--pt-preview-bg), var(--card));\n  color: var(--foreground);\n  font-size: 13px;\n  line-height: 1.4;\n}\n\n/* Font picker & modal dialogs */\n.pt-font-control {\n  position: relative;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  min-width: 0;\n}\n.pt-font-control > .pt-field:first-child {\n  max-width: 168px;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.pt-font-control > .pt-field:last-child { min-width: 96px; }\n\n.pt-popover-card {\n  border: 1px solid var(--border);\n  border-radius: 12px;\n  background: var(--card);\n  color: var(--foreground);\n  box-shadow: 0 12px 32px rgba(0, 0, 0, .12), 0 2px 8px rgba(0, 0, 0, .06);\n}\nbody[data-ds-dark-theme] .pt-popover-card {\n  box-shadow: 0 18px 44px rgba(0, 0, 0, .5), 0 4px 12px rgba(0, 0, 0, .28);\n}\n.pt-font-popup {\n  position: fixed;\n  z-index: 10010;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  width: 340px;\n  max-width: calc(100vw - 16px);\n  max-height: min(400px, calc(100vh - 24px));\n  padding: 12px;\n  animation: pt-menu-in 130ms cubic-bezier(.22, 1, .36, 1);\n  transform-origin: top right;\n}\n.pt-font-popup[data-placement=top] {\n  animation-name: pt-menu-in-up;\n  transform-origin: bottom right;\n}\n.pt-font-popup > .pt-acct-input {\n  width: 100%;\n  height: 36px;\n  padding: 0 12px;\n  border: 1px solid var(--border);\n  border-radius: 8px;\n  background: var(--background);\n  color: var(--foreground);\n  font-size: 13px;\n}\n.pt-font-popup > .pt-acct-input:focus {\n  border-color: var(--primary);\n  outline: none;\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 18%, transparent);\n}\n.pt-font-options {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  max-height: 240px;\n  min-height: 40px;\n  overflow-y: auto;\n  margin-top: 2px;\n}\n.pt-font-option-main {\n  display: inline-flex;\n  align-items: baseline;\n  gap: 8px;\n  min-width: 0;\n  overflow: hidden;\n}\n.pt-font-option-main > span:first-child {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.pt-font-alias {\n  color: var(--muted-foreground);\n  font-size: 11.5px;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.pt-font-option {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  flex: none;\n  width: 100%;\n  padding: 7px 9px;\n  border: 0 !important;\n  border-radius: 6px !important;\n  background: transparent !important;\n  color: var(--foreground);\n  font-size: 13px;\n  text-align: left;\n  cursor: pointer;\n}\n.pt-font-option:hover,\n.pt-font-option:focus-visible,\n.pt-font-option[aria-selected=true] {\n  background: var(--secondary) !important;\n}\n.pt-font-option[aria-selected=true] {\n  color: var(--primary);\n  font-weight: var(--agy-fw-medium, 500);\n}\n\n.pt-error {\n  margin: 0 auto 12px;\n  padding: 9px 12px;\n  border: 1px solid color-mix(in srgb, var(--error) 30%, var(--border));\n  border-radius: 8px;\n  background: color-mix(in srgb, var(--error) 8%, var(--card));\n  color: var(--pt-error-text);\n  font-size: 12px;\n}\n.pt-empty {\n  padding: 28px 18px;\n  text-align: center;\n  color: var(--muted-foreground);\n  font-size: 13px;\n}\n.pt-footer {\n  display: flex;\n  flex: none;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 12px;\n  padding: 2px 0 4px;\n}\n@keyframes pt-modal-in {\n  from { opacity: 0; transform: scale(.97); }\n  to { opacity: 1; transform: scale(1); }\n}\n.pt-modal-backdrop {\n  position: fixed;\n  z-index: 10020;\n  inset: 0;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 16px;\n  background: rgba(0, 0, 0, .42);\n}\n.pt-modal-card {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  width: min(420px, 100%);\n  padding: 20px;\n  border: 1px solid var(--border);\n  border-radius: 12px;\n  background: var(--background);\n  color: var(--foreground);\n  box-shadow: 0 12px 32px rgba(0, 0, 0, .2);\n  animation: pt-modal-in 150ms cubic-bezier(.22, 1, .36, 1);\n}\n.pt-modal-card h2 { margin: 0; font-size: 15.5px; font-weight: var(--agy-fw-semibold, 600); }\n.pt-modal-card p { margin: 0; }\n.pt-modal-actions {\n  display: flex;\n  justify-content: flex-end;\n  gap: 8px;\n  margin-top: 4px;\n}\n.pt-modal-actions .pt-primary-button {\n  border-color: var(--primary);\n  background: var(--primary);\n  color: #ffffff;\n}\n.pt-modal-actions .pt-primary-button:hover {\n  background: color-mix(in srgb, var(--primary) 88%, #000);\n}\n\n/* Header icon button & Sidebar Running Monitor */\n.pt-icon-button {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 28px;\n  height: 28px;\n  padding: 0;\n  border: 0;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n.pt-icon-button:hover,\n.pt-icon-button[aria-expanded=true] {\n  background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, .06));\n  color: var(--dsw-alias-label-primary);\n}\n.pt-icon-button svg { width: 16px; height: 16px; }\n\n.pt-monitor {\n  margin: 4px 8px 8px;\n  padding: 6px;\n  border-radius: 10px;\n  border: 1px solid var(--border);\n  background: var(--card);\n  font-size: 12px;\n}\n.pt-monitor-heading {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 2px 6px 6px;\n  color: var(--muted-foreground);\n  font-size: 11px;\n  font-weight: var(--agy-fw-medium, 500);\n}\n.pt-monitor-heading span {\n  padding: 1px 6px;\n  border-radius: 9999px;\n  background: color-mix(in srgb, var(--primary) 12%, transparent);\n  color: var(--primary);\n  font-size: 10.5px;\n  font-variant-numeric: tabular-nums;\n}\n.pt-monitor-row { display: flex; align-items: center; gap: 2px; }\n.pt-monitor-row button {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n  padding: 5px 7px;\n  border: 0;\n  border-radius: 7px;\n  background: transparent;\n  color: var(--foreground);\n  font: inherit;\n  text-align: left;\n  cursor: pointer;\n  transition: background-color 120ms ease;\n}\n.pt-monitor-row button:first-child { flex: 1; }\n.pt-monitor-row button:hover { background: var(--secondary); }\n.pt-monitor-row small {\n  padding: 1px 6px;\n  border-radius: 9999px;\n  background: var(--secondary);\n  color: var(--muted-foreground);\n  font-size: 10px;\n  white-space: nowrap;\n}\n.pt-monitor-row i {\n  width: 6px;\n  height: 6px;\n  flex-shrink: 0;\n  border-radius: 50%;\n  background: var(--success);\n}\n.pt-monitor-row i[data-active=true] {\n  background: var(--primary);\n  animation: pt-pulse 1.8s ease-in-out infinite;\n}\n.pt-monitor-row i[data-pending=true] {\n  background: var(--warning);\n  animation: none;\n}\n.pt-ellipsis { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.pt-monitor-host:empty { display: none; }\n\n/* AGY Composer Inline Context & Speed Pills + Pure White Popovers */\n[data-phase=hero] .pt-composer-stats { display: none !important; }\n.pt-composer-stats {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n  flex: none;\n  min-width: 0;\n}\n.pt-composer-trigger {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 5px;\n  height: 28px;\n  padding: 0 7px;\n  border: 0;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--secondary-foreground);\n  font: inherit;\n  font-size: 13px;\n  font-weight: var(--agy-fw-normal, 400);\n  line-height: 1;\n  font-variant-numeric: tabular-nums;\n  white-space: nowrap;\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n.pt-composer-trigger-icon {\n  width: 28px;\n  min-width: 28px;\n  padding: 0;\n  gap: 0;\n}\n.pt-composer-trigger:hover,\n.pt-composer-trigger[data-open=true] {\n  background: var(--secondary);\n}\n.pt-composer-stats[data-tone=muted] .pt-composer-trigger:hover,\n.pt-composer-stats[data-tone=muted] .pt-composer-trigger[data-open=true] {\n  color: var(--foreground);\n}\n.pt-composer-stats[data-compact=true] .pt-composer-trigger {\n  width: 28px;\n  min-width: 28px;\n  padding: 0;\n  gap: 0;\n}\n.pt-composer-label {\n  font-size: 13px;\n  line-height: 1;\n  font-variant-numeric: tabular-nums;\n}\n.pt-ring-svg { display: block; flex: none; transform: rotate(-90deg); }\n.pt-dial-svg { display: block; flex: none; }\n\n@keyframes pt-popover-in {\n  from { opacity: 0; transform: translateY(4px) scale(.985); }\n  to { opacity: 1; transform: translateY(0) scale(1); }\n}\n.pt-composer-popover {\n  position: fixed;\n  z-index: 1200;\n  max-width: calc(100vw - 24px);\n  max-height: min(80vh, 560px);\n  overflow-y: auto;\n  padding: 14px 16px;\n  border-radius: 14px;\n  background: var(--card);\n  font-size: 12px;\n  line-height: 1.45;\n  animation: pt-popover-in 150ms cubic-bezier(.22, 1, .36, 1);\n}\n.pt-pop-kicker {\n  font-size: 12px;\n  font-weight: var(--agy-fw-medium, 500);\n  color: var(--muted-foreground);\n  margin-bottom: 6px;\n}\n.pt-pop-sep {\n  height: 1px;\n  margin: 8px 0;\n  background: var(--border);\n}\n\n/* Context breakdown card */\n.pt-ctx-body { display: flex; flex-direction: column; }\n.pt-ctx-headline {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  gap: 12px;\n  margin-bottom: 8px;\n  font-variant-numeric: tabular-nums;\n}\n.pt-ctx-used { font-size: 14.5px; font-weight: var(--agy-fw-semibold, 600); color: var(--foreground); }\n.pt-ctx-cap { font-size: 12px; color: var(--muted-foreground); white-space: nowrap; }\n.pt-ctx-bar {\n  display: flex;\n  height: 6px;\n  gap: 1px;\n  border-radius: 9999px;\n  overflow: hidden;\n  background: var(--secondary);\n  margin-bottom: 8px;\n}\n.pt-ctx-seg {\n  height: 100%;\n  transition: opacity 140ms ease, filter 140ms ease;\n  cursor: pointer;\n}\n.pt-ctx-seg[data-active=true] { filter: brightness(1.1); }\n.pt-ctx-seg[data-dimmed=true] { opacity: .32; }\n.pt-ctx-rows { display: flex; flex-direction: column; gap: 1px; }\n.pt-ctx-row {\n  display: flex;\n  align-items: center;\n  gap: 9px;\n  padding: 4px 6px;\n  margin-inline: -6px;\n  border-radius: 6px;\n  font-size: 12px;\n  font-variant-numeric: tabular-nums;\n  transition: background-color 120ms ease, opacity 140ms ease;\n}\n.pt-ctx-row:hover,\n.pt-ctx-row[data-active=true] {\n  background: var(--secondary);\n}\n.pt-ctx-row[data-dimmed=true] { opacity: .45; }\n.pt-ctx-swatch {\n  width: 9px;\n  height: 9px;\n  flex: none;\n  border-radius: 2.5px;\n}\n.pt-ctx-dot {\n  width: 7px;\n  height: 7px;\n  flex: none;\n  border-radius: 9999px;\n}\n.pt-ctx-label {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  color: var(--secondary-foreground);\n}\n.pt-ctx-tok { color: var(--muted-foreground); text-align: right; white-space: nowrap; }\n.pt-ctx-pct { min-width: 3.4em; color: var(--foreground); font-weight: var(--agy-fw-medium, 500); text-align: right; white-space: nowrap; }\n.pt-ctx-cache {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  margin-top: 8px;\n  padding-top: 10px;\n  border-top: 1px solid var(--border);\n}\n.pt-cache-bar {\n  display: flex;\n  height: 5px;\n  gap: 2px;\n  border-radius: 9999px;\n  overflow: hidden;\n  background: var(--secondary);\n  margin-bottom: 6px;\n}\n.pt-cache-bar > span { height: 100%; transition: width 220ms ease; }\n.pt-ctx-subagents {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  margin-top: 8px;\n  padding-top: 10px;\n  border-top: 1px solid var(--border);\n}\n.pt-subagent-line {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  font-size: 12px;\n  font-variant-numeric: tabular-nums;\n}\n.pt-subagent-dot {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  flex: none;\n  background: var(--success);\n}\n.pt-subagent-dot[data-running=true] { background: var(--primary); }\n.pt-subagent-meta { color: var(--muted-foreground); font-size: 11px; white-space: nowrap; }\n\n/* Session Stats card */\n.pt-stats-body { display: flex; flex-direction: column; }\n.pt-stat-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 4px 2px;\n  font-size: 12px;\n  font-variant-numeric: tabular-nums;\n}\n.pt-stat-label { color: var(--muted-foreground); white-space: nowrap; }\n.pt-stat-val { color: var(--foreground); font-weight: var(--agy-fw-medium, 500); text-align: right; white-space: nowrap; }\n\n.pt-spark-card {\n  display: flex;\n  flex-direction: column;\n  gap: 5px;\n  margin: 6px 0;\n  padding: 9px 11px 8px;\n  border: 1px solid var(--border);\n  border-radius: 10px;\n  background: color-mix(in srgb, var(--secondary) 55%, var(--card));\n}\n.pt-spark-head {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  gap: 8px;\n  min-height: 15px;\n  font-size: 11px;\n  line-height: 1.35;\n  font-variant-numeric: tabular-nums;\n}\n.pt-spark-val { color: var(--primary); font-weight: var(--agy-fw-semibold, 600); white-space: nowrap; }\n.pt-spark-meta { color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.pt-spark-svg { width: 100%; height: 44px; display: block; overflow: visible; cursor: crosshair; }\n.pt-spark-detail {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding-top: 4px;\n  border-top: 1px solid var(--border);\n  font-size: 10.5px;\n  color: var(--muted-foreground);\n  font-variant-numeric: tabular-nums;\n}\n\n.pt-stats-more-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  width: 100%;\n  padding: 5px 2px;\n  border: 0;\n  border-radius: 6px;\n  background: transparent;\n  color: var(--muted-foreground);\n  font: inherit;\n  font-size: 12px;\n  text-align: left;\n  cursor: pointer;\n}\n.pt-stats-more-btn:hover { color: var(--foreground); }\n.pt-ctx-chevron {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  transition: transform 140ms ease;\n}\n.pt-ctx-chevron[data-open=true] { transform: rotate(90deg); }\n.pt-stats-more-list { display: flex; flex-direction: column; padding-left: 8px; }\n\n/* AGY Right Sidebar Overview */\n.pt-side-overview {\n  display: flex;\n  flex-direction: column;\n  gap: 0;\n  height: 100%;\n  overflow: auto;\n  padding: 14px 12px;\n  background: var(--background);\n  color: var(--foreground);\n}\n.pt-side-overview h2 {\n  margin: 0 0 10px;\n  padding: 0 4px;\n  font-family: inherit;\n  font-size: 14px;\n  font-weight: var(--agy-fw-semibold, 600);\n  letter-spacing: -.01em;\n}\n.pt-ov-sec {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  padding: 10px 4px;\n  border-top: 1px solid var(--border);\n}\n.pt-ov-sec-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n}\n.pt-ov-sec-title {\n  font-size: 12px;\n  font-weight: var(--agy-fw-medium, 500);\n  color: var(--muted-foreground);\n}\n.pt-ov-kpi-grid {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 8px;\n}\n.pt-ov-kpi {\n  display: flex;\n  flex-direction: column;\n  gap: 3px;\n  padding: 8px 10px;\n  border-radius: 8px;\n  background: color-mix(in srgb, var(--secondary) 65%, var(--card));\n  font-variant-numeric: tabular-nums;\n}\n.pt-ov-kpi span { font-size: 11px; color: var(--muted-foreground); }\n.pt-ov-kpi strong { font-size: 13.5px; font-weight: var(--agy-fw-semibold, 600); color: var(--foreground); }\n.pt-ov-ctx-strip {\n  display: flex;\n  flex-direction: column;\n  gap: 5px;\n}\n.pt-ov-ctx-head {\n  display: flex;\n  justify-content: space-between;\n  gap: 8px;\n  font-size: 11.5px;\n  color: var(--muted-foreground);\n  font-variant-numeric: tabular-nums;\n}\n.pt-ov-ctx-track {\n  height: 5px;\n  border-radius: 9999px;\n  background: var(--secondary);\n  overflow: hidden;\n}\n.pt-ov-ctx-fill {\n  height: 100%;\n  border-radius: 9999px;\n  background: var(--primary);\n  transition: width 240ms ease;\n}\n.pt-ov-ctx-fill[data-tone=warn] { background: var(--warning); }\n.pt-ov-ctx-fill[data-tone=error] { background: var(--error); }\n.pt-ov-sublist {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n\n/* AGY 20-dot Capsule Task Progress Bar */\n.pt-progress {\n  width: 100%;\n  padding: 10px 12px;\n  border: 1px solid var(--border);\n  border-radius: 10px;\n  background: var(--card);\n  color: var(--foreground);\n  font-size: 12.5px;\n}\n.pt-side-overview .pt-progress {\n  padding: 0;\n  border: 0;\n  border-radius: 0;\n  background: transparent;\n}\n.pt-progress-head {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  width: 100%;\n  padding: 0;\n  border: 0;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  text-align: left;\n  cursor: pointer;\n}\n.pt-progress-title {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-weight: var(--agy-fw-medium, 500);\n}\n.pt-progress-badge {\n  display: inline-flex;\n  align-items: center;\n  height: 18px;\n  padding: 0 7px;\n  border-radius: 9999px;\n  background: color-mix(in srgb, var(--primary) 13%, transparent);\n  color: var(--primary);\n  font-size: 10.5px;\n  font-weight: var(--agy-fw-medium, 500);\n  font-variant-numeric: tabular-nums;\n}\n.pt-progress-pct {\n  flex: none;\n  font-size: 11.5px;\n  font-variant-numeric: tabular-nums;\n  color: var(--muted-foreground);\n}\n.pt-dot-progress {\n  position: relative;\n  width: 100%;\n  height: 13px;\n  margin-top: 8px;\n  border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);\n  border-radius: 6px;\n  background: color-mix(in srgb, var(--foreground) 3.5%, transparent);\n  overflow: hidden;\n}\n.pt-dot-progress-fill {\n  position: absolute;\n  inset: 0 auto 0 0;\n  border-radius: 5px 2px 2px 5px;\n  background: color-mix(in srgb, var(--foreground) 12%, transparent);\n  transition: width 260ms cubic-bezier(.22, 1, .36, 1);\n}\n.pt-dot-progress-fill[data-full=true] { border-radius: inherit; }\n.pt-dot-progress-edge {\n  position: absolute;\n  right: 0;\n  top: 50%;\n  transform: translateY(-50%);\n  width: 2px;\n  height: 62%;\n  border-radius: 1px;\n  background: color-mix(in srgb, var(--foreground) 60%, transparent);\n}\n.pt-dot-progress-dots {\n  position: relative;\n  z-index: 2;\n  display: grid;\n  grid-template-columns: repeat(20, 1fr);\n  align-items: center;\n  justify-items: center;\n  width: 100%;\n  height: 100%;\n  pointer-events: none;\n}\n.pt-dot-progress-pip {\n  width: 2.5px;\n  height: 2.5px;\n  border-radius: 9999px;\n  background: color-mix(in srgb, var(--foreground) 22%, transparent);\n}\n.pt-dot-progress-pip[data-filled=true] {\n  background: color-mix(in srgb, var(--foreground) 58%, transparent);\n}\n.pt-progress-steps {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  margin: 8px 0 0;\n  padding: 0;\n  list-style: none;\n}\n.pt-progress-steps li {\n  display: flex;\n  align-items: baseline;\n  gap: 7px;\n  padding: 4px 7px;\n  border-radius: 6px;\n  font-size: 12px;\n  line-height: 1.45;\n  color: var(--secondary-foreground);\n}\n.pt-progress-steps li[data-status=completed] { color: var(--muted-foreground); }\n.pt-progress-steps li[data-status=in_progress] {\n  background: var(--secondary);\n  color: var(--foreground);\n  font-weight: var(--agy-fw-medium, 500);\n}\n.pt-progress-steps li[data-status=in_progress] .pt-step-mark { color: var(--primary); }\n.pt-step-mark { flex: none; font-size: 11px; }\n\n/* Per-turn footer */\n.pt-turn-meta {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 10px;\n  padding: 5px 0;\n  color: var(--muted-foreground);\n  font-size: 11.5px;\n  font-variant-numeric: tabular-nums;\n}\n.pt-turn-time {\n  padding: 2px 6px;\n  margin-left: -6px;\n  border: 0;\n  border-radius: 6px;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n.pt-turn-time:hover {\n  background: var(--secondary);\n  color: var(--foreground);\n}\n.pt-tool-details {\n  display: grid;\n  flex-basis: 100%;\n  gap: 4px;\n  margin: 2px 0 0;\n  padding: 8px 11px;\n  border: 1px solid var(--border);\n  border-radius: 8px;\n  background: color-mix(in srgb, var(--secondary) 55%, var(--card));\n  list-style: none;\n}\n.pt-tool-details li {\n  display: flex;\n  justify-content: space-between;\n  gap: 12px;\n  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);\n  font-size: 11px;\n}\n.pt-branch button { border: 0; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 11px; cursor: pointer; }\n.pt-branch [role=alert] { color: var(--error); }\n\n/* AGY Titlebar QuickPopover */\n[data-conversation-header-corner]:has(> .pt-quick-host) {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n}\n.pt-quick-host { display: inline-flex; align-items: center; }\n.pt-qp-pop {\n  position: fixed;\n  z-index: 1200;\n  display: flex;\n  flex-direction: column;\n  width: min(820px, calc(100vw - 24px));\n  height: clamp(440px, 76vh, 680px);\n  max-height: calc(100vh - 80px);\n  padding: 0;\n  overflow: hidden;\n  animation: pt-popover-in 150ms cubic-bezier(.22, 1, .36, 1);\n}\n.pt-qp {\n  display: flex;\n  flex-direction: column;\n  flex: 1;\n  min-width: 0;\n  min-height: 0;\n  width: 100%;\n  height: 100%;\n  container: agy-qp / inline-size;\n  color: var(--foreground);\n  font-size: 13px;\n}\n.pt-qp-head {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px 10px;\n  padding: 10px 14px;\n  border-bottom: 1px solid var(--border);\n  background: color-mix(in srgb, var(--secondary) 24%, var(--card));\n  flex: none;\n  min-width: 0;\n}\n.pt-qp-brand {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  flex: none;\n}\n.pt-qp-title {\n  font-size: 14px;\n  font-weight: var(--agy-fw-semibold, 600);\n  line-height: 1.3;\n  letter-spacing: -.01em;\n  white-space: nowrap;\n}\n.pt-qp-tabs {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n  padding: 2px;\n  border: 1px solid var(--border);\n  border-radius: 9999px;\n  background: color-mix(in srgb, var(--secondary) 48%, var(--card));\n  max-width: 100%;\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n.pt-qp-tabs::-webkit-scrollbar { display: none; }\n.pt-qp-tab {\n  border: 0 !important;\n  border-radius: 9999px !important;\n  background: transparent !important;\n  color: var(--muted-foreground);\n  font: inherit;\n  font-size: 12px;\n  font-weight: var(--agy-fw-medium, 500);\n  line-height: 1;\n  padding: 6px 12px;\n  cursor: pointer;\n  white-space: nowrap;\n  transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease;\n}\n.pt-qp-tab:hover:not([aria-current=page]) { color: var(--foreground); }\n.pt-qp-tab[aria-current=page] {\n  background: var(--card) !important;\n  color: var(--foreground);\n  box-shadow: 0 1px 2px rgba(0, 0, 0, .12);\n}\n.pt-qp-actions {\n  display: inline-flex;\n  align-items: center;\n  gap: 3px;\n  flex: none;\n}\n.pt-qp-open {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 28px;\n  height: 28px;\n  padding: 0;\n  border: 0;\n  border-radius: 7px;\n  background: transparent;\n  color: var(--muted-foreground);\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n.pt-qp-open:hover { background: var(--secondary); color: var(--foreground); }\n.pt-qp-scroll {\n  display: flex;\n  flex-direction: column;\n  flex: 1;\n  min-height: 0;\n  overflow-y: auto;\n  overflow-x: hidden;\n  padding: 14px 16px;\n  gap: 14px;\n  background: var(--card);\n  scrollbar-gutter: stable;\n}\n.pt-qp-scroll-settings {\n  padding: 0;\n  overflow: hidden;\n  scrollbar-gutter: auto;\n}\n\n/* Sidebar project session limit extras */\n[data-pt-hidden] { display: none !important; }\n.pt-project-more,\n.pt-project-extra {\n  display: block;\n  width: 100%;\n  padding: 7px 12px;\n  border: 0;\n  border-radius: 6px;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font: inherit;\n  font-size: 12px;\n  text-align: left;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  overflow: hidden;\n  cursor: pointer;\n}\n.pt-project-extra { color: var(--dsw-alias-label-primary); }\n.pt-project-extra:hover,\n.pt-project-more:hover { background: #8881; }\n\n/* Responsive container queries */\n@container agy-qp (max-width: 640px) {\n  .pt-metrics, .pt-grid2 { grid-template-columns: 1fr; }\n  .pt-settings-search { flex: 1 1 100%; max-width: none; }\n}\n@container pt-page (max-width: 720px) {\n  .pt-header-wrap { padding: 14px 16px 10px; }\n  .pt-content { padding: 6px 16px 20px; }\n  .pt-settings-nav { padding: 2px 16px 10px; }\n  .pt-settings-search { flex: 1 1 100%; max-width: none; }\n  .pt-settings-panel { padding: 0 16px 20px; }\n  .pt-setting { padding-inline: 14px; }\n  .pt-setting-control { max-width: 54%; }\n  .pt-font-control { flex-wrap: wrap; justify-content: flex-end; }\n  .pt-bubble-head { align-items: flex-start; flex-direction: column; }\n  .pt-bubble-controls { justify-content: flex-start; margin-inline-start: 0; }\n  .pt-grid2 { grid-template-columns: 1fr; }\n}\n@container pt-page (max-width: 560px) {\n  .pt-metrics { grid-template-columns: 1fr; }\n  .pt-dist-card { grid-template-columns: 1fr; justify-items: center; }\n  .pt-dist-card-legend { width: 100%; }\n}\n@container pt-page (max-width: 520px) {\n  .pt-tabs.pt-settings-tabs {\n    display: grid;\n    grid-template-columns: repeat(3, minmax(0, 1fr));\n    width: 100%;\n    gap: 3px;\n    overflow: visible;\n    border-radius: 12px;\n  }\n  .pt-tabs.pt-settings-tabs .pt-tab {\n    min-width: 0;\n    min-height: 32px;\n    padding: 4px 6px;\n    border-radius: 9px !important;\n    white-space: normal;\n  }\n}\n@media (max-width: 640px) {\n  .pt-side-overview:not(.pt-overview-pinned) { display: none; }\n  .pt-monitor { max-height: 140px; overflow: auto; }\n}\n@container (max-width: 520px) {\n  .pt-composer-trigger { width: 28px; min-width: 28px; padding: 0; gap: 0; }\n  .pt-composer-label { display: none; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .pt-view-in,\n  .pt-spin,\n  .pt-composer-popover,\n  .pt-select-menu,\n  .pt-font-popup,\n  .pt-qp-pop,\n  .pt-modal-card,\n  .pt-dot-progress-fill,\n  .pt-ctx-seg,\n  .pt-ctx-row,\n  .pt-status-dot,\n  .pt-monitor-row i { animation: none; transition: none; }\n}\n";
 // Small, reversible adapters for native UI pieces that do not yet expose slots.
 function nativeClass(moduleName, localName) {
   const tag = [...document.querySelectorAll('style[data-plugin-css]')].find(node => node.dataset.pluginCss.endsWith(`/${moduleName}.module.css`))
@@ -350,7 +350,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
   const store = createSettingsStore(localStorage)
   const useSettings = () => useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot)
   const PANEL = 'dsh-powertools'
-  const VERSION = '2.1.20'
+  const VERSION = '2.1.21'
   let context
   let changePage = () => {}
   const openPanel = (page = 'general') => { changePage(page); context.layout.selectPanel(PANEL) }
@@ -389,7 +389,118 @@ function createPowertools(require, archivePlugin, editPlugin) {
     ['features', '会话增强', 'archiveChats', '已归档聊天', '开启后可从 DSH 设置侧栏打开已归档列表，并恢复或永久删除会话。'],
   ]
 
-  const valueSelect = (label, value, values, onChange, className = 'pt-field') => h('select', { 'aria-label': label, value, className, onChange: e => onChange(e.target.value) }, values.map(([v, text]) => h('option', { key: v, value: v }, text)))
+  const ChevronDownSvg = ({ size = 12, className = 'pt-field-chevron' }) => h('svg', {
+    width: size, height: size, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round', className, 'aria-hidden': true,
+  }, h('path', { d: 'M4.5 6.5 8 10l3.5-3.5' }))
+
+  const CheckSvg = ({ size = 13 }) => h('svg', {
+    width: size, height: size, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', className: 'pt-select-check', 'aria-hidden': true,
+  }, h('path', { d: 'M3.5 8.5 6.6 11.5 12.6 4.8' }))
+
+  function computeAnchoredPos(anchorEl, minW = 148, estHeight = 220, alignEnd = false) {
+    const rect = anchorEl?.getBoundingClientRect?.()
+    const vw = window.innerWidth || 1024
+    const vh = window.innerHeight || 768
+    if (!rect || (!rect.width && !rect.height)) return { top: 48, left: 24, minWidth: minW, maxHeight: 280, placement: 'bottom' }
+    const width = Math.max(minW, Math.round(rect.width))
+    const spaceBelow = vh - rect.bottom - 12
+    const spaceAbove = rect.top - 12
+    const openUp = spaceBelow < Math.min(estHeight, 200) && spaceAbove > spaceBelow
+    const maxHeight = Math.max(120, Math.min(300, Math.floor(openUp ? spaceAbove - 6 : spaceBelow - 6)))
+    let left = alignEnd ? rect.right - width : rect.left
+    left = Math.max(8, Math.min(left, vw - width - 8))
+    return openUp
+      ? { bottom: Math.max(8, Math.round(vh - rect.top + 6)), left: Math.round(left), minWidth: width, maxHeight, placement: 'top' }
+      : { top: Math.round(rect.bottom + 6), left: Math.round(left), minWidth: width, maxHeight, placement: 'bottom' }
+  }
+
+  function CustomSelect({ label, value, values, onChange, className = 'pt-field', alignEnd = false }) {
+    const [open, setOpen] = useState(false)
+    const [pos, setPos] = useState(null)
+    const triggerRef = useRef(null)
+    const menuRef = useRef(null)
+    const activeIndex = Math.max(0, values.findIndex(([v]) => String(v) === String(value)))
+    const selectedText = values[activeIndex]?.[1] ?? label
+
+    useEffect(() => {
+      if (!open) return
+      const place = () => setPos(computeAnchoredPos(triggerRef.current, 148, Math.min(280, values.length * 34 + 12), alignEnd))
+      place()
+      const outside = event => {
+        if (menuRef.current?.contains(event.target) || triggerRef.current?.contains(event.target)) return
+        setOpen(false)
+      }
+      const onKey = event => {
+        if (event.key === 'Escape') { event.preventDefault(); setOpen(false); triggerRef.current?.focus() }
+        else if (event.key === 'Tab') { setOpen(false) }
+      }
+      window.addEventListener('resize', place)
+      window.addEventListener('scroll', place, true)
+      document.addEventListener('pointerdown', outside, true)
+      window.addEventListener('keydown', onKey, true)
+      return () => {
+        window.removeEventListener('resize', place)
+        window.removeEventListener('scroll', place, true)
+        document.removeEventListener('pointerdown', outside, true)
+        window.removeEventListener('keydown', onKey, true)
+      }
+    }, [open, values.length, alignEnd])
+
+    const pick = nextVal => { onChange(String(nextVal)); setOpen(false); triggerRef.current?.focus() }
+    const onTriggerKeyDown = event => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault()
+        if (!open) { setOpen(true); return }
+        const step = event.key === 'ArrowDown' ? 1 : -1
+        const nextIdx = (activeIndex + step + values.length) % values.length
+        onChange(String(values[nextIdx][0]))
+      } else if (event.key === 'Home' && open && values.length) {
+        event.preventDefault(); onChange(String(values[0][0]))
+      } else if (event.key === 'End' && open && values.length) {
+        event.preventDefault(); onChange(String(values[values.length - 1][0]))
+      }
+    }
+
+    return h(React.Fragment, null,
+      h('button', {
+        ref: triggerRef,
+        type: 'button',
+        role: 'combobox',
+        'aria-label': label,
+        'aria-haspopup': 'listbox',
+        'aria-expanded': open,
+        'data-value': String(value),
+        className: `${className} pt-select-trigger`,
+        onClick: () => setOpen(v => !v),
+        onKeyDown: onTriggerKeyDown,
+      },
+        h('span', { className: 'pt-select-value' }, selectedText),
+        h(ChevronDownSvg, { className: 'pt-field-chevron pt-select-chevron' })),
+      open && createPortal(h('div', {
+        ref: menuRef,
+        className: 'pt-popover-card pt-select-menu',
+        role: 'listbox',
+        'aria-label': label,
+        'data-placement': pos?.placement ?? 'bottom',
+        style: pos ? { top: pos.top, bottom: pos.bottom, left: pos.left, minWidth: pos.minWidth, maxHeight: pos.maxHeight } : { top: 48, left: 24, minWidth: 148 },
+      },
+        values.map(([v, text]) => {
+          const selected = String(v) === String(value)
+          return h('button', {
+            key: String(v),
+            type: 'button',
+            role: 'option',
+            className: 'pt-select-option',
+            'aria-selected': selected,
+            'data-value': String(v),
+            onClick: () => pick(v),
+          },
+            h('span', { className: 'pt-select-option-label' }, text),
+            selected && h(CheckSvg))
+        })), document.body))
+  }
+
+  const valueSelect = (label, value, values, onChange, className = 'pt-field', alignEnd = false) => h(CustomSelect, { label, value, values, onChange, className, alignEnd })
   const switchControl = (key, label, settings, update) => h('button', { type: 'button', className: 'pt-switch', role: 'switch', 'aria-checked': settings[key], 'aria-label': label, onClick: () => update({ [key]: !settings[key] }) }, h('span'))
   const subToggle = (key, label, _description, settings, update) => h('div', { className: 'pt-subrow', key }, h('div', { className: 'pt-bubble-meta' }, h('div', { className: 'pt-bubble-title' }, label)), switchControl(key, label, settings, update))
 
@@ -426,7 +537,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
   }
 
   function LocalFontPicker({ settings, update }) {
-    const [open, setOpen] = useState(false), [query, setQuery] = useState(''), [fonts, setFonts] = useState(null), [error, setError] = useState(''), [loading, setLoading] = useState(false)
+    const [open, setOpen] = useState(false), [query, setQuery] = useState(''), [fonts, setFonts] = useState(null), [error, setError] = useState(''), [loading, setLoading] = useState(false), [pos, setPos] = useState(null)
     const trigger = useRef(null), popup = useRef(null)
     const loadFonts = async () => {
       setLoading(true); setError('')
@@ -447,10 +558,13 @@ function createPowertools(require, archivePlugin, editPlugin) {
     }
     useEffect(() => {
       if (!open) return
+      const place = () => setPos(computeAnchoredPos(trigger.current, 320, 340, true))
+      place()
       const outside = event => { if (!popup.current?.contains(event.target) && !trigger.current?.contains(event.target)) setOpen(false) }
       const escape = event => { if (event.key === 'Escape') { event.preventDefault(); setOpen(false); trigger.current?.focus() } }
+      window.addEventListener('resize', place); window.addEventListener('scroll', place, true)
       document.addEventListener('pointerdown', outside, true); window.addEventListener('keydown', escape, true)
-      return () => { document.removeEventListener('pointerdown', outside, true); window.removeEventListener('keydown', escape, true) }
+      return () => { window.removeEventListener('resize', place); window.removeEventListener('scroll', place, true); document.removeEventListener('pointerdown', outside, true); window.removeEventListener('keydown', escape, true) }
     }, [open])
     const q = query.trim().toLocaleLowerCase()
     const visibleFonts = (fonts ?? []).filter(entry => !q || entry.family.toLocaleLowerCase().includes(q) || (entry.alias && entry.alias.toLocaleLowerCase().includes(q)))
@@ -463,14 +577,21 @@ function createPowertools(require, archivePlugin, editPlugin) {
     const triggerDisplay = settings.customFont ? (fontAlias(settings.customFont) || settings.customFont) : '跟随客户端'
     const choose = family => { update({ customFont: family }); setOpen(false) }
     return h('div', { className: 'pt-font-control' },
-      button(h(React.Fragment, null, h('span', { title: settings.customFont || undefined }, triggerDisplay), h('svg', { width: 12, height: 12, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round', className: 'pt-field-chevron', 'aria-hidden': true }, h('path', { d: 'M4.5 6.5 8 10l3.5-3.5' }))), async () => { setOpen(!open); if (!open && fonts === null) await loadFonts() }, { ref: trigger, className: 'pt-field pt-font-trigger', 'aria-haspopup': 'dialog', 'aria-expanded': open, 'aria-label': '本地字体' }),
-      valueSelect('字重', settings.customFontWeight, weightOptions, value => update({ customFontWeight: Number(value) }), `pt-field${settings.customFontWeight === 0 ? ' pt-field-muted' : ''}`),
-      open && createPortal(h('div', { ref: popup, className: 'pt-font-popup pt-popover-card', role: 'dialog', 'aria-label': '选择本地字体' },
+      button(h(React.Fragment, null, h('span', { title: settings.customFont || undefined }, triggerDisplay), h(ChevronDownSvg, { className: 'pt-field-chevron pt-select-chevron' })), async () => { setOpen(!open); if (!open && fonts === null) await loadFonts() }, { ref: trigger, className: 'pt-field pt-font-trigger', 'aria-haspopup': 'dialog', 'aria-expanded': open, 'aria-label': '本地字体' }),
+      valueSelect('字重', settings.customFontWeight, weightOptions, value => update({ customFontWeight: Number(value) }), `pt-field${settings.customFontWeight === 0 ? ' pt-field-muted' : ''}`, true),
+      open && createPortal(h('div', {
+        ref: popup,
+        className: 'pt-font-popup pt-popover-card',
+        role: 'dialog',
+        'aria-label': '选择本地字体',
+        'data-placement': pos?.placement ?? 'bottom',
+        style: pos ? { top: pos.top, bottom: pos.bottom, left: pos.left } : undefined,
+      },
         h('div', { className: 'pt-bubble-head' }, h('span', { className: 'pt-muted', role: 'status' }, loading ? '正在读取字体…' : fonts ? `${visibleFonts.length} / ${fonts.length} 个字体族` : '已安装字体'),
           h('div', { className: 'pt-css-btns' }, button('恢复默认', () => { update({ customFont: '', customFontWeight: 0 }); setOpen(false) }), button('重新读取', loadFonts, { disabled: loading }))),
         field('搜索字体', query, setQuery, { type: 'search', placeholder: '搜索字体名称或中文别名', className: 'pt-acct-input', autoFocus: true }),
         error && h('p', { className: 'pt-error', role: 'alert' }, error),
-        h('div', { className: 'pt-font-options', role: 'listbox', 'aria-label': '已安装字体' }, loading ? h('span', { className: 'pt-muted' }, '读取中…') : visibleFonts.length ? visibleFonts.map(entry => button(h(React.Fragment, null, h('span', { className: 'pt-font-option-main' }, h('span', { style: { fontFamily: JSON.stringify(entry.family) } }, entry.alias || entry.family), entry.alias && h('span', { className: 'pt-font-alias' }, entry.family)), entry.family === settings.customFont && h('span', { 'aria-hidden': true }, '✓')), () => choose(entry.family), { key: entry.family, role: 'option', 'aria-selected': entry.family === settings.customFont, className: 'pt-font-option' })) : h('span', { className: 'pt-muted' }, fonts ? '没有匹配的字体' : '允许访问本地字体后可在此搜索'))), document.body))
+        h('div', { className: 'pt-font-options', role: 'listbox', 'aria-label': '已安装字体' }, loading ? h('span', { className: 'pt-muted' }, '读取中…') : visibleFonts.length ? visibleFonts.map(entry => button(h(React.Fragment, null, h('span', { className: 'pt-font-option-main' }, h('span', { style: { fontFamily: JSON.stringify(entry.family) } }, entry.alias || entry.family), entry.alias && h('span', { className: 'pt-font-alias' }, entry.family)), entry.family === settings.customFont && h(CheckSvg)), () => choose(entry.family), { key: entry.family, role: 'option', 'aria-selected': entry.family === settings.customFont, className: 'pt-font-option' })) : h('span', { className: 'pt-muted' }, fonts ? '没有匹配的字体' : '允许访问本地字体后可在此搜索'))), document.body))
   }
 
   function BubblePanel({ settings, update }) {
@@ -521,14 +642,14 @@ function createPowertools(require, archivePlugin, editPlugin) {
     if (key === 'font') control = h(LocalFontPicker, { settings, update })
     else if (key === 'customCssEnabled') control = h(CssEditor, { settings, update })
     else if (typeof DEFAULTS[key] === 'boolean') control = switchControl(key, label, settings, update)
-    else if (key === 'sidebarProjectLimit') control = valueSelect(label, settings[key], [[0, '默认 (6)'], [1, '1 条'], [2, '2 条'], [3, '3 条'], [4, '4 条'], [5, '5 条'], [10, '10 条'], [-1, '全部展开']], value => update({ [key]: Number(value) }))
-    else if (key === 'tokenUnit') control = valueSelect(label, settings[key], [['compact', 'K / M / B (国际通用)'], ['zh', '万 / 亿 (中文计数)']], value => update({ [key]: value }))
-    else if (key === 'composerIndicatorTone') control = valueSelect(label, settings[key], [['semantic', '语义彩色'], ['muted', '静谧灰']], value => update({ [key]: value }))
-    else if (key === 'pasteCollapseThreshold') control = valueSelect(label, settings[key], [[1000, '1000 字符'], [2000, '2000 字符'], [4000, '4000 字符'], [8000, '8000 字符']], value => update({ [key]: Number(value) }))
+    else if (key === 'sidebarProjectLimit') control = valueSelect(label, settings[key], [[0, '默认 (6)'], [1, '1 条'], [2, '2 条'], [3, '3 条'], [4, '4 条'], [5, '5 条'], [10, '10 条'], [-1, '全部展开']], value => update({ [key]: Number(value) }), 'pt-field', true)
+    else if (key === 'tokenUnit') control = valueSelect(label, settings[key], [['compact', 'K / M / B (国际通用)'], ['zh', '万 / 亿 (中文计数)']], value => update({ [key]: value }), 'pt-field', true)
+    else if (key === 'composerIndicatorTone') control = valueSelect(label, settings[key], [['semantic', '语义彩色'], ['muted', '静谧灰']], value => update({ [key]: value }), 'pt-field', true)
+    else if (key === 'pasteCollapseThreshold') control = valueSelect(label, settings[key], [[1000, '1000 字符'], [2000, '2000 字符'], [4000, '4000 字符'], [8000, '8000 字符']], value => update({ [key]: Number(value) }), 'pt-field', true)
     let nested = null
     if (key === 'userBubbleTint' && settings.userBubbleTint) nested = h(BubblePanel, { settings, update })
     if (key === 'sidebarRunningGroup' && settings.sidebarRunningGroup) nested = h('div', { className: 'pt-nested' }, subToggle('keepUnread', '在顶部分组保留未读会话', '会话完成后保留未读项目，打开查看后自动移出。', settings, update), subToggle('keepRead', '在顶部分组保留已查看会话', '已查看的会话保留在监控分组，可手动移除。', settings, update))
-    if (key === 'pasteCollapse' && settings.pasteCollapse) nested = h('div', { className: 'pt-nested' }, h('div', { className: 'pt-subrow' }, h('div', { className: 'pt-bubble-meta' }, h('div', { className: 'pt-bubble-title' }, '触发阈值')), valueSelect('触发阈值', settings.pasteCollapseThreshold, [[1000, '1000 字符'], [2000, '2000 字符'], [4000, '4000 字符'], [8000, '8000 字符']], value => update({ pasteCollapseThreshold: Number(value) }), 'pt-field')))
+    if (key === 'pasteCollapse' && settings.pasteCollapse) nested = h('div', { className: 'pt-nested' }, h('div', { className: 'pt-subrow' }, h('div', { className: 'pt-bubble-meta' }, h('div', { className: 'pt-bubble-title' }, '触发阈值')), valueSelect('触发阈值', settings.pasteCollapseThreshold, [[1000, '1000 字符'], [2000, '2000 字符'], [4000, '4000 字符'], [8000, '8000 字符']], value => update({ pasteCollapseThreshold: Number(value) }), 'pt-field', true)))
     if (key === 'timing' && settings.timing) nested = h('div', { className: 'pt-nested' }, subToggle('toolDetails', '点击用时展开工具', '点击每轮用时标签展开或收起工具调用详情。', settings, update))
     return h('div', { className: `pt-setting${nested ? ' pt-setting-has-nested' : ''}`, 'data-setting': key, 'data-category': category },
       h('div', { className: 'pt-setting-main' },
@@ -584,7 +705,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
       h('path', { d: linePath, fill: 'none', stroke: 'var(--primary)', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round', strokeOpacity: hasData ? 0.92 : 0.35 }))
   }
 
-  function DonutCard({ title, totalText, unitText, items, emptyText, onPick, activeId }) {
+  function DonutBody({ title, totalText, unitText, items, emptyText, onPick, activeId }) {
     const [hoverIdx, setHoverIdx] = useState(null)
     const size = 128, r = 48, cx = size / 2, cy = size / 2
     const circ = 2 * Math.PI * r
@@ -597,203 +718,327 @@ function createPowertools(require, archivePlugin, editPlugin) {
       offset += len
       return seg
     })
-    return h('section', { className: 'pt-card' },
-      h('div', { className: 'pt-card-head' }, h('h2', null, title)),
-      sum > 0
-        ? h('div', { className: 'pt-dist-card' },
-            h('div', { className: 'pt-donut' },
-              h('svg', { viewBox: `0 0 ${size} ${size}`, role: 'img', 'aria-label': `${title} ${totalText}` },
-                h('circle', { cx, cy, r, fill: 'none', className: 'pt-donut-track', strokeWidth: 13 }),
-                segments.map(seg => h('circle', {
-                  key: seg.id,
-                  cx, cy, r,
-                  fill: 'none',
-                  strokeWidth: 13,
-                  strokeDasharray: `${Math.max(0.8, seg.len - (segments.length > 1 ? 1.5 : 0))} ${circ}`,
-                  strokeDashoffset: -seg.offset,
-                  transform: `rotate(-90 ${cx} ${cy})`,
-                  className: 'pt-donut-segment',
-                  style: { '--pt-chart': seg.color },
-                  'data-dim': hoverIdx != null && hoverIdx !== seg.idx ? 'true' : undefined,
-                  'data-clickable': onPick && seg.filterKey ? 'true' : undefined,
-                  onMouseEnter: () => setHoverIdx(seg.idx),
-                  onMouseLeave: () => setHoverIdx(null),
-                  onClick: () => { if (onPick && seg.filterKey) onPick(seg.filterKey) },
-                }))),
-              h('div', { className: 'pt-donut-total' },
-                h('strong', null, totalText),
-                h('span', { className: 'pt-muted' }, unitText))),
-            h('div', { className: 'pt-dist-card-legend' },
-              segments.map(seg => h('button', {
+    return sum > 0
+      ? h('div', { className: 'pt-dist-card' },
+          h('div', { className: 'pt-donut' },
+            h('svg', { viewBox: `0 0 ${size} ${size}`, role: 'img', 'aria-label': `${title} ${totalText}` },
+              h('circle', { cx, cy, r, fill: 'none', className: 'pt-donut-track', strokeWidth: 13 }),
+              segments.map(seg => h('circle', {
                 key: seg.id,
-                type: 'button',
-                className: 'pt-dist-card-row',
-                'data-selected': activeId && seg.filterKey === activeId ? 'true' : undefined,
+                cx, cy, r,
+                fill: 'none',
+                strokeWidth: 13,
+                strokeDasharray: `${Math.max(0.8, seg.len - (segments.length > 1 ? 1.5 : 0))} ${circ}`,
+                strokeDashoffset: -seg.offset,
+                transform: `rotate(-90 ${cx} ${cy})`,
+                className: 'pt-donut-segment',
+                style: { '--pt-chart': seg.color },
                 'data-dim': hoverIdx != null && hoverIdx !== seg.idx ? 'true' : undefined,
+                'data-clickable': onPick && seg.filterKey ? 'true' : undefined,
                 onMouseEnter: () => setHoverIdx(seg.idx),
                 onMouseLeave: () => setHoverIdx(null),
                 onClick: () => { if (onPick && seg.filterKey) onPick(seg.filterKey) },
-              },
-                h('span', { className: 'pt-distribution-model' },
-                  h('span', { className: 'pt-donut-dot', style: { background: seg.color } }),
-                  h('span', { className: 'pt-label', title: seg.label }, seg.label)),
-                h('span', { className: 'pt-dist-val' }, seg.display),
-                h('span', { className: 'pt-dist-card-share' }, `${seg.pct.toFixed(1)}%`)))))
-        : h('div', { className: 'pt-empty' }, emptyText))
+              }))),
+            h('div', { className: 'pt-donut-total' },
+              h('strong', null, totalText),
+              h('span', { className: 'pt-muted' }, unitText))),
+          h('div', { className: 'pt-dist-card-legend' },
+            segments.map(seg => h('button', {
+              key: seg.id,
+              type: 'button',
+              className: 'pt-dist-card-row',
+              'data-selected': activeId && seg.filterKey === activeId ? 'true' : undefined,
+              'data-dim': hoverIdx != null && hoverIdx !== seg.idx ? 'true' : undefined,
+              onMouseEnter: () => setHoverIdx(seg.idx),
+              onMouseLeave: () => setHoverIdx(null),
+              onClick: () => { if (onPick && seg.filterKey) onPick(seg.filterKey) },
+            },
+              h('span', { className: 'pt-distribution-model' },
+                h('span', { className: 'pt-donut-dot', style: { background: seg.color } }),
+                h('span', { className: 'pt-label', title: seg.label }, seg.label)),
+              h('span', { className: 'pt-dist-val' }, seg.display),
+              h('span', { className: 'pt-dist-card-share' }, `${seg.pct.toFixed(1)}%`)))))
+      : h('div', { className: 'pt-empty' }, emptyText)
   }
 
-  function GlobalOverview({ sessions, workspaces, statuses, currentSessionId, liveUsage, liveStats, settings, onSelectSession }) {
+  function DonutCard(props) {
+    return h('section', { className: 'pt-card' },
+      h('div', { className: 'pt-card-head' }, h('h2', null, props.title)),
+      h(DonutBody, props))
+  }
+
+  function formatDurationLong(ms) {
+    if (!Number.isFinite(ms) || ms <= 0) return '0s'
+    if (ms < 60000) return `${(ms / 1000).toFixed(1)}s`
+    if (ms < 3600000) return `${Math.floor(ms / 60000)}m ${Math.floor((ms % 60000) / 1000)}s`
+    return `${(ms / 3600000).toFixed(1)}h`
+  }
+
+  function shortModelName(model) {
+    const raw = String(model || '').trim()
+    if (!raw) return ''
+    const parts = raw.split('/').filter(Boolean)
+    return parts.at(-1) || raw
+  }
+
+  function pathBaseName(p) {
+    const cleaned = String(p || '').replace(/[\\/]+$/, '')
+    const parts = cleaned.split(/[\\/]/).filter(Boolean)
+    return parts.at(-1) || cleaned || ''
+  }
+
+  function useHostTelemetry(refreshKey = 0) {
+    const [data, setData] = useState(null)
+    useEffect(() => {
+      let alive = true
+      const url = refreshKey > 0 ? `/powertools/telemetry?fresh=1&t=${refreshKey}` : '/powertools/telemetry'
+      fetch(url, { headers: { 'x-dsh-powertools': '1' } })
+        .then(res => (res && res.ok && typeof res.json === 'function' ? res.json() : null))
+        .then(json => { if (alive && json?.ok && Array.isArray(json.sessions)) setData(json) })
+        .catch(() => {})
+      return () => { alive = false }
+    }, [refreshKey])
+    return data
+  }
+
+  function GlobalOverview({ sessions, workspaces, statuses, currentSessionId, liveUsage, liveStats, settings, onSelectSession, refreshKey = 0 }) {
     const [range, setRange] = useState('all')
+    const [modelFilter, setModelFilter] = useState('all')
     const [wsFilter, setWsFilter] = useState('all')
-    const [heatMetric, setHeatMetric] = useState('tokens')
-    const [heatHover, setHeatHover] = useState(null)
+    const [wsMetric, setWsMetric] = useState('tokens')
+    const [sessionSort, setSessionSort] = useState('recent')
+    const hostTelemetry = useHostTelemetry(refreshKey)
 
     const fmt = v => formatTokens(v, settings.tokenUnit)
     const archived = new Set(workspaces?.archivedSessionIds ?? [])
-    const allItems = Object.values(sessions?.byId ?? {})
+    const liveById = sessions?.byId ?? {}
 
     const wsBySession = new Map()
-    const wsOptions = []
+    const wsByPath = new Map()
+    const wsOptionsMap = new Map()
     for (const ws of workspaces?.items ?? []) {
       const label = workspaceLabel(ws)
       const wsKey = ws.workspaceId || label
-      const ids = (ws.sessionIds ?? []).filter(id => sessions?.byId?.[id] && !sessions.byId[id].blank && sessions.byId[id].origin !== 'subagent')
+      const wsPath = String(ws.path || '').replace(/[\\/]+$/, '').toLowerCase()
+      if (wsPath) wsByPath.set(wsPath, { key: wsKey, label })
+      const ids = (ws.sessionIds ?? []).filter(id => liveById[id] && !liveById[id].blank && liveById[id].origin !== 'subagent')
       for (const id of ids) wsBySession.set(id, { key: wsKey, label })
-      if (ids.length > 0) wsOptions.push({ key: wsKey, label })
+      if (!wsOptionsMap.has(wsKey) && (ids.length > 0 || wsPath)) wsOptionsMap.set(wsKey, { key: wsKey, label })
     }
+
+    const resolveWorkspace = (id, cwd) => {
+      if (wsBySession.has(id)) return wsBySession.get(id)
+      const norm = String(cwd || '').replace(/[\\/]+$/, '').toLowerCase()
+      if (norm && wsByPath.has(norm)) return wsByPath.get(norm)
+      const base = pathBaseName(cwd)
+      if (base) return { key: `cwd:${norm || base}`, label: base }
+      return { key: '__ungrouped__', label: '未分组' }
+    }
+
+    const hostById = new Map()
+    for (const rec of hostTelemetry?.sessions ?? []) {
+      if (rec?.id) hostById.set(rec.id, rec)
+    }
+    const mergedIds = new Set([...Object.keys(liveById), ...hostById.keys()])
+    const mergedRecords = []
+    for (const id of mergedIds) {
+      const live = liveById[id]
+      const host = hostById.get(id)
+      const isSubagent = live?.origin === 'subagent'
+      const isArchived = archived.has(id) || (!live && Boolean(host))
+      const liveU = id === currentSessionId && liveUsage ? liveUsage : live?.projectionValues?.tokenUsage
+      const liveR = usageReading(liveU)
+      const liveIn = liveR?.input ?? 0
+      const liveOut = liveR?.output ?? 0
+      const liveCache = Math.max(0, liveU?.cacheReadTokens ?? 0)
+      const hostIn = host?.inputTokens ?? 0
+      const hostOut = host?.outputTokens ?? 0
+      const hostCache = host?.cacheReadTokens ?? 0
+      const inputTokens = Math.max(liveIn, hostIn)
+      const outputTokens = Math.max(liveOut, hostOut)
+      const cacheReadTokens = Math.max(liveCache, hostCache)
+      const totalTokens = inputTokens + outputTokens
+
+      const isCurrent = id === currentSessionId
+      const statsSrc = isCurrent && liveStats ? liveStats : null
+      const turns = Math.max(statsSrc?.turns ?? 0, host?.turns ?? 0)
+      const steps = Math.max(statsSrc?.steps ?? 0, host?.steps ?? 0)
+      const llmMs = Math.max(statsSrc?.llmMs ?? 0, host?.llmMs ?? 0)
+      const toolMs = Math.max(statsSrc?.toolMs ?? 0, host?.toolMs ?? 0)
+      const ttftMs = Math.max(statsSrc?.ttftMs ?? 0, host?.ttftMs ?? 0)
+      const ttftSteps = Math.max(statsSrc?.ttftSteps ?? 0, host?.ttftSteps ?? 0)
+      const decodeMs = Math.max(statsSrc?.decodeMs ?? 0, host?.decodeMs ?? 0)
+      const decodeTokens = Math.max(statsSrc?.decodeTokens ?? 0, host?.decodeTokens ?? 0)
+      const contextUsed = host?.contextUsed ?? 0
+      const contextWindow = host?.contextWindow ?? 0
+      const contextPct = contextWindow > 0 ? Math.min(100, Math.round((contextUsed / contextWindow) * 100)) : null
+      const blank = Boolean((live?.blank ?? host?.blank) && totalTokens === 0 && steps === 0 && turns === 0)
+      if (blank) continue
+
+      const ws = resolveWorkspace(id, live?.cwd || host?.cwd)
+      if (ws.key !== '__ungrouped__' && !wsOptionsMap.has(ws.key)) wsOptionsMap.set(ws.key, ws)
+      const modelRaw = host?.model || ''
+      const modelLabel = shortModelName(modelRaw)
+      const updatedAt = Math.max(Number(live?.updatedAt ?? 0), Number(live?.createdAt ?? 0), Number(host?.updatedAt ?? 0))
+      mergedRecords.push({
+        id,
+        title: live?.title || host?.title || '未命名会话',
+        ws,
+        modelKey: modelLabel || '',
+        modelRaw,
+        isSubagent,
+        isArchived,
+        canOpen: Boolean(live && !archived.has(id) && !isSubagent),
+        running: Boolean(statuses?.get?.(id)?.running || live?.running),
+        pending: Boolean(statuses?.get?.(id)?.pendingInteraction),
+        unread: Boolean(statuses?.get?.(id)?.completionUnread),
+        updatedAt,
+        turns,
+        steps,
+        llmMs,
+        toolMs,
+        ttftMs,
+        ttftSteps,
+        decodeMs,
+        decodeTokens,
+        speed: decodeMs > 0 && decodeTokens > 0 ? decodeTokens / (decodeMs / 1000) : null,
+        inputTokens,
+        outputTokens,
+        cacheReadTokens,
+        totalTokens,
+        contextUsed,
+        contextWindow,
+        contextPct,
+      })
+    }
+
+    const modelOptionMap = new Map()
+    for (const r of mergedRecords) {
+      if (r.modelKey && !modelOptionMap.has(r.modelKey)) modelOptionMap.set(r.modelKey, r.modelKey)
+    }
+    const modelOptions = [...modelOptionMap.keys()].sort((a, b) => a.localeCompare(b))
+    const wsOptions = [...wsOptionsMap.values()]
 
     const now = Date.now()
     const cutoff = range === 'today' ? now - 86400000 : range === '7d' ? now - 7 * 86400000 : range === '30d' ? now - 30 * 86400000 : 0
-    const tsOf = s => Number(s?.updatedAt ?? s?.createdAt ?? 0)
-    const tokOf = s => {
-      const u = s.id === currentSessionId && liveUsage ? liveUsage : s.projectionValues?.tokenUsage
-      if (!u) return { input: 0, output: 0, cache: 0, total: 0 }
-      const r = usageReading(u)
-      if (!r) return { input: 0, output: 0, cache: 0, total: 0 }
-      return { input: r.input, output: r.output, cache: Math.max(0, u.cacheReadTokens ?? 0), total: r.input + r.output }
-    }
-
-    const matchesScope = s => {
-      if (!s || s.blank) return false
-      if (wsFilter !== 'all') {
-        const ws = wsBySession.get(s.id)
-        if (!ws || ws.key !== wsFilter) return false
-      }
-      if (cutoff > 0) {
-        const t = tsOf(s)
-        if (t > 0 && t < cutoff) return false
-      }
+    const scopedAll = mergedRecords.filter(r => {
+      if (wsFilter !== 'all' && r.ws.key !== wsFilter) return false
+      if (modelFilter !== 'all' && r.modelKey !== modelFilter) return false
+      if (cutoff > 0 && r.updatedAt > 0 && r.updatedAt < cutoff) return false
       return true
-    }
+    })
 
-    const scopedAll = allItems.filter(matchesScope)
-    const activeSessions = scopedAll.filter(s => !archived.has(s.id) && s.origin !== 'subagent')
-    const archivedInScope = scopedAll.filter(s => archived.has(s.id) && s.origin !== 'subagent').length
-    const subagentCount = allItems.filter(s => s && s.origin === 'subagent' && !archived.has(s.id)).length
-    const runningCount = activeSessions.filter(s => statuses?.get?.(s.id)?.running || s.running).length
-    const pendingCount = activeSessions.filter(s => statuses?.get?.(s.id)?.pendingInteraction).length
-    const unreadCount = activeSessions.filter(s => statuses?.get?.(s.id)?.completionUnread).length
+    const primaryRecords = scopedAll.filter(r => !r.isSubagent)
+    const activeRecords = primaryRecords.filter(r => !r.isArchived)
+    const archivedInScope = primaryRecords.filter(r => r.isArchived).length
+    const runningCount = activeRecords.filter(r => r.running).length
+    const pendingCount = activeRecords.filter(r => r.pending).length
+    const unreadCount = activeRecords.filter(r => r.unread).length
 
-    let totalIn = 0, totalOut = 0, totalCache = 0
-    for (const s of scopedAll) {
-      const t = tokOf(s)
-      totalIn += t.input; totalOut += t.output; totalCache += t.cache
+    let totalTurns = 0, totalSteps = 0, totalIn = 0, totalOut = 0, totalCache = 0
+    let totalLlmMs = 0, totalToolMs = 0, totalDecodeMs = 0, totalDecodeTok = 0, totalTtftMs = 0, totalTtftSteps = 0
+    for (const r of scopedAll) {
+      totalTurns += r.turns
+      totalSteps += r.steps
+      totalIn += r.inputTokens
+      totalOut += r.outputTokens
+      totalCache += r.cacheReadTokens
+      totalLlmMs += r.llmMs
+      totalToolMs += r.toolMs
+      totalDecodeMs += r.decodeMs
+      totalDecodeTok += r.decodeTokens
+      totalTtftMs += r.ttftMs
+      totalTtftSteps += r.ttftSteps
     }
-    if (wsFilter === 'all' && liveUsage && (!currentSessionId || !sessions?.byId?.[currentSessionId])) {
+    if (wsFilter === 'all' && modelFilter === 'all' && liveUsage && (!currentSessionId || !liveById[currentSessionId])) {
       const r = usageReading(liveUsage)
       if (r) { totalIn += r.input; totalOut += r.output; totalCache += Math.max(0, liveUsage.cacheReadTokens ?? 0) }
     }
     const grandTotal = totalIn + totalOut
     const globalCachePct = totalIn > 0 ? (totalCache / totalIn) * 100 : null
-    const liveSpeed = speedReading(liveStats)
+    const avgDecodeSpeed = totalDecodeMs > 0 && totalDecodeTok > 0 ? totalDecodeTok / (totalDecodeMs / 1000) : speedReading(liveStats)
+    const avgTtftMs = totalTtftSteps > 0 ? totalTtftMs / totalTtftSteps : null
+    const totalDurationMs = totalLlmMs + totalToolMs
 
-    // Build 14-bucket trend series for the 3 KPI mini sparklines
-    const sparkSpanMs = range === 'today' ? 86400000 : range === '7d' ? 7 * 86400000 : range === '30d' ? 30 * 86400000 : 30 * 86400000
-    const sparkStart = now - sparkSpanMs
-    const sparkBuckets = 14
-    const sessSeries = new Array(sparkBuckets).fill(0)
-    const tokSeries = new Array(sparkBuckets).fill(0)
-    const wsActiveSeries = Array.from({ length: sparkBuckets }, () => new Set())
-    for (const s of scopedAll) {
-      const ts = tsOf(s)
-      if (ts <= 0) continue
-      const idx = Math.max(0, Math.min(sparkBuckets - 1, Math.floor(((Math.max(sparkStart, ts) - sparkStart) / sparkSpanMs) * (sparkBuckets - 0.001))))
-      if (s.origin !== 'subagent') sessSeries[idx] += 1
-      tokSeries[idx] += tokOf(s).total
-      const ws = wsBySession.get(s.id)
-      if (ws) wsActiveSeries[idx].add(ws.key)
-    }
-    const wsCountSeries = wsActiveSeries.map(set => set.size)
+    const chrono = [...primaryRecords].sort((a, b) => a.updatedAt - b.updatedAt).slice(-16)
+    const stepSeries = chrono.length >= 2 ? chrono.map(r => r.steps || 1) : [0, totalSteps || activeRecords.length]
+    const tokSeries = chrono.length >= 2 ? chrono.map(r => r.totalTokens) : [0, grandTotal]
+    const speedPts = chrono.filter(r => r.speed != null).map(r => r.speed)
+    const speedSeries = speedPts.length >= 2 ? speedPts : [0, avgDecodeSpeed ?? 0]
 
-    // Build 7-row x 32-col Usage Heatmap (last 224 days)
-    const heatCols = 32
-    const heatDays = heatCols * 7
-    const todayStart = new Date()
-    todayStart.setHours(0, 0, 0, 0)
-    const heatStartMs = todayStart.getTime() - (heatDays - 1) * 86400000
-    const heatCells = Array.from({ length: heatDays }, (_, i) => {
-      const dayMs = heatStartMs + i * 86400000
-      return { idx: i, dayMs, label: shortDate(dayMs), tokens: 0, sessions: 0 }
-    })
-    for (const s of scopedAll) {
-      const ts = tsOf(s)
-      if (ts < heatStartMs) continue
-      const dayIdx = Math.floor((ts - heatStartMs) / 86400000)
-      if (dayIdx >= 0 && dayIdx < heatDays) {
-        if (s.origin !== 'subagent') heatCells[dayIdx].sessions += 1
-        heatCells[dayIdx].tokens += tokOf(s).total
+    const modelStatsMap = new Map()
+    for (const r of scopedAll) {
+      if (!r.modelKey) continue
+      if (!modelStatsMap.has(r.modelKey)) {
+        modelStatsMap.set(r.modelKey, {
+          id: r.modelKey, label: r.modelKey, sessions: 0, steps: 0, turns: 0,
+          input: 0, output: 0, cache: 0, tokens: 0, decodeMs: 0, decodeTokens: 0, llmMs: 0,
+        })
       }
+      const m = modelStatsMap.get(r.modelKey)
+      if (!r.isSubagent) m.sessions += 1
+      m.steps += r.steps; m.turns += r.turns
+      m.input += r.inputTokens; m.output += r.outputTokens; m.cache += r.cacheReadTokens; m.tokens += r.totalTokens
+      m.decodeMs += r.decodeMs; m.decodeTokens += r.decodeTokens; m.llmMs += r.llmMs
     }
-    const heatVals = heatCells.map(c => (heatMetric === 'tokens' ? c.tokens : c.sessions))
-    const heatMax = Math.max(1, ...heatVals)
-    const heatLevel = v => v <= 0 ? 0 : v / heatMax < 0.25 ? 1 : v / heatMax < 0.55 ? 2 : v / heatMax < 0.8 ? 3 : 4
-    const heatAxisDates = [0, 80, 160, heatDays - 1].map(i => heatCells[i]?.label || '')
+    const modelStats = [...modelStatsMap.values()].sort((a, b) => b.tokens - a.tokens || b.steps - a.steps)
+    const maxModelTokens = Math.max(1, ...modelStats.map(m => m.tokens || m.steps))
 
-    // Build per-workspace stats for Timeline + Donut Charts
     const wsStatsMap = new Map()
-    const tlSlots = 32
-    const tlSpanMs = range === 'today' ? 86400000 : range === '7d' ? 7 * 86400000 : 30 * 86400000
-    const tlStartMs = now - tlSpanMs
-    for (const s of activeSessions) {
-      const ws = wsBySession.get(s.id) || { key: '__ungrouped__', label: '未分组' }
+    for (const r of primaryRecords) {
+      const ws = r.ws
       if (!wsStatsMap.has(ws.key)) {
         wsStatsMap.set(ws.key, {
           id: ws.key,
           filterKey: ws.key === '__ungrouped__' ? null : ws.key,
           label: ws.label,
           sessions: 0,
+          steps: 0,
           tokens: 0,
-          slots: new Array(tlSlots).fill(0), // 0=idle, 1=active, 2=running
+          durationMs: 0,
         })
       }
       const rec = wsStatsMap.get(ws.key)
       rec.sessions += 1
-      rec.tokens += tokOf(s).total
-      const ts = tsOf(s)
-      if (ts > 0) {
-        const slot = Math.max(0, Math.min(tlSlots - 1, Math.floor(((Math.max(tlStartMs, ts) - tlStartMs) / tlSpanMs) * (tlSlots - 0.001))))
-        const st = statuses?.get?.(s.id)
-        const isLive = Boolean(st?.running || s.running || st?.pendingInteraction)
-        rec.slots[slot] = Math.max(rec.slots[slot], isLive ? 2 : 1)
-      }
+      rec.steps += r.steps
+      rec.tokens += r.totalTokens
+      rec.durationMs += r.llmMs + r.toolMs
     }
     const wsStats = [...wsStatsMap.values()].sort((a, b) => b.tokens - a.tokens || b.sessions - a.sessions)
-    const tokenDonutItems = [...wsStats].filter(w => w.tokens > 0).slice(0, 5).map(w => ({
-      id: w.id, filterKey: w.filterKey, label: w.label, value: w.tokens, display: fmt(w.tokens),
-    }))
-    const sessionDonutItems = [...wsStats].sort((a, b) => b.sessions - a.sessions).slice(0, 5).map(w => ({
-      id: w.id, filterKey: w.filterKey, label: w.label, value: w.sessions, display: `${w.sessions}`,
-    }))
 
-    const recent = [...activeSessions].sort((a, b) => {
-      const sa = statuses?.get?.(a.id), sb = statuses?.get?.(b.id)
-      const pa = (sa?.pendingInteraction ? 3 : sa?.running || a.running ? 2 : sa?.completionUnread ? 1 : 0)
-      const pb = (sb?.pendingInteraction ? 3 : sb?.running || b.running ? 2 : sb?.completionUnread ? 1 : 0)
+    const hasModels = modelStats.length > 0
+    const leftDonutItems = hasModels
+      ? modelStats.slice(0, 5).map(m => ({ id: m.id, filterKey: m.id, label: m.label, value: m.tokens || m.steps, display: m.tokens > 0 ? fmt(m.tokens) : `${m.steps} 次` }))
+      : wsStats.filter(w => w.tokens > 0).slice(0, 5).map(w => ({ id: w.id, filterKey: w.filterKey, label: w.label, value: w.tokens, display: fmt(w.tokens) }))
+
+    const wsMetricKey = wsMetric === 'duration' && totalDurationMs > 0 ? 'duration' : wsMetric === 'sessions' ? 'sessions' : 'tokens'
+    const rightDonutSorted = [...wsStats].sort((a, b) => (wsMetricKey === 'duration' ? b.durationMs - a.durationMs : wsMetricKey === 'sessions' ? b.sessions - a.sessions : b.tokens - a.tokens))
+    const rightDonutItems = rightDonutSorted
+      .filter(w => (wsMetricKey === 'duration' ? w.durationMs > 0 : wsMetricKey === 'sessions' ? w.sessions > 0 : w.tokens > 0))
+      .slice(0, 5)
+      .map(w => ({
+        id: w.id,
+        filterKey: w.filterKey,
+        label: w.label,
+        value: wsMetricKey === 'duration' ? w.durationMs : wsMetricKey === 'sessions' ? w.sessions : w.tokens,
+        display: wsMetricKey === 'duration' ? formatDurationLong(w.durationMs) : wsMetricKey === 'sessions' ? `${w.sessions}` : fmt(w.tokens),
+      }))
+
+    const listCandidates = [...primaryRecords].filter(r => r.canOpen || r.totalTokens > 0 || r.steps > 0)
+    listCandidates.sort((a, b) => {
+      if (sessionSort === 'tokens') return b.totalTokens - a.totalTokens || b.updatedAt - a.updatedAt
+      if (sessionSort === 'context') return (b.contextPct ?? -1) - (a.contextPct ?? -1) || b.totalTokens - a.totalTokens
+      const pa = (a.pending ? 3 : a.running ? 2 : a.unread ? 1 : 0)
+      const pb = (b.pending ? 3 : b.running ? 2 : b.unread ? 1 : 0)
       if (pa !== pb) return pb - pa
-      return tsOf(b) - tsOf(a)
-    }).slice(0, 8)
+      return b.updatedAt - a.updatedAt
+    })
+    const visibleSessions = listCandidates.slice(0, 8)
 
     const toggleWorkspaceFilter = key => setWsFilter(prev => (prev === key ? 'all' : key))
+    const toggleModelFilter = key => setModelFilter(prev => (prev === key ? 'all' : key))
+    const hasFilter = range !== 'all' || modelFilter !== 'all' || wsFilter !== 'all'
+
     const metricCard = (title, value, sub, iconNode, series) => h('section', { className: 'pt-card pt-metric' },
       h('div', { className: 'pt-metric-label' },
         h('span', { className: 'pt-muted' }, title),
@@ -802,31 +1047,38 @@ function createPowertools(require, archivePlugin, editPlugin) {
       h('div', { className: 'pt-muted pt-metric-sub' }, sub),
       h(MetricMiniSpark, { values: series }))
 
+    const summaryText = totalSteps > 0
+      ? `${totalTurns} 轮对话 · ${fmt(totalSteps)} 次请求${modelOptions.length ? ` · ${modelOptions.length} 个模型` : ''}`
+      : `共 ${activeRecords.length} 个活跃会话 · ${wsStats.length || wsOptions.length} 个工作区`
+
     return h('div', { className: 'pt-dashboard pt-view-in', 'data-testid': 'agy-global-overview' },
       h('div', { className: 'pt-filter-bar', 'data-testid': 'agy-overview-filters' },
         valueSelect('时间范围', range, [['all', '全部时间'], ['today', '今天'], ['7d', '近 7 天'], ['30d', '近 30 天']], setRange, 'pt-field pt-filter-pill'),
+        modelOptions.length > 0 && valueSelect('模型筛选', modelFilter, [['all', '全部模型'], ...modelOptions.map(m => [m, m])], setModelFilter, 'pt-field pt-filter-pill'),
         wsOptions.length > 0 && valueSelect('工作区筛选', wsFilter, [['all', '全部工作区'], ...wsOptions.map(w => [w.key, w.label])], setWsFilter, 'pt-field pt-filter-pill'),
-        (range !== 'all' || wsFilter !== 'all') && button('清除筛选', () => { setRange('all'); setWsFilter('all') }, { className: 'pt-filter-chip-action' }),
-        h('span', { className: 'pt-muted pt-filter-summary' }, `共 ${activeSessions.length} 个活跃会话 · ${wsStats.length || wsOptions.length} 个工作区`)),
+        hasFilter && button('清除筛选', () => { setRange('all'); setModelFilter('all'); setWsFilter('all') }, { className: 'pt-filter-chip-action' }),
+        h('span', { className: 'pt-muted pt-filter-summary' }, summaryText)),
       h('div', { className: 'pt-metrics' },
         metricCard(
-          '活跃会话',
-          String(activeSessions.length),
-          h('span', { className: 'pt-metric-counts' },
-            runningCount > 0 && h('span', { className: 'pt-kpi-chip', 'data-tone': 'running' }, h('i'), `${runningCount} 运行中`),
-            pendingCount > 0 && h('span', { className: 'pt-kpi-chip', 'data-tone': 'warn' }, h('i'), `${pendingCount} 待处理`),
-            unreadCount > 0 && h('span', { className: 'pt-kpi-chip', 'data-tone': 'ok' }, h('i'), `${unreadCount} 未读`),
-            h('span', { className: 'pt-kpi-chip' }, `${archivedInScope} 已归档`)),
+          totalSteps > 0 ? '请求次数' : '活跃会话',
+          totalSteps > 0 ? fmt(totalSteps) : String(activeRecords.length),
+          h('span', { className: 'pt-metric-stack' },
+            totalSteps > 0 && h('span', null, `${totalTurns} 轮对话 · ${activeRecords.length} 活跃 / ${archivedInScope} 归档`),
+            h('span', { className: 'pt-metric-counts' },
+              runningCount > 0 && h('span', { className: 'pt-kpi-chip', 'data-tone': 'running' }, h('i'), `${runningCount} 运行中`),
+              pendingCount > 0 && h('span', { className: 'pt-kpi-chip', 'data-tone': 'warn' }, h('i'), `${pendingCount} 待处理`),
+              unreadCount > 0 && h('span', { className: 'pt-kpi-chip', 'data-tone': 'ok' }, h('i'), `${unreadCount} 未读`),
+              totalSteps === 0 && h('span', { className: 'pt-kpi-chip' }, `${archivedInScope} 已归档`))),
           h('svg', { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.9, strokeLinecap: 'round', strokeLinejoin: 'round' },
-            h('path', { d: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z' })),
-          sessSeries),
+            h('polyline', { points: '22 12 18 12 15 21 9 3 6 12 2 12' })),
+          stepSeries),
         metricCard(
-          '全局累计 Token',
+          '累计 Token',
           grandTotal > 0 ? fmt(grandTotal) : '—',
           grandTotal > 0
             ? h('span', { className: 'pt-metric-stack' },
                 h('span', null, `${fmt(totalIn)} 输入 / ${fmt(totalOut)} 输出`),
-                globalCachePct != null && h('span', null, '缓存命中 ', h('strong', { className: 'pt-kpi-hit' }, `${globalCachePct.toFixed(1)}%`)))
+                globalCachePct != null && h('span', null, '缓存命中 ', h('strong', { className: 'pt-kpi-hit' }, `${globalCachePct.toFixed(1)}%`), totalCache > 0 ? ` (${fmt(totalCache)})` : ''))
             : '暂无累计用量记录',
           h('svg', { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.9, strokeLinecap: 'round', strokeLinejoin: 'round' },
             h('polygon', { points: '12 2 2 7 12 12 22 7 12 2' }),
@@ -834,107 +1086,112 @@ function createPowertools(require, archivePlugin, editPlugin) {
             h('polyline', { points: '2 12 12 17 22 12' })),
           tokSeries),
         metricCard(
-          '工作区与效率',
-          liveSpeed != null ? `${liveSpeed.toFixed(1)} tok/s` : `${wsOptions.length} 工作区`,
+          '生成效率与耗时',
+          avgDecodeSpeed != null ? `${avgDecodeSpeed.toFixed(1)} tok/s` : (totalDurationMs > 0 ? formatDurationLong(totalDurationMs) : `${wsOptions.length} 工作区`),
           h('span', { className: 'pt-metric-stack' },
-            liveSpeed != null
-              ? h('span', null, `${wsOptions.length} 个工作区 · 实时吞吐`)
-              : h('span', null, runningCount > 0 ? `${runningCount} 个任务执行中` : `${activeSessions.length} 个活跃对话`),
-            subagentCount > 0 && h('span', null, `${subagentCount} 个子智能体`)),
+            avgTtftMs != null
+              ? h('span', null, `平均首字 ${duration(avgTtftMs)}`)
+              : h('span', null, `${wsOptions.length} 个工作区 · ${activeRecords.length} 活跃会话`),
+            totalDurationMs > 0 && h('span', null, `模型 ${formatDurationLong(totalLlmMs)} / 工具 ${formatDurationLong(totalToolMs)}`)),
           h('svg', { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.9, strokeLinecap: 'round', strokeLinejoin: 'round' },
             h('path', { d: 'M4.8 16.5a8.5 8.5 0 1 1 14.4 0' }), h('line', { x1: 12, y1: 13.5, x2: 16, y2: 8.5 })),
-          wsCountSeries)),
-      h('section', { className: 'pt-card', 'data-testid': 'agy-usage-heatmap' },
+          speedSeries)),
+      hasModels && h('section', { className: 'pt-card', 'data-testid': 'agy-model-performance' },
         h('div', { className: 'pt-card-head' },
           h('div', { className: 'pt-card-title-group' },
-            h('h2', null, '用量热力图'),
-            heatHover && h('span', { className: 'pt-muted' }, `${heatHover.label} · ${heatMetric === 'tokens' ? fmt(heatHover.tokens) + ' Token' : heatHover.sessions + ' 次会话'}`)),
-          h('div', { className: 'pt-tabs pt-seg-mini', role: 'tablist', 'aria-label': '热力图维度' },
-            button('Token', () => setHeatMetric('tokens'), { className: 'pt-tab', role: 'tab', 'aria-selected': heatMetric === 'tokens', 'aria-current': heatMetric === 'tokens' ? 'page' : undefined }),
-            button('会话', () => setHeatMetric('sessions'), { className: 'pt-tab', role: 'tab', 'aria-selected': heatMetric === 'sessions', 'aria-current': heatMetric === 'sessions' ? 'page' : undefined }))),
-        h('div', { className: 'pt-heat' },
-          h('div', { className: 'pt-heat-grid', onMouseLeave: () => setHeatHover(null) },
-            heatCells.map(cell => {
-              const val = heatMetric === 'tokens' ? cell.tokens : cell.sessions
-              const lvl = heatLevel(val)
-              return h('span', {
-                key: cell.idx,
-                className: 'pt-heat-cell',
-                'data-level': lvl,
-                title: `${cell.label}: ${fmt(cell.tokens)} Token / ${cell.sessions} 会话`,
-                onMouseEnter: () => setHeatHover(cell),
-              })
-            })),
-          h('div', { className: 'pt-heat-axis' }, heatAxisDates.map((d, i) => h('span', { key: i }, d))))),
-      wsStats.length > 0 && h('section', { className: 'pt-card', 'data-testid': 'agy-workspace-timeline' },
-        h('div', { className: 'pt-card-head' },
-          h('h2', null, '工作区活跃时间线'),
-          h('span', { className: 'pt-muted' }, `${wsStats.length} 个活跃工作区`)),
-        h('div', { className: 'pt-health' },
-          wsStats.slice(0, 6).map(ws => {
-            const share = activeSessions.length > 0 ? Math.round((ws.sessions / activeSessions.length) * 100) : 0
+            h('h2', null, '模型性能与用量'),
+            h('span', { className: 'pt-muted' }, '点击模型可联动筛选')),
+          h('span', { className: 'pt-muted' }, `${modelStats.length} 个模型`)),
+        h('div', { className: 'pt-model-list' },
+          modelStats.slice(0, 6).map((m, idx) => {
+            const pct = Math.max(2, Math.round(((m.tokens || m.steps) / maxModelTokens) * 100))
+            const speed = m.decodeMs > 0 && m.decodeTokens > 0 ? m.decodeTokens / (m.decodeMs / 1000) : null
+            const cachePct = m.input > 0 ? (m.cache / m.input) * 100 : null
+            const color = CHART_COLORS[idx % CHART_COLORS.length]
             return h('button', {
-              key: ws.id,
+              key: m.id,
               type: 'button',
-              className: 'pt-health-row',
-              'data-selected': wsFilter === ws.id ? 'true' : undefined,
-              onClick: () => { if (ws.filterKey) toggleWorkspaceFilter(ws.filterKey) },
+              className: 'pt-model-perf-row',
+              'data-selected': modelFilter === m.id ? 'true' : undefined,
+              onClick: () => toggleModelFilter(m.id),
             },
-              h('span', { className: 'pt-health-name', title: ws.label }, ws.label),
-              h('span', { className: 'pt-health-rail', 'aria-hidden': true },
-                ws.slots.map((state, idx) => h('span', { key: idx, className: 'pt-health-cell', 'data-state': state === 2 ? 'running' : state === 1 ? 'active' : 'idle' }))),
-              h('span', { className: 'pt-health-pct' }, `${share}%`))
+              h('div', { className: 'pt-model-perf-top' },
+                h('span', { className: 'pt-distribution-model' },
+                  h('span', { className: 'pt-donut-dot', style: { background: color } }),
+                  h('span', { className: 'pt-label', title: m.label }, m.label)),
+                h('span', { className: 'pt-model-perf-metrics' },
+                  speed != null && h('span', { className: 'pt-model-pill pt-model-pill-speed' }, `${speed.toFixed(1)} tok/s`),
+                  m.steps > 0 && h('span', { className: 'pt-muted' }, `${fmt(m.steps)} 请求`),
+                  cachePct != null && h('span', { className: 'pt-kpi-hit' }, `缓存 ${cachePct.toFixed(0)}%`),
+                  h('strong', { className: 'pt-model-tok' }, m.tokens > 0 ? fmt(m.tokens) : `${m.sessions} 会话`))),
+              h('div', { className: 'pt-model-bar-track', 'aria-hidden': true },
+                h('div', { className: 'pt-model-bar-fill', style: { width: `${pct}%`, background: color } })))
           }))),
       h('div', { className: 'pt-grid2', 'data-testid': 'agy-distribution-donuts' },
         h(DonutCard, {
-          title: 'Token 分布',
+          title: hasModels ? '模型 Token 分布' : '工作区 Token 分布',
           totalText: grandTotal > 0 ? fmt(grandTotal) : '0',
           unitText: 'Token',
-          items: tokenDonutItems,
+          items: leftDonutItems,
           emptyText: '暂无 Token 分布数据',
-          onPick: toggleWorkspaceFilter,
-          activeId: wsFilter !== 'all' ? wsFilter : null,
+          onPick: hasModels ? toggleModelFilter : toggleWorkspaceFilter,
+          activeId: hasModels ? (modelFilter !== 'all' ? modelFilter : null) : (wsFilter !== 'all' ? wsFilter : null),
         }),
-        h(DonutCard, {
-          title: '会话分布',
-          totalText: String(activeSessions.length),
-          unitText: '会话',
-          items: sessionDonutItems,
-          emptyText: '暂无活跃会话分布',
-          onPick: toggleWorkspaceFilter,
-          activeId: wsFilter !== 'all' ? wsFilter : null,
-        })),
-      h('section', { className: 'pt-card' },
-        h('div', { className: 'pt-card-head' }, h('h2', null, '最近与运行中会话'), h('span', { className: 'pt-muted' }, '点击快速切换')),
-        recent.length > 0
+        h('section', { className: 'pt-card' },
+          h('div', { className: 'pt-card-head' },
+            h('h2', null, '工作区分布'),
+            h('div', { className: 'pt-tabs pt-seg-mini', role: 'tablist', 'aria-label': '工作区维度' },
+              button('Token', () => setWsMetric('tokens'), { className: 'pt-tab', role: 'tab', 'aria-selected': wsMetricKey === 'tokens', 'aria-current': wsMetricKey === 'tokens' ? 'page' : undefined }),
+              totalDurationMs > 0 && button('耗时', () => setWsMetric('duration'), { className: 'pt-tab', role: 'tab', 'aria-selected': wsMetricKey === 'duration', 'aria-current': wsMetricKey === 'duration' ? 'page' : undefined }),
+              button('会话', () => setWsMetric('sessions'), { className: 'pt-tab', role: 'tab', 'aria-selected': wsMetricKey === 'sessions', 'aria-current': wsMetricKey === 'sessions' ? 'page' : undefined }))),
+          h(DonutBody, {
+            totalText: wsMetricKey === 'duration' ? formatDurationLong(totalDurationMs) : wsMetricKey === 'sessions' ? String(primaryRecords.length) : (grandTotal > 0 ? fmt(grandTotal) : '0'),
+            unitText: wsMetricKey === 'duration' ? '总耗时' : wsMetricKey === 'sessions' ? '会话' : 'Token',
+            title: '工作区分布',
+            items: rightDonutItems,
+            emptyText: '暂无工作区分布数据',
+            onPick: toggleWorkspaceFilter,
+            activeId: wsFilter !== 'all' ? wsFilter : null,
+          }))),
+      h('section', { className: 'pt-card', 'data-testid': 'agy-session-insights' },
+        h('div', { className: 'pt-card-head' },
+          h('div', { className: 'pt-card-title-group' },
+            h('h2', null, '会话监控与排行'),
+            h('span', { className: 'pt-muted' }, '点击活跃会话可快速跳转')),
+          h('div', { className: 'pt-tabs pt-seg-mini', role: 'tablist', 'aria-label': '会话排序' },
+            button('最近活跃', () => setSessionSort('recent'), { className: 'pt-tab', role: 'tab', 'aria-selected': sessionSort === 'recent', 'aria-current': sessionSort === 'recent' ? 'page' : undefined }),
+            button('Token 最高', () => setSessionSort('tokens'), { className: 'pt-tab', role: 'tab', 'aria-selected': sessionSort === 'tokens', 'aria-current': sessionSort === 'tokens' ? 'page' : undefined }),
+            button('上下文水位', () => setSessionSort('context'), { className: 'pt-tab', role: 'tab', 'aria-selected': sessionSort === 'context', 'aria-current': sessionSort === 'context' ? 'page' : undefined }))),
+        visibleSessions.length > 0
           ? h('div', { className: 'pt-recent-list' },
-              recent.map(s => {
-                const st = statuses?.get?.(s.id)
-                const isRunning = Boolean(st?.running || s.running)
-                const isPending = Boolean(st?.pendingInteraction)
-                const isUnread = Boolean(st?.completionUnread)
+              visibleSessions.map(s => {
                 const isCurrent = s.id === currentSessionId
-                const tok = tokOf(s).total
-                const wsName = wsBySession.get(s.id)?.label
-                const timeText = relativeTime(tsOf(s))
+                const timeText = relativeTime(s.updatedAt)
+                const ctxTone = s.contextPct != null ? (s.contextPct >= 95 ? 'error' : s.contextPct >= 80 ? 'warn' : 'ok') : undefined
                 return h('button', {
                   key: s.id,
                   type: 'button',
                   className: 'pt-recent-row',
+                  disabled: !s.canOpen,
                   'data-current': isCurrent ? 'true' : undefined,
-                  onClick: () => { onSelectSession?.(s.id) },
+                  'data-archived': s.isArchived ? 'true' : undefined,
+                  onClick: () => { if (s.canOpen) onSelectSession?.(s.id) },
                 },
-                  h('i', { className: 'pt-status-dot', 'data-state': isPending ? 'warn' : isRunning ? 'running' : isUnread ? 'unread' : 'idle' }),
-                  h('span', { className: 'pt-recent-title' }, s.title || '未命名会话'),
-                  wsName && h('span', { className: 'pt-recent-tag' }, wsName),
-                  tok > 0 && h('span', { className: 'pt-recent-tok' }, fmt(tok)),
-                  isPending
+                  h('i', { className: 'pt-status-dot', 'data-state': s.pending ? 'warn' : s.running ? 'running' : s.unread ? 'unread' : 'idle' }),
+                  h('span', { className: 'pt-recent-title', title: s.title }, s.title),
+                  s.modelKey && h('span', { className: 'pt-recent-tag pt-recent-model', title: s.modelRaw || s.modelKey }, s.modelKey),
+                  s.ws.key !== '__ungrouped__' && h('span', { className: 'pt-recent-tag' }, s.ws.label),
+                  s.contextPct != null && h('span', { className: 'pt-ctx-pill', 'data-tone': ctxTone, title: `上下文 ${fmt(s.contextUsed)} / ${fmt(s.contextWindow)}` }, `${s.contextPct}%`),
+                  s.totalTokens > 0 && h('span', { className: 'pt-recent-tok' }, fmt(s.totalTokens)),
+                  s.pending
                     ? h('span', { className: 'pt-badge', 'data-tone': 'warn' }, '待处理')
-                    : isRunning
+                    : s.running
                       ? h('span', { className: 'pt-badge', 'data-tone': 'running' }, '运行中')
-                      : isUnread
+                      : s.unread
                         ? h('span', { className: 'pt-badge', 'data-tone': 'ok' }, '未读')
-                        : (timeText && h('span', { className: 'pt-recent-time' }, timeText)))
+                        : s.isArchived
+                          ? h('span', { className: 'pt-badge', 'data-tone': 'muted' }, '已归档')
+                          : (timeText && h('span', { className: 'pt-recent-time' }, timeText)))
               }))
           : h('div', { className: 'pt-empty' }, '暂无匹配会话，调整筛选条件或开始新对话后将在此展示')))
   }
@@ -1025,10 +1282,10 @@ function createPowertools(require, archivePlugin, editPlugin) {
 
   function SettingsPanel(props) {
     const settings = useSettings()
-    const [topTab, setTopTab] = useState('settings')
+    const [topTab, setTopTab] = useState('overview')
     const [page, setPage] = useState('general'), [query, setQuery] = useState(''), [error, setError] = useState(''), [confirmReset, setConfirmReset] = useState(false)
     const [refreshing, setRefreshing] = useState(false)
-    const [, setTick] = useState(0)
+    const [tick, setTick] = useState(0)
     const sessions = typeof props.useSessions === 'function' ? props.useSessions(s => s) : context?.sessions?.list?.getSnapshot?.()
     const workspaces = typeof props.useWorkspaces === 'function' ? props.useWorkspaces(s => s) : context?.workspaces?.list?.getSnapshot?.()
     const statuses = typeof props.useSessionStatus === 'function' ? props.useSessionStatus(s => s) : null
@@ -1059,7 +1316,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
         ? h('div', { className: 'pt-content' },
             h('div', { className: 'pt-body' },
               h(GlobalOverview, {
-                sessions, workspaces, statuses, settings,
+                sessions, workspaces, statuses, settings, refreshKey: tick,
                 onSelectSession: id => { context?.uiWorkspace?.openSession?.(id) },
               })))
         : h(SettingsBody, { settings, update, error, page, setPage, query, setQuery, onRequestReset: () => setConfirmReset(true) }),
@@ -1582,7 +1839,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
     const [error, setError] = useState('')
     const [confirmReset, setConfirmReset] = useState(false)
     const [refreshing, setRefreshing] = useState(false)
-    const [, setTick] = useState(0)
+    const [tick, setTick] = useState(0)
     const [host, setHost] = useState(null)
     const btnRef = useRef(null)
     const popRef = useRef(null)
@@ -1619,7 +1876,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
       place()
       const outside = event => {
         if (popRef.current?.contains(event.target) || btnRef.current?.contains(event.target)) return
-        if (event.target?.closest?.('.pt-font-popup, .pt-modal-backdrop')) return
+        if (event.target?.closest?.('.pt-select-menu, .pt-font-popup, .pt-modal-backdrop')) return
         setOpen(false)
       }
       const escape = event => { if (event.key === 'Escape' && !confirmReset) { event.preventDefault(); setOpen(false) } }
@@ -1679,6 +1936,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
                   liveUsage: usage,
                   liveStats: stats,
                   settings,
+                  refreshKey: tick,
                   onSelectSession: id => { setOpen(false); context?.uiWorkspace?.openSession?.(id) },
                 }))
             : h('div', { className: 'pt-qp-scroll pt-qp-scroll-settings' },
@@ -1928,25 +2186,30 @@ const archivePlugin = (function(require) {
 .dsdel-heading{min-width:0}
 .dsdel-title{margin:0;font-size:22px;line-height:28px;font-weight:600;color:var(--dsw-alias-label-primary)}
 .dsdel-subtitle{margin:4px 0 0;font-size:13px;line-height:18px;color:var(--dsw-alias-label-tertiary)}
-.dsdel-danger-button{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;flex:none;border:1px solid var(--dsw-alias-state-error-primary);border-radius:var(--dsw-radius-sm);background:0 0;color:var(--dsw-alias-state-error-primary);font-family:inherit;font-size:13px;cursor:pointer;transition:background .1s,color .1s}
+.dsdel-danger-button{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px;flex:none;border:1px solid var(--dsw-alias-state-error-primary);border-radius:9999px;background:0 0;color:var(--dsw-alias-state-error-primary);font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:background .12s,color .12s}
 .dsdel-danger-button:hover:not(:disabled){background:var(--dsw-alias-state-error-primary);color:var(--dsw-alias-bg-base)}
 .dsdel-danger-button:disabled{opacity:.45;cursor:default}
 .dsdel-danger-button svg{width:14px;height:14px;display:block}
-.dsdel-toolbar{display:flex;align-items:center;gap:8px}
+.dsdel-toolbar{display:flex;align-items:center;gap:10px}
 .dsdel-search{position:relative;flex:1;min-width:0;display:flex;align-items:center}
-.dsdel-search svg{position:absolute;left:10px;width:14px;height:14px;color:var(--dsw-alias-label-tertiary);pointer-events:none}
-.dsdel-input{box-sizing:border-box;width:100%;height:36px;padding:0 12px 0 32px;border:1px solid var(--dsw-alias-border-l1);border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-family:inherit;font-size:13px;outline:none}
+.dsdel-search svg{position:absolute;left:12px;width:14px;height:14px;color:var(--dsw-alias-label-tertiary);pointer-events:none}
+.dsdel-input{box-sizing:border-box;width:100%;height:34px;padding:0 14px 0 34px;border:1px solid transparent;border-radius:9999px;background:var(--dsw-alias-interactive-bg-hover,#f3f4f6);color:var(--dsw-alias-label-primary);font-family:inherit;font-size:13px;outline:none;transition:border-color .12s,background-color .12s,box-shadow .12s}
 .dsdel-input::placeholder{color:var(--dsw-alias-label-tertiary)}
-.dsdel-input:focus{border-color:var(--dsw-alias-brand-primary)}
-.dsdel-filter{position:relative;flex:none;width:150px}
-.dsdel-filter-button{box-sizing:border-box;width:100%;height:36px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--dsw-alias-border-l1);border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);font-family:inherit;font-size:13px;cursor:pointer}
-.dsdel-filter-button:hover{color:var(--dsw-alias-label-primary)}
+.dsdel-input:focus{border-color:#2563eb;background:var(--dsw-alias-bg-base,#fff);box-shadow:0 0 0 2px rgba(37,99,235,.15)}
+.dsdel-filter{position:relative;flex:none;min-width:144px}
+.dsdel-filter-button{box-sizing:border-box;width:100%;height:34px;padding:0 12px 0 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--dsw-alias-border-l1,#e5e7eb);border-radius:9999px;background:var(--dsw-alias-bg-layer-1,#f9fafb);color:var(--dsw-alias-label-primary);font-family:inherit;font-size:13px;cursor:pointer;transition:background-color .12s,border-color .12s,box-shadow .12s}
+.dsdel-filter-button:hover{background:var(--dsw-alias-interactive-bg-hover,#f3f4f6)}
+.dsdel-filter-button[aria-expanded=true]{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.14)}
 .dsdel-filter-button span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dsdel-filter-button svg{width:12px;height:12px;flex:none}
-.dsdel-filter-menu{position:absolute;top:calc(100% + 4px);right:0;z-index:30;min-width:180px;max-height:240px;overflow:auto;padding:4px;border:1px solid var(--dsw-alias-border-l1);border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-overlay);box-shadow:0 12px 32px rgba(0,0,0,.35)}
-.dsdel-filter-option{display:block;width:100%;padding:7px 8px;border:none;border-radius:var(--dsw-radius-sm);background:0 0;color:var(--dsw-alias-label-secondary);font-family:inherit;font-size:13px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
-.dsdel-filter-option:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}
-.dsdel-filter-option[data-selected=true]{color:var(--dsw-alias-label-primary);font-weight:500}
+.dsdel-filter-button svg{width:12px;height:12px;flex:none;color:var(--dsw-alias-label-tertiary);transition:transform .15s cubic-bezier(.22,1,.36,1),color .12s}
+.dsdel-filter-button[aria-expanded=true] svg{transform:rotate(180deg);color:#2563eb}
+.dsdel-filter-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:40;min-width:190px;max-height:260px;overflow:auto;padding:5px;border:1px solid var(--dsw-alias-border-l1,#e5e7eb);border-radius:12px;background:var(--dsw-alias-bg-base,#ffffff);box-shadow:0 10px 30px rgba(15,23,42,.14),0 2px 6px rgba(15,23,42,.06)}
+body[data-ds-dark-theme] .dsdel-filter-menu{background:#1c1e23;border-color:rgba(255,255,255,.1);box-shadow:0 16px 38px rgba(0,0,0,.5)}
+.dsdel-filter-option{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:32px;padding:6px 10px;border:none;border-radius:8px;background:0 0;color:var(--dsw-alias-label-primary);font-family:inherit;font-size:13px;text-align:left;cursor:pointer;transition:background-color .1s,color .1s}
+.dsdel-filter-option span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsdel-filter-option svg{width:13px;height:13px;flex:none;color:#2563eb}
+.dsdel-filter-option:hover{background:var(--dsw-alias-interactive-bg-hover,#f3f4f6)}
+.dsdel-filter-option[data-selected=true]{background:rgba(37,99,235,.1);color:#2563eb;font-weight:500}
 .dsdel-banner{padding:10px 12px;border-radius:var(--dsw-radius-sm);font-size:13px;line-height:18px}
 .dsdel-banner.error{color:var(--dsw-alias-state-error-primary);border:1px solid var(--dsw-alias-state-error-primary)}
 .dsdel-banner.notice{color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1)}
@@ -2014,8 +2277,16 @@ const archivePlugin = (function(require) {
     function ChevronIcon() {
       return h(
         'svg',
-        { viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
-        h('path', { d: 'M4 6l4 4 4-4' }),
+        { viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+        h('path', { d: 'M4.5 6.5L8 10l3.5-3.5' }),
+      )
+    }
+
+    function CheckIcon() {
+      return h(
+        'svg',
+        { viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+        h('path', { d: 'M3.5 8.5L6.6 11.5L12.6 4.8' }),
       )
     }
 
@@ -2416,7 +2687,8 @@ const archivePlugin = (function(require) {
                           setFilterOpen(false)
                         },
                       },
-                      option.label,
+                      h('span', null, option.label),
+                      option.value === workspaceFilter ? h(CheckIcon) : null,
                     ),
                   ),
                 )

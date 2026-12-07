@@ -7,7 +7,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 test('existing installs upgrade to a single Powertools component', async () => {
  const manifest = JSON.parse(await readFile(path.join(root, 'package.json')))
  assert.equal(manifest.name, '@que2333/dsh-agent-features')
- assert.equal(manifest.version, '2.1.20')
+ assert.equal(manifest.version, '2.1.21')
  assert.deepEqual(manifest.bundleDependencies, ['@que2333/dsh-powertools'])
  assert.equal(manifest.dsh.client.platform, 'web')
  assert.equal(manifest.dsh.client.immediately, true)
@@ -23,7 +23,7 @@ test('existing installs upgrade to a single Powertools component', async () => {
  assert.ok(!patch.includes("name: '@que2333/dsh-edit-message'"))
  const component = JSON.parse(await readFile(path.join(root, 'powertools/package.json')))
  assert.equal(component.dsh?.client, undefined)
- for (const file of ['index.js','client.js','package.json','locale/zh.json','host/edit-message.js','host/session-delete.js','host/agent-enhancements.js','THIRD_PARTY_NOTICES.md']) {
+ for (const file of ['index.js','client.js','package.json','locale/zh.json','host/edit-message.js','host/session-delete.js','host/agent-enhancements.js','host/telemetry.js','THIRD_PARTY_NOTICES.md']) {
   assert.deepEqual(await readFile(path.join(root,'powertools',file)),await readFile(path.join(root,'node_modules/@que2333/dsh-powertools',file)))
  }
 })

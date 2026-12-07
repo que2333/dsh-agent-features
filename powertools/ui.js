@@ -10,7 +10,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
   const store = createSettingsStore(localStorage)
   const useSettings = () => useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot)
   const PANEL = 'dsh-powertools'
-  const VERSION = '2.1.20'
+  const VERSION = '2.1.21'
   let context
   let changePage = () => {}
   const openPanel = (page = 'general') => { changePage(page); context.layout.selectPanel(PANEL) }
@@ -49,7 +49,118 @@ function createPowertools(require, archivePlugin, editPlugin) {
     ['features', '会话增强', 'archiveChats', '已归档聊天', '开启后可从 DSH 设置侧栏打开已归档列表，并恢复或永久删除会话。'],
   ]
 
-  const valueSelect = (label, value, values, onChange, className = 'pt-field') => h('select', { 'aria-label': label, value, className, onChange: e => onChange(e.target.value) }, values.map(([v, text]) => h('option', { key: v, value: v }, text)))
+  const ChevronDownSvg = ({ size = 12, className = 'pt-field-chevron' }) => h('svg', {
+    width: size, height: size, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round', className, 'aria-hidden': true,
+  }, h('path', { d: 'M4.5 6.5 8 10l3.5-3.5' }))
+
+  const CheckSvg = ({ size = 13 }) => h('svg', {
+    width: size, height: size, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', className: 'pt-select-check', 'aria-hidden': true,
+  }, h('path', { d: 'M3.5 8.5 6.6 11.5 12.6 4.8' }))
+
+  function computeAnchoredPos(anchorEl, minW = 148, estHeight = 220, alignEnd = false) {
+    const rect = anchorEl?.getBoundingClientRect?.()
+    const vw = window.innerWidth || 1024
+    const vh = window.innerHeight || 768
+    if (!rect || (!rect.width && !rect.height)) return { top: 48, left: 24, minWidth: minW, maxHeight: 280, placement: 'bottom' }
+    const width = Math.max(minW, Math.round(rect.width))
+    const spaceBelow = vh - rect.bottom - 12
+    const spaceAbove = rect.top - 12
+    const openUp = spaceBelow < Math.min(estHeight, 200) && spaceAbove > spaceBelow
+    const maxHeight = Math.max(120, Math.min(300, Math.floor(openUp ? spaceAbove - 6 : spaceBelow - 6)))
+    let left = alignEnd ? rect.right - width : rect.left
+    left = Math.max(8, Math.min(left, vw - width - 8))
+    return openUp
+      ? { bottom: Math.max(8, Math.round(vh - rect.top + 6)), left: Math.round(left), minWidth: width, maxHeight, placement: 'top' }
+      : { top: Math.round(rect.bottom + 6), left: Math.round(left), minWidth: width, maxHeight, placement: 'bottom' }
+  }
+
+  function CustomSelect({ label, value, values, onChange, className = 'pt-field', alignEnd = false }) {
+    const [open, setOpen] = useState(false)
+    const [pos, setPos] = useState(null)
+    const triggerRef = useRef(null)
+    const menuRef = useRef(null)
+    const activeIndex = Math.max(0, values.findIndex(([v]) => String(v) === String(value)))
+    const selectedText = values[activeIndex]?.[1] ?? label
+
+    useEffect(() => {
+      if (!open) return
+      const place = () => setPos(computeAnchoredPos(triggerRef.current, 148, Math.min(280, values.length * 34 + 12), alignEnd))
+      place()
+      const outside = event => {
+        if (menuRef.current?.contains(event.target) || triggerRef.current?.contains(event.target)) return
+        setOpen(false)
+      }
+      const onKey = event => {
+        if (event.key === 'Escape') { event.preventDefault(); setOpen(false); triggerRef.current?.focus() }
+        else if (event.key === 'Tab') { setOpen(false) }
+      }
+      window.addEventListener('resize', place)
+      window.addEventListener('scroll', place, true)
+      document.addEventListener('pointerdown', outside, true)
+      window.addEventListener('keydown', onKey, true)
+      return () => {
+        window.removeEventListener('resize', place)
+        window.removeEventListener('scroll', place, true)
+        document.removeEventListener('pointerdown', outside, true)
+        window.removeEventListener('keydown', onKey, true)
+      }
+    }, [open, values.length, alignEnd])
+
+    const pick = nextVal => { onChange(String(nextVal)); setOpen(false); triggerRef.current?.focus() }
+    const onTriggerKeyDown = event => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault()
+        if (!open) { setOpen(true); return }
+        const step = event.key === 'ArrowDown' ? 1 : -1
+        const nextIdx = (activeIndex + step + values.length) % values.length
+        onChange(String(values[nextIdx][0]))
+      } else if (event.key === 'Home' && open && values.length) {
+        event.preventDefault(); onChange(String(values[0][0]))
+      } else if (event.key === 'End' && open && values.length) {
+        event.preventDefault(); onChange(String(values[values.length - 1][0]))
+      }
+    }
+
+    return h(React.Fragment, null,
+      h('button', {
+        ref: triggerRef,
+        type: 'button',
+        role: 'combobox',
+        'aria-label': label,
+        'aria-haspopup': 'listbox',
+        'aria-expanded': open,
+        'data-value': String(value),
+        className: `${className} pt-select-trigger`,
+        onClick: () => setOpen(v => !v),
+        onKeyDown: onTriggerKeyDown,
+      },
+        h('span', { className: 'pt-select-value' }, selectedText),
+        h(ChevronDownSvg, { className: 'pt-field-chevron pt-select-chevron' })),
+      open && createPortal(h('div', {
+        ref: menuRef,
+        className: 'pt-popover-card pt-select-menu',
+        role: 'listbox',
+        'aria-label': label,
+        'data-placement': pos?.placement ?? 'bottom',
+        style: pos ? { top: pos.top, bottom: pos.bottom, left: pos.left, minWidth: pos.minWidth, maxHeight: pos.maxHeight } : { top: 48, left: 24, minWidth: 148 },
+      },
+        values.map(([v, text]) => {
+          const selected = String(v) === String(value)
+          return h('button', {
+            key: String(v),
+            type: 'button',
+            role: 'option',
+            className: 'pt-select-option',
+            'aria-selected': selected,
+            'data-value': String(v),
+            onClick: () => pick(v),
+          },
+            h('span', { className: 'pt-select-option-label' }, text),
+            selected && h(CheckSvg))
+        })), document.body))
+  }
+
+  const valueSelect = (label, value, values, onChange, className = 'pt-field', alignEnd = false) => h(CustomSelect, { label, value, values, onChange, className, alignEnd })
   const switchControl = (key, label, settings, update) => h('button', { type: 'button', className: 'pt-switch', role: 'switch', 'aria-checked': settings[key], 'aria-label': label, onClick: () => update({ [key]: !settings[key] }) }, h('span'))
   const subToggle = (key, label, _description, settings, update) => h('div', { className: 'pt-subrow', key }, h('div', { className: 'pt-bubble-meta' }, h('div', { className: 'pt-bubble-title' }, label)), switchControl(key, label, settings, update))
 
@@ -86,7 +197,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
   }
 
   function LocalFontPicker({ settings, update }) {
-    const [open, setOpen] = useState(false), [query, setQuery] = useState(''), [fonts, setFonts] = useState(null), [error, setError] = useState(''), [loading, setLoading] = useState(false)
+    const [open, setOpen] = useState(false), [query, setQuery] = useState(''), [fonts, setFonts] = useState(null), [error, setError] = useState(''), [loading, setLoading] = useState(false), [pos, setPos] = useState(null)
     const trigger = useRef(null), popup = useRef(null)
     const loadFonts = async () => {
       setLoading(true); setError('')
@@ -107,10 +218,13 @@ function createPowertools(require, archivePlugin, editPlugin) {
     }
     useEffect(() => {
       if (!open) return
+      const place = () => setPos(computeAnchoredPos(trigger.current, 320, 340, true))
+      place()
       const outside = event => { if (!popup.current?.contains(event.target) && !trigger.current?.contains(event.target)) setOpen(false) }
       const escape = event => { if (event.key === 'Escape') { event.preventDefault(); setOpen(false); trigger.current?.focus() } }
+      window.addEventListener('resize', place); window.addEventListener('scroll', place, true)
       document.addEventListener('pointerdown', outside, true); window.addEventListener('keydown', escape, true)
-      return () => { document.removeEventListener('pointerdown', outside, true); window.removeEventListener('keydown', escape, true) }
+      return () => { window.removeEventListener('resize', place); window.removeEventListener('scroll', place, true); document.removeEventListener('pointerdown', outside, true); window.removeEventListener('keydown', escape, true) }
     }, [open])
     const q = query.trim().toLocaleLowerCase()
     const visibleFonts = (fonts ?? []).filter(entry => !q || entry.family.toLocaleLowerCase().includes(q) || (entry.alias && entry.alias.toLocaleLowerCase().includes(q)))
@@ -123,14 +237,21 @@ function createPowertools(require, archivePlugin, editPlugin) {
     const triggerDisplay = settings.customFont ? (fontAlias(settings.customFont) || settings.customFont) : '跟随客户端'
     const choose = family => { update({ customFont: family }); setOpen(false) }
     return h('div', { className: 'pt-font-control' },
-      button(h(React.Fragment, null, h('span', { title: settings.customFont || undefined }, triggerDisplay), h('svg', { width: 12, height: 12, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round', className: 'pt-field-chevron', 'aria-hidden': true }, h('path', { d: 'M4.5 6.5 8 10l3.5-3.5' }))), async () => { setOpen(!open); if (!open && fonts === null) await loadFonts() }, { ref: trigger, className: 'pt-field pt-font-trigger', 'aria-haspopup': 'dialog', 'aria-expanded': open, 'aria-label': '本地字体' }),
-      valueSelect('字重', settings.customFontWeight, weightOptions, value => update({ customFontWeight: Number(value) }), `pt-field${settings.customFontWeight === 0 ? ' pt-field-muted' : ''}`),
-      open && createPortal(h('div', { ref: popup, className: 'pt-font-popup pt-popover-card', role: 'dialog', 'aria-label': '选择本地字体' },
+      button(h(React.Fragment, null, h('span', { title: settings.customFont || undefined }, triggerDisplay), h(ChevronDownSvg, { className: 'pt-field-chevron pt-select-chevron' })), async () => { setOpen(!open); if (!open && fonts === null) await loadFonts() }, { ref: trigger, className: 'pt-field pt-font-trigger', 'aria-haspopup': 'dialog', 'aria-expanded': open, 'aria-label': '本地字体' }),
+      valueSelect('字重', settings.customFontWeight, weightOptions, value => update({ customFontWeight: Number(value) }), `pt-field${settings.customFontWeight === 0 ? ' pt-field-muted' : ''}`, true),
+      open && createPortal(h('div', {
+        ref: popup,
+        className: 'pt-font-popup pt-popover-card',
+        role: 'dialog',
+        'aria-label': '选择本地字体',
+        'data-placement': pos?.placement ?? 'bottom',
+        style: pos ? { top: pos.top, bottom: pos.bottom, left: pos.left } : undefined,
+      },
         h('div', { className: 'pt-bubble-head' }, h('span', { className: 'pt-muted', role: 'status' }, loading ? '正在读取字体…' : fonts ? `${visibleFonts.length} / ${fonts.length} 个字体族` : '已安装字体'),
           h('div', { className: 'pt-css-btns' }, button('恢复默认', () => { update({ customFont: '', customFontWeight: 0 }); setOpen(false) }), button('重新读取', loadFonts, { disabled: loading }))),
         field('搜索字体', query, setQuery, { type: 'search', placeholder: '搜索字体名称或中文别名', className: 'pt-acct-input', autoFocus: true }),
         error && h('p', { className: 'pt-error', role: 'alert' }, error),
-        h('div', { className: 'pt-font-options', role: 'listbox', 'aria-label': '已安装字体' }, loading ? h('span', { className: 'pt-muted' }, '读取中…') : visibleFonts.length ? visibleFonts.map(entry => button(h(React.Fragment, null, h('span', { className: 'pt-font-option-main' }, h('span', { style: { fontFamily: JSON.stringify(entry.family) } }, entry.alias || entry.family), entry.alias && h('span', { className: 'pt-font-alias' }, entry.family)), entry.family === settings.customFont && h('span', { 'aria-hidden': true }, '✓')), () => choose(entry.family), { key: entry.family, role: 'option', 'aria-selected': entry.family === settings.customFont, className: 'pt-font-option' })) : h('span', { className: 'pt-muted' }, fonts ? '没有匹配的字体' : '允许访问本地字体后可在此搜索'))), document.body))
+        h('div', { className: 'pt-font-options', role: 'listbox', 'aria-label': '已安装字体' }, loading ? h('span', { className: 'pt-muted' }, '读取中…') : visibleFonts.length ? visibleFonts.map(entry => button(h(React.Fragment, null, h('span', { className: 'pt-font-option-main' }, h('span', { style: { fontFamily: JSON.stringify(entry.family) } }, entry.alias || entry.family), entry.alias && h('span', { className: 'pt-font-alias' }, entry.family)), entry.family === settings.customFont && h(CheckSvg)), () => choose(entry.family), { key: entry.family, role: 'option', 'aria-selected': entry.family === settings.customFont, className: 'pt-font-option' })) : h('span', { className: 'pt-muted' }, fonts ? '没有匹配的字体' : '允许访问本地字体后可在此搜索'))), document.body))
   }
 
   function BubblePanel({ settings, update }) {
@@ -181,14 +302,14 @@ function createPowertools(require, archivePlugin, editPlugin) {
     if (key === 'font') control = h(LocalFontPicker, { settings, update })
     else if (key === 'customCssEnabled') control = h(CssEditor, { settings, update })
     else if (typeof DEFAULTS[key] === 'boolean') control = switchControl(key, label, settings, update)
-    else if (key === 'sidebarProjectLimit') control = valueSelect(label, settings[key], [[0, '默认 (6)'], [1, '1 条'], [2, '2 条'], [3, '3 条'], [4, '4 条'], [5, '5 条'], [10, '10 条'], [-1, '全部展开']], value => update({ [key]: Number(value) }))
-    else if (key === 'tokenUnit') control = valueSelect(label, settings[key], [['compact', 'K / M / B (国际通用)'], ['zh', '万 / 亿 (中文计数)']], value => update({ [key]: value }))
-    else if (key === 'composerIndicatorTone') control = valueSelect(label, settings[key], [['semantic', '语义彩色'], ['muted', '静谧灰']], value => update({ [key]: value }))
-    else if (key === 'pasteCollapseThreshold') control = valueSelect(label, settings[key], [[1000, '1000 字符'], [2000, '2000 字符'], [4000, '4000 字符'], [8000, '8000 字符']], value => update({ [key]: Number(value) }))
+    else if (key === 'sidebarProjectLimit') control = valueSelect(label, settings[key], [[0, '默认 (6)'], [1, '1 条'], [2, '2 条'], [3, '3 条'], [4, '4 条'], [5, '5 条'], [10, '10 条'], [-1, '全部展开']], value => update({ [key]: Number(value) }), 'pt-field', true)
+    else if (key === 'tokenUnit') control = valueSelect(label, settings[key], [['compact', 'K / M / B (国际通用)'], ['zh', '万 / 亿 (中文计数)']], value => update({ [key]: value }), 'pt-field', true)
+    else if (key === 'composerIndicatorTone') control = valueSelect(label, settings[key], [['semantic', '语义彩色'], ['muted', '静谧灰']], value => update({ [key]: value }), 'pt-field', true)
+    else if (key === 'pasteCollapseThreshold') control = valueSelect(label, settings[key], [[1000, '1000 字符'], [2000, '2000 字符'], [4000, '4000 字符'], [8000, '8000 字符']], value => update({ [key]: Number(value) }), 'pt-field', true)
     let nested = null
     if (key === 'userBubbleTint' && settings.userBubbleTint) nested = h(BubblePanel, { settings, update })
     if (key === 'sidebarRunningGroup' && settings.sidebarRunningGroup) nested = h('div', { className: 'pt-nested' }, subToggle('keepUnread', '在顶部分组保留未读会话', '会话完成后保留未读项目，打开查看后自动移出。', settings, update), subToggle('keepRead', '在顶部分组保留已查看会话', '已查看的会话保留在监控分组，可手动移除。', settings, update))
-    if (key === 'pasteCollapse' && settings.pasteCollapse) nested = h('div', { className: 'pt-nested' }, h('div', { className: 'pt-subrow' }, h('div', { className: 'pt-bubble-meta' }, h('div', { className: 'pt-bubble-title' }, '触发阈值')), valueSelect('触发阈值', settings.pasteCollapseThreshold, [[1000, '1000 字符'], [2000, '2000 字符'], [4000, '4000 字符'], [8000, '8000 字符']], value => update({ pasteCollapseThreshold: Number(value) }), 'pt-field')))
+    if (key === 'pasteCollapse' && settings.pasteCollapse) nested = h('div', { className: 'pt-nested' }, h('div', { className: 'pt-subrow' }, h('div', { className: 'pt-bubble-meta' }, h('div', { className: 'pt-bubble-title' }, '触发阈值')), valueSelect('触发阈值', settings.pasteCollapseThreshold, [[1000, '1000 字符'], [2000, '2000 字符'], [4000, '4000 字符'], [8000, '8000 字符']], value => update({ pasteCollapseThreshold: Number(value) }), 'pt-field', true)))
     if (key === 'timing' && settings.timing) nested = h('div', { className: 'pt-nested' }, subToggle('toolDetails', '点击用时展开工具', '点击每轮用时标签展开或收起工具调用详情。', settings, update))
     return h('div', { className: `pt-setting${nested ? ' pt-setting-has-nested' : ''}`, 'data-setting': key, 'data-category': category },
       h('div', { className: 'pt-setting-main' },
@@ -244,7 +365,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
       h('path', { d: linePath, fill: 'none', stroke: 'var(--primary)', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round', strokeOpacity: hasData ? 0.92 : 0.35 }))
   }
 
-  function DonutCard({ title, totalText, unitText, items, emptyText, onPick, activeId }) {
+  function DonutBody({ title, totalText, unitText, items, emptyText, onPick, activeId }) {
     const [hoverIdx, setHoverIdx] = useState(null)
     const size = 128, r = 48, cx = size / 2, cy = size / 2
     const circ = 2 * Math.PI * r
@@ -257,203 +378,327 @@ function createPowertools(require, archivePlugin, editPlugin) {
       offset += len
       return seg
     })
-    return h('section', { className: 'pt-card' },
-      h('div', { className: 'pt-card-head' }, h('h2', null, title)),
-      sum > 0
-        ? h('div', { className: 'pt-dist-card' },
-            h('div', { className: 'pt-donut' },
-              h('svg', { viewBox: `0 0 ${size} ${size}`, role: 'img', 'aria-label': `${title} ${totalText}` },
-                h('circle', { cx, cy, r, fill: 'none', className: 'pt-donut-track', strokeWidth: 13 }),
-                segments.map(seg => h('circle', {
-                  key: seg.id,
-                  cx, cy, r,
-                  fill: 'none',
-                  strokeWidth: 13,
-                  strokeDasharray: `${Math.max(0.8, seg.len - (segments.length > 1 ? 1.5 : 0))} ${circ}`,
-                  strokeDashoffset: -seg.offset,
-                  transform: `rotate(-90 ${cx} ${cy})`,
-                  className: 'pt-donut-segment',
-                  style: { '--pt-chart': seg.color },
-                  'data-dim': hoverIdx != null && hoverIdx !== seg.idx ? 'true' : undefined,
-                  'data-clickable': onPick && seg.filterKey ? 'true' : undefined,
-                  onMouseEnter: () => setHoverIdx(seg.idx),
-                  onMouseLeave: () => setHoverIdx(null),
-                  onClick: () => { if (onPick && seg.filterKey) onPick(seg.filterKey) },
-                }))),
-              h('div', { className: 'pt-donut-total' },
-                h('strong', null, totalText),
-                h('span', { className: 'pt-muted' }, unitText))),
-            h('div', { className: 'pt-dist-card-legend' },
-              segments.map(seg => h('button', {
+    return sum > 0
+      ? h('div', { className: 'pt-dist-card' },
+          h('div', { className: 'pt-donut' },
+            h('svg', { viewBox: `0 0 ${size} ${size}`, role: 'img', 'aria-label': `${title} ${totalText}` },
+              h('circle', { cx, cy, r, fill: 'none', className: 'pt-donut-track', strokeWidth: 13 }),
+              segments.map(seg => h('circle', {
                 key: seg.id,
-                type: 'button',
-                className: 'pt-dist-card-row',
-                'data-selected': activeId && seg.filterKey === activeId ? 'true' : undefined,
+                cx, cy, r,
+                fill: 'none',
+                strokeWidth: 13,
+                strokeDasharray: `${Math.max(0.8, seg.len - (segments.length > 1 ? 1.5 : 0))} ${circ}`,
+                strokeDashoffset: -seg.offset,
+                transform: `rotate(-90 ${cx} ${cy})`,
+                className: 'pt-donut-segment',
+                style: { '--pt-chart': seg.color },
                 'data-dim': hoverIdx != null && hoverIdx !== seg.idx ? 'true' : undefined,
+                'data-clickable': onPick && seg.filterKey ? 'true' : undefined,
                 onMouseEnter: () => setHoverIdx(seg.idx),
                 onMouseLeave: () => setHoverIdx(null),
                 onClick: () => { if (onPick && seg.filterKey) onPick(seg.filterKey) },
-              },
-                h('span', { className: 'pt-distribution-model' },
-                  h('span', { className: 'pt-donut-dot', style: { background: seg.color } }),
-                  h('span', { className: 'pt-label', title: seg.label }, seg.label)),
-                h('span', { className: 'pt-dist-val' }, seg.display),
-                h('span', { className: 'pt-dist-card-share' }, `${seg.pct.toFixed(1)}%`)))))
-        : h('div', { className: 'pt-empty' }, emptyText))
+              }))),
+            h('div', { className: 'pt-donut-total' },
+              h('strong', null, totalText),
+              h('span', { className: 'pt-muted' }, unitText))),
+          h('div', { className: 'pt-dist-card-legend' },
+            segments.map(seg => h('button', {
+              key: seg.id,
+              type: 'button',
+              className: 'pt-dist-card-row',
+              'data-selected': activeId && seg.filterKey === activeId ? 'true' : undefined,
+              'data-dim': hoverIdx != null && hoverIdx !== seg.idx ? 'true' : undefined,
+              onMouseEnter: () => setHoverIdx(seg.idx),
+              onMouseLeave: () => setHoverIdx(null),
+              onClick: () => { if (onPick && seg.filterKey) onPick(seg.filterKey) },
+            },
+              h('span', { className: 'pt-distribution-model' },
+                h('span', { className: 'pt-donut-dot', style: { background: seg.color } }),
+                h('span', { className: 'pt-label', title: seg.label }, seg.label)),
+              h('span', { className: 'pt-dist-val' }, seg.display),
+              h('span', { className: 'pt-dist-card-share' }, `${seg.pct.toFixed(1)}%`)))))
+      : h('div', { className: 'pt-empty' }, emptyText)
   }
 
-  function GlobalOverview({ sessions, workspaces, statuses, currentSessionId, liveUsage, liveStats, settings, onSelectSession }) {
+  function DonutCard(props) {
+    return h('section', { className: 'pt-card' },
+      h('div', { className: 'pt-card-head' }, h('h2', null, props.title)),
+      h(DonutBody, props))
+  }
+
+  function formatDurationLong(ms) {
+    if (!Number.isFinite(ms) || ms <= 0) return '0s'
+    if (ms < 60000) return `${(ms / 1000).toFixed(1)}s`
+    if (ms < 3600000) return `${Math.floor(ms / 60000)}m ${Math.floor((ms % 60000) / 1000)}s`
+    return `${(ms / 3600000).toFixed(1)}h`
+  }
+
+  function shortModelName(model) {
+    const raw = String(model || '').trim()
+    if (!raw) return ''
+    const parts = raw.split('/').filter(Boolean)
+    return parts.at(-1) || raw
+  }
+
+  function pathBaseName(p) {
+    const cleaned = String(p || '').replace(/[\\/]+$/, '')
+    const parts = cleaned.split(/[\\/]/).filter(Boolean)
+    return parts.at(-1) || cleaned || ''
+  }
+
+  function useHostTelemetry(refreshKey = 0) {
+    const [data, setData] = useState(null)
+    useEffect(() => {
+      let alive = true
+      const url = refreshKey > 0 ? `/powertools/telemetry?fresh=1&t=${refreshKey}` : '/powertools/telemetry'
+      fetch(url, { headers: { 'x-dsh-powertools': '1' } })
+        .then(res => (res && res.ok && typeof res.json === 'function' ? res.json() : null))
+        .then(json => { if (alive && json?.ok && Array.isArray(json.sessions)) setData(json) })
+        .catch(() => {})
+      return () => { alive = false }
+    }, [refreshKey])
+    return data
+  }
+
+  function GlobalOverview({ sessions, workspaces, statuses, currentSessionId, liveUsage, liveStats, settings, onSelectSession, refreshKey = 0 }) {
     const [range, setRange] = useState('all')
+    const [modelFilter, setModelFilter] = useState('all')
     const [wsFilter, setWsFilter] = useState('all')
-    const [heatMetric, setHeatMetric] = useState('tokens')
-    const [heatHover, setHeatHover] = useState(null)
+    const [wsMetric, setWsMetric] = useState('tokens')
+    const [sessionSort, setSessionSort] = useState('recent')
+    const hostTelemetry = useHostTelemetry(refreshKey)
 
     const fmt = v => formatTokens(v, settings.tokenUnit)
     const archived = new Set(workspaces?.archivedSessionIds ?? [])
-    const allItems = Object.values(sessions?.byId ?? {})
+    const liveById = sessions?.byId ?? {}
 
     const wsBySession = new Map()
-    const wsOptions = []
+    const wsByPath = new Map()
+    const wsOptionsMap = new Map()
     for (const ws of workspaces?.items ?? []) {
       const label = workspaceLabel(ws)
       const wsKey = ws.workspaceId || label
-      const ids = (ws.sessionIds ?? []).filter(id => sessions?.byId?.[id] && !sessions.byId[id].blank && sessions.byId[id].origin !== 'subagent')
+      const wsPath = String(ws.path || '').replace(/[\\/]+$/, '').toLowerCase()
+      if (wsPath) wsByPath.set(wsPath, { key: wsKey, label })
+      const ids = (ws.sessionIds ?? []).filter(id => liveById[id] && !liveById[id].blank && liveById[id].origin !== 'subagent')
       for (const id of ids) wsBySession.set(id, { key: wsKey, label })
-      if (ids.length > 0) wsOptions.push({ key: wsKey, label })
+      if (!wsOptionsMap.has(wsKey) && (ids.length > 0 || wsPath)) wsOptionsMap.set(wsKey, { key: wsKey, label })
     }
+
+    const resolveWorkspace = (id, cwd) => {
+      if (wsBySession.has(id)) return wsBySession.get(id)
+      const norm = String(cwd || '').replace(/[\\/]+$/, '').toLowerCase()
+      if (norm && wsByPath.has(norm)) return wsByPath.get(norm)
+      const base = pathBaseName(cwd)
+      if (base) return { key: `cwd:${norm || base}`, label: base }
+      return { key: '__ungrouped__', label: '未分组' }
+    }
+
+    const hostById = new Map()
+    for (const rec of hostTelemetry?.sessions ?? []) {
+      if (rec?.id) hostById.set(rec.id, rec)
+    }
+    const mergedIds = new Set([...Object.keys(liveById), ...hostById.keys()])
+    const mergedRecords = []
+    for (const id of mergedIds) {
+      const live = liveById[id]
+      const host = hostById.get(id)
+      const isSubagent = live?.origin === 'subagent'
+      const isArchived = archived.has(id) || (!live && Boolean(host))
+      const liveU = id === currentSessionId && liveUsage ? liveUsage : live?.projectionValues?.tokenUsage
+      const liveR = usageReading(liveU)
+      const liveIn = liveR?.input ?? 0
+      const liveOut = liveR?.output ?? 0
+      const liveCache = Math.max(0, liveU?.cacheReadTokens ?? 0)
+      const hostIn = host?.inputTokens ?? 0
+      const hostOut = host?.outputTokens ?? 0
+      const hostCache = host?.cacheReadTokens ?? 0
+      const inputTokens = Math.max(liveIn, hostIn)
+      const outputTokens = Math.max(liveOut, hostOut)
+      const cacheReadTokens = Math.max(liveCache, hostCache)
+      const totalTokens = inputTokens + outputTokens
+
+      const isCurrent = id === currentSessionId
+      const statsSrc = isCurrent && liveStats ? liveStats : null
+      const turns = Math.max(statsSrc?.turns ?? 0, host?.turns ?? 0)
+      const steps = Math.max(statsSrc?.steps ?? 0, host?.steps ?? 0)
+      const llmMs = Math.max(statsSrc?.llmMs ?? 0, host?.llmMs ?? 0)
+      const toolMs = Math.max(statsSrc?.toolMs ?? 0, host?.toolMs ?? 0)
+      const ttftMs = Math.max(statsSrc?.ttftMs ?? 0, host?.ttftMs ?? 0)
+      const ttftSteps = Math.max(statsSrc?.ttftSteps ?? 0, host?.ttftSteps ?? 0)
+      const decodeMs = Math.max(statsSrc?.decodeMs ?? 0, host?.decodeMs ?? 0)
+      const decodeTokens = Math.max(statsSrc?.decodeTokens ?? 0, host?.decodeTokens ?? 0)
+      const contextUsed = host?.contextUsed ?? 0
+      const contextWindow = host?.contextWindow ?? 0
+      const contextPct = contextWindow > 0 ? Math.min(100, Math.round((contextUsed / contextWindow) * 100)) : null
+      const blank = Boolean((live?.blank ?? host?.blank) && totalTokens === 0 && steps === 0 && turns === 0)
+      if (blank) continue
+
+      const ws = resolveWorkspace(id, live?.cwd || host?.cwd)
+      if (ws.key !== '__ungrouped__' && !wsOptionsMap.has(ws.key)) wsOptionsMap.set(ws.key, ws)
+      const modelRaw = host?.model || ''
+      const modelLabel = shortModelName(modelRaw)
+      const updatedAt = Math.max(Number(live?.updatedAt ?? 0), Number(live?.createdAt ?? 0), Number(host?.updatedAt ?? 0))
+      mergedRecords.push({
+        id,
+        title: live?.title || host?.title || '未命名会话',
+        ws,
+        modelKey: modelLabel || '',
+        modelRaw,
+        isSubagent,
+        isArchived,
+        canOpen: Boolean(live && !archived.has(id) && !isSubagent),
+        running: Boolean(statuses?.get?.(id)?.running || live?.running),
+        pending: Boolean(statuses?.get?.(id)?.pendingInteraction),
+        unread: Boolean(statuses?.get?.(id)?.completionUnread),
+        updatedAt,
+        turns,
+        steps,
+        llmMs,
+        toolMs,
+        ttftMs,
+        ttftSteps,
+        decodeMs,
+        decodeTokens,
+        speed: decodeMs > 0 && decodeTokens > 0 ? decodeTokens / (decodeMs / 1000) : null,
+        inputTokens,
+        outputTokens,
+        cacheReadTokens,
+        totalTokens,
+        contextUsed,
+        contextWindow,
+        contextPct,
+      })
+    }
+
+    const modelOptionMap = new Map()
+    for (const r of mergedRecords) {
+      if (r.modelKey && !modelOptionMap.has(r.modelKey)) modelOptionMap.set(r.modelKey, r.modelKey)
+    }
+    const modelOptions = [...modelOptionMap.keys()].sort((a, b) => a.localeCompare(b))
+    const wsOptions = [...wsOptionsMap.values()]
 
     const now = Date.now()
     const cutoff = range === 'today' ? now - 86400000 : range === '7d' ? now - 7 * 86400000 : range === '30d' ? now - 30 * 86400000 : 0
-    const tsOf = s => Number(s?.updatedAt ?? s?.createdAt ?? 0)
-    const tokOf = s => {
-      const u = s.id === currentSessionId && liveUsage ? liveUsage : s.projectionValues?.tokenUsage
-      if (!u) return { input: 0, output: 0, cache: 0, total: 0 }
-      const r = usageReading(u)
-      if (!r) return { input: 0, output: 0, cache: 0, total: 0 }
-      return { input: r.input, output: r.output, cache: Math.max(0, u.cacheReadTokens ?? 0), total: r.input + r.output }
-    }
-
-    const matchesScope = s => {
-      if (!s || s.blank) return false
-      if (wsFilter !== 'all') {
-        const ws = wsBySession.get(s.id)
-        if (!ws || ws.key !== wsFilter) return false
-      }
-      if (cutoff > 0) {
-        const t = tsOf(s)
-        if (t > 0 && t < cutoff) return false
-      }
+    const scopedAll = mergedRecords.filter(r => {
+      if (wsFilter !== 'all' && r.ws.key !== wsFilter) return false
+      if (modelFilter !== 'all' && r.modelKey !== modelFilter) return false
+      if (cutoff > 0 && r.updatedAt > 0 && r.updatedAt < cutoff) return false
       return true
-    }
+    })
 
-    const scopedAll = allItems.filter(matchesScope)
-    const activeSessions = scopedAll.filter(s => !archived.has(s.id) && s.origin !== 'subagent')
-    const archivedInScope = scopedAll.filter(s => archived.has(s.id) && s.origin !== 'subagent').length
-    const subagentCount = allItems.filter(s => s && s.origin === 'subagent' && !archived.has(s.id)).length
-    const runningCount = activeSessions.filter(s => statuses?.get?.(s.id)?.running || s.running).length
-    const pendingCount = activeSessions.filter(s => statuses?.get?.(s.id)?.pendingInteraction).length
-    const unreadCount = activeSessions.filter(s => statuses?.get?.(s.id)?.completionUnread).length
+    const primaryRecords = scopedAll.filter(r => !r.isSubagent)
+    const activeRecords = primaryRecords.filter(r => !r.isArchived)
+    const archivedInScope = primaryRecords.filter(r => r.isArchived).length
+    const runningCount = activeRecords.filter(r => r.running).length
+    const pendingCount = activeRecords.filter(r => r.pending).length
+    const unreadCount = activeRecords.filter(r => r.unread).length
 
-    let totalIn = 0, totalOut = 0, totalCache = 0
-    for (const s of scopedAll) {
-      const t = tokOf(s)
-      totalIn += t.input; totalOut += t.output; totalCache += t.cache
+    let totalTurns = 0, totalSteps = 0, totalIn = 0, totalOut = 0, totalCache = 0
+    let totalLlmMs = 0, totalToolMs = 0, totalDecodeMs = 0, totalDecodeTok = 0, totalTtftMs = 0, totalTtftSteps = 0
+    for (const r of scopedAll) {
+      totalTurns += r.turns
+      totalSteps += r.steps
+      totalIn += r.inputTokens
+      totalOut += r.outputTokens
+      totalCache += r.cacheReadTokens
+      totalLlmMs += r.llmMs
+      totalToolMs += r.toolMs
+      totalDecodeMs += r.decodeMs
+      totalDecodeTok += r.decodeTokens
+      totalTtftMs += r.ttftMs
+      totalTtftSteps += r.ttftSteps
     }
-    if (wsFilter === 'all' && liveUsage && (!currentSessionId || !sessions?.byId?.[currentSessionId])) {
+    if (wsFilter === 'all' && modelFilter === 'all' && liveUsage && (!currentSessionId || !liveById[currentSessionId])) {
       const r = usageReading(liveUsage)
       if (r) { totalIn += r.input; totalOut += r.output; totalCache += Math.max(0, liveUsage.cacheReadTokens ?? 0) }
     }
     const grandTotal = totalIn + totalOut
     const globalCachePct = totalIn > 0 ? (totalCache / totalIn) * 100 : null
-    const liveSpeed = speedReading(liveStats)
+    const avgDecodeSpeed = totalDecodeMs > 0 && totalDecodeTok > 0 ? totalDecodeTok / (totalDecodeMs / 1000) : speedReading(liveStats)
+    const avgTtftMs = totalTtftSteps > 0 ? totalTtftMs / totalTtftSteps : null
+    const totalDurationMs = totalLlmMs + totalToolMs
 
-    // Build 14-bucket trend series for the 3 KPI mini sparklines
-    const sparkSpanMs = range === 'today' ? 86400000 : range === '7d' ? 7 * 86400000 : range === '30d' ? 30 * 86400000 : 30 * 86400000
-    const sparkStart = now - sparkSpanMs
-    const sparkBuckets = 14
-    const sessSeries = new Array(sparkBuckets).fill(0)
-    const tokSeries = new Array(sparkBuckets).fill(0)
-    const wsActiveSeries = Array.from({ length: sparkBuckets }, () => new Set())
-    for (const s of scopedAll) {
-      const ts = tsOf(s)
-      if (ts <= 0) continue
-      const idx = Math.max(0, Math.min(sparkBuckets - 1, Math.floor(((Math.max(sparkStart, ts) - sparkStart) / sparkSpanMs) * (sparkBuckets - 0.001))))
-      if (s.origin !== 'subagent') sessSeries[idx] += 1
-      tokSeries[idx] += tokOf(s).total
-      const ws = wsBySession.get(s.id)
-      if (ws) wsActiveSeries[idx].add(ws.key)
-    }
-    const wsCountSeries = wsActiveSeries.map(set => set.size)
+    const chrono = [...primaryRecords].sort((a, b) => a.updatedAt - b.updatedAt).slice(-16)
+    const stepSeries = chrono.length >= 2 ? chrono.map(r => r.steps || 1) : [0, totalSteps || activeRecords.length]
+    const tokSeries = chrono.length >= 2 ? chrono.map(r => r.totalTokens) : [0, grandTotal]
+    const speedPts = chrono.filter(r => r.speed != null).map(r => r.speed)
+    const speedSeries = speedPts.length >= 2 ? speedPts : [0, avgDecodeSpeed ?? 0]
 
-    // Build 7-row x 32-col Usage Heatmap (last 224 days)
-    const heatCols = 32
-    const heatDays = heatCols * 7
-    const todayStart = new Date()
-    todayStart.setHours(0, 0, 0, 0)
-    const heatStartMs = todayStart.getTime() - (heatDays - 1) * 86400000
-    const heatCells = Array.from({ length: heatDays }, (_, i) => {
-      const dayMs = heatStartMs + i * 86400000
-      return { idx: i, dayMs, label: shortDate(dayMs), tokens: 0, sessions: 0 }
-    })
-    for (const s of scopedAll) {
-      const ts = tsOf(s)
-      if (ts < heatStartMs) continue
-      const dayIdx = Math.floor((ts - heatStartMs) / 86400000)
-      if (dayIdx >= 0 && dayIdx < heatDays) {
-        if (s.origin !== 'subagent') heatCells[dayIdx].sessions += 1
-        heatCells[dayIdx].tokens += tokOf(s).total
+    const modelStatsMap = new Map()
+    for (const r of scopedAll) {
+      if (!r.modelKey) continue
+      if (!modelStatsMap.has(r.modelKey)) {
+        modelStatsMap.set(r.modelKey, {
+          id: r.modelKey, label: r.modelKey, sessions: 0, steps: 0, turns: 0,
+          input: 0, output: 0, cache: 0, tokens: 0, decodeMs: 0, decodeTokens: 0, llmMs: 0,
+        })
       }
+      const m = modelStatsMap.get(r.modelKey)
+      if (!r.isSubagent) m.sessions += 1
+      m.steps += r.steps; m.turns += r.turns
+      m.input += r.inputTokens; m.output += r.outputTokens; m.cache += r.cacheReadTokens; m.tokens += r.totalTokens
+      m.decodeMs += r.decodeMs; m.decodeTokens += r.decodeTokens; m.llmMs += r.llmMs
     }
-    const heatVals = heatCells.map(c => (heatMetric === 'tokens' ? c.tokens : c.sessions))
-    const heatMax = Math.max(1, ...heatVals)
-    const heatLevel = v => v <= 0 ? 0 : v / heatMax < 0.25 ? 1 : v / heatMax < 0.55 ? 2 : v / heatMax < 0.8 ? 3 : 4
-    const heatAxisDates = [0, 80, 160, heatDays - 1].map(i => heatCells[i]?.label || '')
+    const modelStats = [...modelStatsMap.values()].sort((a, b) => b.tokens - a.tokens || b.steps - a.steps)
+    const maxModelTokens = Math.max(1, ...modelStats.map(m => m.tokens || m.steps))
 
-    // Build per-workspace stats for Timeline + Donut Charts
     const wsStatsMap = new Map()
-    const tlSlots = 32
-    const tlSpanMs = range === 'today' ? 86400000 : range === '7d' ? 7 * 86400000 : 30 * 86400000
-    const tlStartMs = now - tlSpanMs
-    for (const s of activeSessions) {
-      const ws = wsBySession.get(s.id) || { key: '__ungrouped__', label: '未分组' }
+    for (const r of primaryRecords) {
+      const ws = r.ws
       if (!wsStatsMap.has(ws.key)) {
         wsStatsMap.set(ws.key, {
           id: ws.key,
           filterKey: ws.key === '__ungrouped__' ? null : ws.key,
           label: ws.label,
           sessions: 0,
+          steps: 0,
           tokens: 0,
-          slots: new Array(tlSlots).fill(0), // 0=idle, 1=active, 2=running
+          durationMs: 0,
         })
       }
       const rec = wsStatsMap.get(ws.key)
       rec.sessions += 1
-      rec.tokens += tokOf(s).total
-      const ts = tsOf(s)
-      if (ts > 0) {
-        const slot = Math.max(0, Math.min(tlSlots - 1, Math.floor(((Math.max(tlStartMs, ts) - tlStartMs) / tlSpanMs) * (tlSlots - 0.001))))
-        const st = statuses?.get?.(s.id)
-        const isLive = Boolean(st?.running || s.running || st?.pendingInteraction)
-        rec.slots[slot] = Math.max(rec.slots[slot], isLive ? 2 : 1)
-      }
+      rec.steps += r.steps
+      rec.tokens += r.totalTokens
+      rec.durationMs += r.llmMs + r.toolMs
     }
     const wsStats = [...wsStatsMap.values()].sort((a, b) => b.tokens - a.tokens || b.sessions - a.sessions)
-    const tokenDonutItems = [...wsStats].filter(w => w.tokens > 0).slice(0, 5).map(w => ({
-      id: w.id, filterKey: w.filterKey, label: w.label, value: w.tokens, display: fmt(w.tokens),
-    }))
-    const sessionDonutItems = [...wsStats].sort((a, b) => b.sessions - a.sessions).slice(0, 5).map(w => ({
-      id: w.id, filterKey: w.filterKey, label: w.label, value: w.sessions, display: `${w.sessions}`,
-    }))
 
-    const recent = [...activeSessions].sort((a, b) => {
-      const sa = statuses?.get?.(a.id), sb = statuses?.get?.(b.id)
-      const pa = (sa?.pendingInteraction ? 3 : sa?.running || a.running ? 2 : sa?.completionUnread ? 1 : 0)
-      const pb = (sb?.pendingInteraction ? 3 : sb?.running || b.running ? 2 : sb?.completionUnread ? 1 : 0)
+    const hasModels = modelStats.length > 0
+    const leftDonutItems = hasModels
+      ? modelStats.slice(0, 5).map(m => ({ id: m.id, filterKey: m.id, label: m.label, value: m.tokens || m.steps, display: m.tokens > 0 ? fmt(m.tokens) : `${m.steps} 次` }))
+      : wsStats.filter(w => w.tokens > 0).slice(0, 5).map(w => ({ id: w.id, filterKey: w.filterKey, label: w.label, value: w.tokens, display: fmt(w.tokens) }))
+
+    const wsMetricKey = wsMetric === 'duration' && totalDurationMs > 0 ? 'duration' : wsMetric === 'sessions' ? 'sessions' : 'tokens'
+    const rightDonutSorted = [...wsStats].sort((a, b) => (wsMetricKey === 'duration' ? b.durationMs - a.durationMs : wsMetricKey === 'sessions' ? b.sessions - a.sessions : b.tokens - a.tokens))
+    const rightDonutItems = rightDonutSorted
+      .filter(w => (wsMetricKey === 'duration' ? w.durationMs > 0 : wsMetricKey === 'sessions' ? w.sessions > 0 : w.tokens > 0))
+      .slice(0, 5)
+      .map(w => ({
+        id: w.id,
+        filterKey: w.filterKey,
+        label: w.label,
+        value: wsMetricKey === 'duration' ? w.durationMs : wsMetricKey === 'sessions' ? w.sessions : w.tokens,
+        display: wsMetricKey === 'duration' ? formatDurationLong(w.durationMs) : wsMetricKey === 'sessions' ? `${w.sessions}` : fmt(w.tokens),
+      }))
+
+    const listCandidates = [...primaryRecords].filter(r => r.canOpen || r.totalTokens > 0 || r.steps > 0)
+    listCandidates.sort((a, b) => {
+      if (sessionSort === 'tokens') return b.totalTokens - a.totalTokens || b.updatedAt - a.updatedAt
+      if (sessionSort === 'context') return (b.contextPct ?? -1) - (a.contextPct ?? -1) || b.totalTokens - a.totalTokens
+      const pa = (a.pending ? 3 : a.running ? 2 : a.unread ? 1 : 0)
+      const pb = (b.pending ? 3 : b.running ? 2 : b.unread ? 1 : 0)
       if (pa !== pb) return pb - pa
-      return tsOf(b) - tsOf(a)
-    }).slice(0, 8)
+      return b.updatedAt - a.updatedAt
+    })
+    const visibleSessions = listCandidates.slice(0, 8)
 
     const toggleWorkspaceFilter = key => setWsFilter(prev => (prev === key ? 'all' : key))
+    const toggleModelFilter = key => setModelFilter(prev => (prev === key ? 'all' : key))
+    const hasFilter = range !== 'all' || modelFilter !== 'all' || wsFilter !== 'all'
+
     const metricCard = (title, value, sub, iconNode, series) => h('section', { className: 'pt-card pt-metric' },
       h('div', { className: 'pt-metric-label' },
         h('span', { className: 'pt-muted' }, title),
@@ -462,31 +707,38 @@ function createPowertools(require, archivePlugin, editPlugin) {
       h('div', { className: 'pt-muted pt-metric-sub' }, sub),
       h(MetricMiniSpark, { values: series }))
 
+    const summaryText = totalSteps > 0
+      ? `${totalTurns} 轮对话 · ${fmt(totalSteps)} 次请求${modelOptions.length ? ` · ${modelOptions.length} 个模型` : ''}`
+      : `共 ${activeRecords.length} 个活跃会话 · ${wsStats.length || wsOptions.length} 个工作区`
+
     return h('div', { className: 'pt-dashboard pt-view-in', 'data-testid': 'agy-global-overview' },
       h('div', { className: 'pt-filter-bar', 'data-testid': 'agy-overview-filters' },
         valueSelect('时间范围', range, [['all', '全部时间'], ['today', '今天'], ['7d', '近 7 天'], ['30d', '近 30 天']], setRange, 'pt-field pt-filter-pill'),
+        modelOptions.length > 0 && valueSelect('模型筛选', modelFilter, [['all', '全部模型'], ...modelOptions.map(m => [m, m])], setModelFilter, 'pt-field pt-filter-pill'),
         wsOptions.length > 0 && valueSelect('工作区筛选', wsFilter, [['all', '全部工作区'], ...wsOptions.map(w => [w.key, w.label])], setWsFilter, 'pt-field pt-filter-pill'),
-        (range !== 'all' || wsFilter !== 'all') && button('清除筛选', () => { setRange('all'); setWsFilter('all') }, { className: 'pt-filter-chip-action' }),
-        h('span', { className: 'pt-muted pt-filter-summary' }, `共 ${activeSessions.length} 个活跃会话 · ${wsStats.length || wsOptions.length} 个工作区`)),
+        hasFilter && button('清除筛选', () => { setRange('all'); setModelFilter('all'); setWsFilter('all') }, { className: 'pt-filter-chip-action' }),
+        h('span', { className: 'pt-muted pt-filter-summary' }, summaryText)),
       h('div', { className: 'pt-metrics' },
         metricCard(
-          '活跃会话',
-          String(activeSessions.length),
-          h('span', { className: 'pt-metric-counts' },
-            runningCount > 0 && h('span', { className: 'pt-kpi-chip', 'data-tone': 'running' }, h('i'), `${runningCount} 运行中`),
-            pendingCount > 0 && h('span', { className: 'pt-kpi-chip', 'data-tone': 'warn' }, h('i'), `${pendingCount} 待处理`),
-            unreadCount > 0 && h('span', { className: 'pt-kpi-chip', 'data-tone': 'ok' }, h('i'), `${unreadCount} 未读`),
-            h('span', { className: 'pt-kpi-chip' }, `${archivedInScope} 已归档`)),
+          totalSteps > 0 ? '请求次数' : '活跃会话',
+          totalSteps > 0 ? fmt(totalSteps) : String(activeRecords.length),
+          h('span', { className: 'pt-metric-stack' },
+            totalSteps > 0 && h('span', null, `${totalTurns} 轮对话 · ${activeRecords.length} 活跃 / ${archivedInScope} 归档`),
+            h('span', { className: 'pt-metric-counts' },
+              runningCount > 0 && h('span', { className: 'pt-kpi-chip', 'data-tone': 'running' }, h('i'), `${runningCount} 运行中`),
+              pendingCount > 0 && h('span', { className: 'pt-kpi-chip', 'data-tone': 'warn' }, h('i'), `${pendingCount} 待处理`),
+              unreadCount > 0 && h('span', { className: 'pt-kpi-chip', 'data-tone': 'ok' }, h('i'), `${unreadCount} 未读`),
+              totalSteps === 0 && h('span', { className: 'pt-kpi-chip' }, `${archivedInScope} 已归档`))),
           h('svg', { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.9, strokeLinecap: 'round', strokeLinejoin: 'round' },
-            h('path', { d: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z' })),
-          sessSeries),
+            h('polyline', { points: '22 12 18 12 15 21 9 3 6 12 2 12' })),
+          stepSeries),
         metricCard(
-          '全局累计 Token',
+          '累计 Token',
           grandTotal > 0 ? fmt(grandTotal) : '—',
           grandTotal > 0
             ? h('span', { className: 'pt-metric-stack' },
                 h('span', null, `${fmt(totalIn)} 输入 / ${fmt(totalOut)} 输出`),
-                globalCachePct != null && h('span', null, '缓存命中 ', h('strong', { className: 'pt-kpi-hit' }, `${globalCachePct.toFixed(1)}%`)))
+                globalCachePct != null && h('span', null, '缓存命中 ', h('strong', { className: 'pt-kpi-hit' }, `${globalCachePct.toFixed(1)}%`), totalCache > 0 ? ` (${fmt(totalCache)})` : ''))
             : '暂无累计用量记录',
           h('svg', { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.9, strokeLinecap: 'round', strokeLinejoin: 'round' },
             h('polygon', { points: '12 2 2 7 12 12 22 7 12 2' }),
@@ -494,107 +746,112 @@ function createPowertools(require, archivePlugin, editPlugin) {
             h('polyline', { points: '2 12 12 17 22 12' })),
           tokSeries),
         metricCard(
-          '工作区与效率',
-          liveSpeed != null ? `${liveSpeed.toFixed(1)} tok/s` : `${wsOptions.length} 工作区`,
+          '生成效率与耗时',
+          avgDecodeSpeed != null ? `${avgDecodeSpeed.toFixed(1)} tok/s` : (totalDurationMs > 0 ? formatDurationLong(totalDurationMs) : `${wsOptions.length} 工作区`),
           h('span', { className: 'pt-metric-stack' },
-            liveSpeed != null
-              ? h('span', null, `${wsOptions.length} 个工作区 · 实时吞吐`)
-              : h('span', null, runningCount > 0 ? `${runningCount} 个任务执行中` : `${activeSessions.length} 个活跃对话`),
-            subagentCount > 0 && h('span', null, `${subagentCount} 个子智能体`)),
+            avgTtftMs != null
+              ? h('span', null, `平均首字 ${duration(avgTtftMs)}`)
+              : h('span', null, `${wsOptions.length} 个工作区 · ${activeRecords.length} 活跃会话`),
+            totalDurationMs > 0 && h('span', null, `模型 ${formatDurationLong(totalLlmMs)} / 工具 ${formatDurationLong(totalToolMs)}`)),
           h('svg', { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.9, strokeLinecap: 'round', strokeLinejoin: 'round' },
             h('path', { d: 'M4.8 16.5a8.5 8.5 0 1 1 14.4 0' }), h('line', { x1: 12, y1: 13.5, x2: 16, y2: 8.5 })),
-          wsCountSeries)),
-      h('section', { className: 'pt-card', 'data-testid': 'agy-usage-heatmap' },
+          speedSeries)),
+      hasModels && h('section', { className: 'pt-card', 'data-testid': 'agy-model-performance' },
         h('div', { className: 'pt-card-head' },
           h('div', { className: 'pt-card-title-group' },
-            h('h2', null, '用量热力图'),
-            heatHover && h('span', { className: 'pt-muted' }, `${heatHover.label} · ${heatMetric === 'tokens' ? fmt(heatHover.tokens) + ' Token' : heatHover.sessions + ' 次会话'}`)),
-          h('div', { className: 'pt-tabs pt-seg-mini', role: 'tablist', 'aria-label': '热力图维度' },
-            button('Token', () => setHeatMetric('tokens'), { className: 'pt-tab', role: 'tab', 'aria-selected': heatMetric === 'tokens', 'aria-current': heatMetric === 'tokens' ? 'page' : undefined }),
-            button('会话', () => setHeatMetric('sessions'), { className: 'pt-tab', role: 'tab', 'aria-selected': heatMetric === 'sessions', 'aria-current': heatMetric === 'sessions' ? 'page' : undefined }))),
-        h('div', { className: 'pt-heat' },
-          h('div', { className: 'pt-heat-grid', onMouseLeave: () => setHeatHover(null) },
-            heatCells.map(cell => {
-              const val = heatMetric === 'tokens' ? cell.tokens : cell.sessions
-              const lvl = heatLevel(val)
-              return h('span', {
-                key: cell.idx,
-                className: 'pt-heat-cell',
-                'data-level': lvl,
-                title: `${cell.label}: ${fmt(cell.tokens)} Token / ${cell.sessions} 会话`,
-                onMouseEnter: () => setHeatHover(cell),
-              })
-            })),
-          h('div', { className: 'pt-heat-axis' }, heatAxisDates.map((d, i) => h('span', { key: i }, d))))),
-      wsStats.length > 0 && h('section', { className: 'pt-card', 'data-testid': 'agy-workspace-timeline' },
-        h('div', { className: 'pt-card-head' },
-          h('h2', null, '工作区活跃时间线'),
-          h('span', { className: 'pt-muted' }, `${wsStats.length} 个活跃工作区`)),
-        h('div', { className: 'pt-health' },
-          wsStats.slice(0, 6).map(ws => {
-            const share = activeSessions.length > 0 ? Math.round((ws.sessions / activeSessions.length) * 100) : 0
+            h('h2', null, '模型性能与用量'),
+            h('span', { className: 'pt-muted' }, '点击模型可联动筛选')),
+          h('span', { className: 'pt-muted' }, `${modelStats.length} 个模型`)),
+        h('div', { className: 'pt-model-list' },
+          modelStats.slice(0, 6).map((m, idx) => {
+            const pct = Math.max(2, Math.round(((m.tokens || m.steps) / maxModelTokens) * 100))
+            const speed = m.decodeMs > 0 && m.decodeTokens > 0 ? m.decodeTokens / (m.decodeMs / 1000) : null
+            const cachePct = m.input > 0 ? (m.cache / m.input) * 100 : null
+            const color = CHART_COLORS[idx % CHART_COLORS.length]
             return h('button', {
-              key: ws.id,
+              key: m.id,
               type: 'button',
-              className: 'pt-health-row',
-              'data-selected': wsFilter === ws.id ? 'true' : undefined,
-              onClick: () => { if (ws.filterKey) toggleWorkspaceFilter(ws.filterKey) },
+              className: 'pt-model-perf-row',
+              'data-selected': modelFilter === m.id ? 'true' : undefined,
+              onClick: () => toggleModelFilter(m.id),
             },
-              h('span', { className: 'pt-health-name', title: ws.label }, ws.label),
-              h('span', { className: 'pt-health-rail', 'aria-hidden': true },
-                ws.slots.map((state, idx) => h('span', { key: idx, className: 'pt-health-cell', 'data-state': state === 2 ? 'running' : state === 1 ? 'active' : 'idle' }))),
-              h('span', { className: 'pt-health-pct' }, `${share}%`))
+              h('div', { className: 'pt-model-perf-top' },
+                h('span', { className: 'pt-distribution-model' },
+                  h('span', { className: 'pt-donut-dot', style: { background: color } }),
+                  h('span', { className: 'pt-label', title: m.label }, m.label)),
+                h('span', { className: 'pt-model-perf-metrics' },
+                  speed != null && h('span', { className: 'pt-model-pill pt-model-pill-speed' }, `${speed.toFixed(1)} tok/s`),
+                  m.steps > 0 && h('span', { className: 'pt-muted' }, `${fmt(m.steps)} 请求`),
+                  cachePct != null && h('span', { className: 'pt-kpi-hit' }, `缓存 ${cachePct.toFixed(0)}%`),
+                  h('strong', { className: 'pt-model-tok' }, m.tokens > 0 ? fmt(m.tokens) : `${m.sessions} 会话`))),
+              h('div', { className: 'pt-model-bar-track', 'aria-hidden': true },
+                h('div', { className: 'pt-model-bar-fill', style: { width: `${pct}%`, background: color } })))
           }))),
       h('div', { className: 'pt-grid2', 'data-testid': 'agy-distribution-donuts' },
         h(DonutCard, {
-          title: 'Token 分布',
+          title: hasModels ? '模型 Token 分布' : '工作区 Token 分布',
           totalText: grandTotal > 0 ? fmt(grandTotal) : '0',
           unitText: 'Token',
-          items: tokenDonutItems,
+          items: leftDonutItems,
           emptyText: '暂无 Token 分布数据',
-          onPick: toggleWorkspaceFilter,
-          activeId: wsFilter !== 'all' ? wsFilter : null,
+          onPick: hasModels ? toggleModelFilter : toggleWorkspaceFilter,
+          activeId: hasModels ? (modelFilter !== 'all' ? modelFilter : null) : (wsFilter !== 'all' ? wsFilter : null),
         }),
-        h(DonutCard, {
-          title: '会话分布',
-          totalText: String(activeSessions.length),
-          unitText: '会话',
-          items: sessionDonutItems,
-          emptyText: '暂无活跃会话分布',
-          onPick: toggleWorkspaceFilter,
-          activeId: wsFilter !== 'all' ? wsFilter : null,
-        })),
-      h('section', { className: 'pt-card' },
-        h('div', { className: 'pt-card-head' }, h('h2', null, '最近与运行中会话'), h('span', { className: 'pt-muted' }, '点击快速切换')),
-        recent.length > 0
+        h('section', { className: 'pt-card' },
+          h('div', { className: 'pt-card-head' },
+            h('h2', null, '工作区分布'),
+            h('div', { className: 'pt-tabs pt-seg-mini', role: 'tablist', 'aria-label': '工作区维度' },
+              button('Token', () => setWsMetric('tokens'), { className: 'pt-tab', role: 'tab', 'aria-selected': wsMetricKey === 'tokens', 'aria-current': wsMetricKey === 'tokens' ? 'page' : undefined }),
+              totalDurationMs > 0 && button('耗时', () => setWsMetric('duration'), { className: 'pt-tab', role: 'tab', 'aria-selected': wsMetricKey === 'duration', 'aria-current': wsMetricKey === 'duration' ? 'page' : undefined }),
+              button('会话', () => setWsMetric('sessions'), { className: 'pt-tab', role: 'tab', 'aria-selected': wsMetricKey === 'sessions', 'aria-current': wsMetricKey === 'sessions' ? 'page' : undefined }))),
+          h(DonutBody, {
+            totalText: wsMetricKey === 'duration' ? formatDurationLong(totalDurationMs) : wsMetricKey === 'sessions' ? String(primaryRecords.length) : (grandTotal > 0 ? fmt(grandTotal) : '0'),
+            unitText: wsMetricKey === 'duration' ? '总耗时' : wsMetricKey === 'sessions' ? '会话' : 'Token',
+            title: '工作区分布',
+            items: rightDonutItems,
+            emptyText: '暂无工作区分布数据',
+            onPick: toggleWorkspaceFilter,
+            activeId: wsFilter !== 'all' ? wsFilter : null,
+          }))),
+      h('section', { className: 'pt-card', 'data-testid': 'agy-session-insights' },
+        h('div', { className: 'pt-card-head' },
+          h('div', { className: 'pt-card-title-group' },
+            h('h2', null, '会话监控与排行'),
+            h('span', { className: 'pt-muted' }, '点击活跃会话可快速跳转')),
+          h('div', { className: 'pt-tabs pt-seg-mini', role: 'tablist', 'aria-label': '会话排序' },
+            button('最近活跃', () => setSessionSort('recent'), { className: 'pt-tab', role: 'tab', 'aria-selected': sessionSort === 'recent', 'aria-current': sessionSort === 'recent' ? 'page' : undefined }),
+            button('Token 最高', () => setSessionSort('tokens'), { className: 'pt-tab', role: 'tab', 'aria-selected': sessionSort === 'tokens', 'aria-current': sessionSort === 'tokens' ? 'page' : undefined }),
+            button('上下文水位', () => setSessionSort('context'), { className: 'pt-tab', role: 'tab', 'aria-selected': sessionSort === 'context', 'aria-current': sessionSort === 'context' ? 'page' : undefined }))),
+        visibleSessions.length > 0
           ? h('div', { className: 'pt-recent-list' },
-              recent.map(s => {
-                const st = statuses?.get?.(s.id)
-                const isRunning = Boolean(st?.running || s.running)
-                const isPending = Boolean(st?.pendingInteraction)
-                const isUnread = Boolean(st?.completionUnread)
+              visibleSessions.map(s => {
                 const isCurrent = s.id === currentSessionId
-                const tok = tokOf(s).total
-                const wsName = wsBySession.get(s.id)?.label
-                const timeText = relativeTime(tsOf(s))
+                const timeText = relativeTime(s.updatedAt)
+                const ctxTone = s.contextPct != null ? (s.contextPct >= 95 ? 'error' : s.contextPct >= 80 ? 'warn' : 'ok') : undefined
                 return h('button', {
                   key: s.id,
                   type: 'button',
                   className: 'pt-recent-row',
+                  disabled: !s.canOpen,
                   'data-current': isCurrent ? 'true' : undefined,
-                  onClick: () => { onSelectSession?.(s.id) },
+                  'data-archived': s.isArchived ? 'true' : undefined,
+                  onClick: () => { if (s.canOpen) onSelectSession?.(s.id) },
                 },
-                  h('i', { className: 'pt-status-dot', 'data-state': isPending ? 'warn' : isRunning ? 'running' : isUnread ? 'unread' : 'idle' }),
-                  h('span', { className: 'pt-recent-title' }, s.title || '未命名会话'),
-                  wsName && h('span', { className: 'pt-recent-tag' }, wsName),
-                  tok > 0 && h('span', { className: 'pt-recent-tok' }, fmt(tok)),
-                  isPending
+                  h('i', { className: 'pt-status-dot', 'data-state': s.pending ? 'warn' : s.running ? 'running' : s.unread ? 'unread' : 'idle' }),
+                  h('span', { className: 'pt-recent-title', title: s.title }, s.title),
+                  s.modelKey && h('span', { className: 'pt-recent-tag pt-recent-model', title: s.modelRaw || s.modelKey }, s.modelKey),
+                  s.ws.key !== '__ungrouped__' && h('span', { className: 'pt-recent-tag' }, s.ws.label),
+                  s.contextPct != null && h('span', { className: 'pt-ctx-pill', 'data-tone': ctxTone, title: `上下文 ${fmt(s.contextUsed)} / ${fmt(s.contextWindow)}` }, `${s.contextPct}%`),
+                  s.totalTokens > 0 && h('span', { className: 'pt-recent-tok' }, fmt(s.totalTokens)),
+                  s.pending
                     ? h('span', { className: 'pt-badge', 'data-tone': 'warn' }, '待处理')
-                    : isRunning
+                    : s.running
                       ? h('span', { className: 'pt-badge', 'data-tone': 'running' }, '运行中')
-                      : isUnread
+                      : s.unread
                         ? h('span', { className: 'pt-badge', 'data-tone': 'ok' }, '未读')
-                        : (timeText && h('span', { className: 'pt-recent-time' }, timeText)))
+                        : s.isArchived
+                          ? h('span', { className: 'pt-badge', 'data-tone': 'muted' }, '已归档')
+                          : (timeText && h('span', { className: 'pt-recent-time' }, timeText)))
               }))
           : h('div', { className: 'pt-empty' }, '暂无匹配会话，调整筛选条件或开始新对话后将在此展示')))
   }
@@ -685,10 +942,10 @@ function createPowertools(require, archivePlugin, editPlugin) {
 
   function SettingsPanel(props) {
     const settings = useSettings()
-    const [topTab, setTopTab] = useState('settings')
+    const [topTab, setTopTab] = useState('overview')
     const [page, setPage] = useState('general'), [query, setQuery] = useState(''), [error, setError] = useState(''), [confirmReset, setConfirmReset] = useState(false)
     const [refreshing, setRefreshing] = useState(false)
-    const [, setTick] = useState(0)
+    const [tick, setTick] = useState(0)
     const sessions = typeof props.useSessions === 'function' ? props.useSessions(s => s) : context?.sessions?.list?.getSnapshot?.()
     const workspaces = typeof props.useWorkspaces === 'function' ? props.useWorkspaces(s => s) : context?.workspaces?.list?.getSnapshot?.()
     const statuses = typeof props.useSessionStatus === 'function' ? props.useSessionStatus(s => s) : null
@@ -719,7 +976,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
         ? h('div', { className: 'pt-content' },
             h('div', { className: 'pt-body' },
               h(GlobalOverview, {
-                sessions, workspaces, statuses, settings,
+                sessions, workspaces, statuses, settings, refreshKey: tick,
                 onSelectSession: id => { context?.uiWorkspace?.openSession?.(id) },
               })))
         : h(SettingsBody, { settings, update, error, page, setPage, query, setQuery, onRequestReset: () => setConfirmReset(true) }),
@@ -1242,7 +1499,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
     const [error, setError] = useState('')
     const [confirmReset, setConfirmReset] = useState(false)
     const [refreshing, setRefreshing] = useState(false)
-    const [, setTick] = useState(0)
+    const [tick, setTick] = useState(0)
     const [host, setHost] = useState(null)
     const btnRef = useRef(null)
     const popRef = useRef(null)
@@ -1279,7 +1536,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
       place()
       const outside = event => {
         if (popRef.current?.contains(event.target) || btnRef.current?.contains(event.target)) return
-        if (event.target?.closest?.('.pt-font-popup, .pt-modal-backdrop')) return
+        if (event.target?.closest?.('.pt-select-menu, .pt-font-popup, .pt-modal-backdrop')) return
         setOpen(false)
       }
       const escape = event => { if (event.key === 'Escape' && !confirmReset) { event.preventDefault(); setOpen(false) } }
@@ -1339,6 +1596,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
                   liveUsage: usage,
                   liveStats: stats,
                   settings,
+                  refreshKey: tick,
                   onSelectSession: id => { setOpen(false); context?.uiWorkspace?.openSession?.(id) },
                 }))
             : h('div', { className: 'pt-qp-scroll pt-qp-scroll-settings' },

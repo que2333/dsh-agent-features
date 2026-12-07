@@ -45,7 +45,45 @@ test('settings render, archive mounts, and disabling restores native slots and s
     }
     return ctx
   }
-  dom.window.fetch = async (url, options) => { hostSettings.push({ url, ...JSON.parse(options.body) }); return { ok: true } }
+  dom.window.fetch = async (url, options = {}) => {
+    if (String(url).startsWith('/powertools/telemetry')) {
+      return {
+        ok: true,
+        json: async () => ({
+          ok: true,
+          generatedAt: Date.now(),
+          sessions: [{
+            id: 'session-test',
+            title: '测试会话',
+            cwd: 'E:\\repo\\demo',
+            createdAt: Date.now() - 3600000,
+            updatedAt: Date.now(),
+            blank: false,
+            model: 'workbuddy/deepseek-v4.1-flash',
+            provider: 'magpie',
+            turns: 4,
+            steps: 18,
+            llmMs: 12000,
+            toolMs: 4000,
+            ttftMs: 2400,
+            ttftSteps: 4,
+            decodeMs: 5000,
+            decodeTokens: 1200,
+            uncachedInputTokens: 4000,
+            cacheReadTokens: 36000,
+            cacheWriteTokens: 0,
+            inputTokens: 40000,
+            outputTokens: 1200,
+            totalTokens: 41200,
+            contextUsed: 42000,
+            contextWindow: 256000,
+          }],
+        }),
+      }
+    }
+    hostSettings.push({ url, ...JSON.parse(options.body) })
+    return { ok: true }
+  }
   dom.window.__ModuleLoader__ = { load(module) { client = module.factory(id => id === 'react' ? React : id === 'react-dom' ? ReactDOM : new Proxy({}, { get: () => props => React.createElement('svg', { ...props, 'aria-hidden': true }) })) } }
   vm.runInContext(readFileSync(new URL('../powertools/client.js', import.meta.url), 'utf8'), dom.getInternalVMContext())
   const ctx = makeContext()
@@ -55,7 +93,16 @@ test('settings render, archive mounts, and disabling restores native slots and s
   const root = createRoot(document.getElementById('root'))
   try {
     await act(async () => root.render(React.createElement(main.component, { ...common, renderSlot })))
+    await act(async () => Promise.resolve())
+    const click = async label => { const target = [...document.querySelectorAll('button')].find(e => e.textContent === label || e.getAttribute('aria-label') === label); assert.ok(target, label); await act(async () => target.click()) }
+    assert.ok(document.querySelector('[data-testid="agy-global-overview"]'), 'Powertools panel defaults to the redesigned Overview dashboard like AGY')
+    assert.ok(document.querySelector('[data-testid="agy-model-performance"]'), 'Overview renders the per-model performance comparison card from host telemetry')
+    assert.ok(document.querySelector('[data-testid="agy-session-insights"]'), 'Overview renders the sortable session insights list')
+    assert.equal(document.querySelectorAll('select').length, 0, 'Overview uses custom modern popover dropdowns with zero native <select> elements')
+    assert.ok(document.querySelector('[role="combobox"][aria-label="时间范围"]'), 'time range filter uses CustomSelect combobox')
+    await click('设置')
     assert.match(document.body.textContent, /常规与外观/)
+    assert.equal(document.querySelectorAll('select').length, 0, 'Settings page uses custom modern popover dropdowns with zero native <select> elements')
     assert.equal(document.querySelector('.pt-heading h1 > .pt-heading-icon') !== null, true, 'the title icon stays inside the heading rail')
     assert.equal(document.querySelector('.pt-settings-section-bare h2'), null, 'the general tab keeps AGY\'s heading-free first card')
     assert.ok(document.querySelector('[role=switch][aria-label="启用 Powertools"]'))
@@ -95,13 +142,15 @@ test('settings render, archive mounts, and disabling restores native slots and s
     const fontOpt = [...document.querySelectorAll('.pt-font-option')].find(el => el.textContent.includes('微软雅黑'))
     assert.ok(fontOpt, 'font picker displays localized Chinese alias alongside system family')
     await act(async () => fontOpt.click())
-    const weightSelect = document.querySelector('select[aria-label="字重"]')
-    assert.match([...weightSelect.options].find(o => o.value === '500').textContent, /未内置/, 'marks weights absent from installed font faces')
-    assert.doesNotMatch([...weightSelect.options].find(o => o.value === '300').textContent, /未内置/)
-    await act(async () => {
-      weightSelect.value = '500'
-      weightSelect.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
-    })
+    const weightTrigger = document.querySelector('[role="combobox"][aria-label="字重"]')
+    assert.ok(weightTrigger, 'font weight uses CustomSelect combobox instead of retro native <select>')
+    await act(async () => weightTrigger.click())
+    const weightOptions = [...document.querySelectorAll('[role="listbox"][aria-label="字重"] [role="option"]')]
+    const opt500 = weightOptions.find(o => o.getAttribute('data-value') === '500')
+    const opt300 = weightOptions.find(o => o.getAttribute('data-value') === '300')
+    assert.match(opt500.textContent, /未内置/, 'marks weights absent from installed font faces')
+    assert.doesNotMatch(opt300.textContent, /未内置/)
+    await act(async () => opt500.click())
     const fontCss = document.querySelector('style[data-dsh-powertools-features]').textContent
     assert.match(fontCss, /--dsw-font-family:"Microsoft YaHei"/, 'overrides DSH --dsw-font-family token')
     assert.match(fontCss, /--ds-font-family-code:"Microsoft YaHei"/, 'overrides DSH --ds-font-family-code token')
@@ -111,12 +160,9 @@ test('settings render, archive mounts, and disabling restores native slots and s
     assert.match(fontCss, /\.SidebarRoot_item\{font-weight:var\(--agy-fw-normal\)!important\}/, 'remaps native 400 weight to normal tier')
     assert.match(fontCss, /\.SidebarRoot_brandName\{font-weight:var\(--agy-fw-semibold\)!important\}/, 'remaps native 600 weight to semibold tier without flattening')
     assert.doesNotMatch(fontCss, /body :not\([^\n]*\{font-weight:500!important\}/, 'never flattens every element to a single font-weight')
-    await act(async () => {
-      weightSelect.value = '0'
-      weightSelect.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
-    })
+    await act(async () => weightTrigger.click())
+    await act(async () => document.querySelector('[role="listbox"][aria-label="字重"] [data-value="0"]').click())
     nativeCss.remove()
-    const click = async label => { const target = [...document.querySelectorAll('button')].find(e => e.textContent === label || e.getAttribute('aria-label') === label); assert.ok(target, label); await act(async () => target.click()) }
     await click('统计与增强')
     assert.match(document.body.textContent, /类似 Codex Agent，在任务执行过程中实时汇报当前进度/)
     assert.equal(entries.some(e => e.options.name === 'conversation.session.header.utilities'), false, 'no unsolicited overview or search icons clutter the conversation header by default')
@@ -190,6 +236,7 @@ test('settings render, archive mounts, and disabling restores native slots and s
     assert.doesNotMatch(document.body.textContent, /— tok\/s/, 'active session before metrics never shows ugly placeholder dash')
     // Enabling titlebarQuickPanel mounts QuickPopover into [data-conversation-header-corner] even on blank new sessions.
     await act(async () => root.render(React.createElement(main.component, { ...common, renderSlot })))
+    await click('设置')
     await click('常规与外观')
     await click('标题栏快捷概览')
     const quick = entries.find(e => e.options.id === 'powertools.quick')
@@ -200,12 +247,13 @@ test('settings render, archive mounts, and disabling restores native slots and s
     await act(async () => root.render(React.createElement(quick.component, blankCommon)))
     assert.ok(corner.querySelector('[data-testid="agy-titlebar-quick-trigger"]'), 'QuickPopover button mounts in header corner on blank new sessions')
     await act(async () => corner.querySelector('[data-testid="agy-titlebar-quick-trigger"]').click())
+    await act(async () => Promise.resolve())
     assert.ok(document.querySelector('[data-testid="agy-global-overview"]'), 'QuickPopover overview shows the global dashboard instead of repeating composer context window')
-    assert.ok(document.querySelector('[data-testid="agy-overview-filters"]'), 'overview exposes time range and workspace filters')
-    assert.ok(document.querySelector('[data-testid="agy-usage-heatmap"]'), 'overview renders the 7-row usage heatmap')
-    assert.ok(document.querySelector('[data-testid="agy-distribution-donuts"]'), 'overview renders the 2-column token & session donut distribution cards')
-    assert.match(document.body.textContent, /活跃会话/)
-    assert.match(document.body.textContent, /全局累计 Token/)
+    assert.ok(document.querySelector('[data-testid="agy-overview-filters"]'), 'overview exposes time range, model and workspace filters')
+    assert.ok(document.querySelector('[data-testid="agy-model-performance"]'), 'overview renders the per-model performance comparison card')
+    assert.ok(document.querySelector('[data-testid="agy-distribution-donuts"]'), 'overview renders the 2-column donut distribution cards')
+    assert.match(document.body.textContent, /请求次数/)
+    assert.match(document.body.textContent, /累计 Token/)
     const qpSettingsTab = [...document.querySelectorAll('.pt-qp-tab')].find(el => el.textContent === '设置')
     assert.ok(qpSettingsTab)
     await act(async () => qpSettingsTab.click())
@@ -213,6 +261,7 @@ test('settings render, archive mounts, and disabling restores native slots and s
     assert.ok(document.querySelector('[data-testid="agy-settings-about"]'), 'general settings includes the AGY-style About card with version pill')
     corner.remove()
     await act(async () => root.render(React.createElement(main.component, { ...common, renderSlot })))
+    await click('设置')
     await click('标题栏快捷概览')
     await act(async () => root.render(React.createElement(stats.component, common)))
     assert.match(document.body.textContent, /10%/)
@@ -240,6 +289,7 @@ test('settings render, archive mounts, and disabling restores native slots and s
     assert.match(document.body.textContent, /rg/)
     assert.match(document.body.textContent, /20\.0s/)
     await act(async () => root.render(React.createElement(main.component, { ...common, renderSlot })))
+    await click('设置')
     await click('统计与增强')
     await click('并行检索与读取')
     await act(async () => Promise.resolve())

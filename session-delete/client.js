@@ -64,25 +64,30 @@ window.__ModuleLoader__.load({
 .dsdel-heading{min-width:0}
 .dsdel-title{margin:0;font-size:22px;line-height:28px;font-weight:600;color:var(--dsw-alias-label-primary)}
 .dsdel-subtitle{margin:4px 0 0;font-size:13px;line-height:18px;color:var(--dsw-alias-label-tertiary)}
-.dsdel-danger-button{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;flex:none;border:1px solid var(--dsw-alias-state-error-primary);border-radius:var(--dsw-radius-sm);background:0 0;color:var(--dsw-alias-state-error-primary);font-family:inherit;font-size:13px;cursor:pointer;transition:background .1s,color .1s}
+.dsdel-danger-button{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px;flex:none;border:1px solid var(--dsw-alias-state-error-primary);border-radius:9999px;background:0 0;color:var(--dsw-alias-state-error-primary);font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:background .12s,color .12s}
 .dsdel-danger-button:hover:not(:disabled){background:var(--dsw-alias-state-error-primary);color:var(--dsw-alias-bg-base)}
 .dsdel-danger-button:disabled{opacity:.45;cursor:default}
 .dsdel-danger-button svg{width:14px;height:14px;display:block}
-.dsdel-toolbar{display:flex;align-items:center;gap:8px}
+.dsdel-toolbar{display:flex;align-items:center;gap:10px}
 .dsdel-search{position:relative;flex:1;min-width:0;display:flex;align-items:center}
-.dsdel-search svg{position:absolute;left:10px;width:14px;height:14px;color:var(--dsw-alias-label-tertiary);pointer-events:none}
-.dsdel-input{box-sizing:border-box;width:100%;height:36px;padding:0 12px 0 32px;border:1px solid var(--dsw-alias-border-l1);border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-family:inherit;font-size:13px;outline:none}
+.dsdel-search svg{position:absolute;left:12px;width:14px;height:14px;color:var(--dsw-alias-label-tertiary);pointer-events:none}
+.dsdel-input{box-sizing:border-box;width:100%;height:34px;padding:0 14px 0 34px;border:1px solid transparent;border-radius:9999px;background:var(--dsw-alias-interactive-bg-hover,#f3f4f6);color:var(--dsw-alias-label-primary);font-family:inherit;font-size:13px;outline:none;transition:border-color .12s,background-color .12s,box-shadow .12s}
 .dsdel-input::placeholder{color:var(--dsw-alias-label-tertiary)}
-.dsdel-input:focus{border-color:var(--dsw-alias-brand-primary)}
-.dsdel-filter{position:relative;flex:none;width:150px}
-.dsdel-filter-button{box-sizing:border-box;width:100%;height:36px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--dsw-alias-border-l1);border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);font-family:inherit;font-size:13px;cursor:pointer}
-.dsdel-filter-button:hover{color:var(--dsw-alias-label-primary)}
+.dsdel-input:focus{border-color:#2563eb;background:var(--dsw-alias-bg-base,#fff);box-shadow:0 0 0 2px rgba(37,99,235,.15)}
+.dsdel-filter{position:relative;flex:none;min-width:144px}
+.dsdel-filter-button{box-sizing:border-box;width:100%;height:34px;padding:0 12px 0 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--dsw-alias-border-l1,#e5e7eb);border-radius:9999px;background:var(--dsw-alias-bg-layer-1,#f9fafb);color:var(--dsw-alias-label-primary);font-family:inherit;font-size:13px;cursor:pointer;transition:background-color .12s,border-color .12s,box-shadow .12s}
+.dsdel-filter-button:hover{background:var(--dsw-alias-interactive-bg-hover,#f3f4f6)}
+.dsdel-filter-button[aria-expanded=true]{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.14)}
 .dsdel-filter-button span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dsdel-filter-button svg{width:12px;height:12px;flex:none}
-.dsdel-filter-menu{position:absolute;top:calc(100% + 4px);right:0;z-index:30;min-width:180px;max-height:240px;overflow:auto;padding:4px;border:1px solid var(--dsw-alias-border-l1);border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-overlay);box-shadow:0 12px 32px rgba(0,0,0,.35)}
-.dsdel-filter-option{display:block;width:100%;padding:7px 8px;border:none;border-radius:var(--dsw-radius-sm);background:0 0;color:var(--dsw-alias-label-secondary);font-family:inherit;font-size:13px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
-.dsdel-filter-option:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}
-.dsdel-filter-option[data-selected=true]{color:var(--dsw-alias-label-primary);font-weight:500}
+.dsdel-filter-button svg{width:12px;height:12px;flex:none;color:var(--dsw-alias-label-tertiary);transition:transform .15s cubic-bezier(.22,1,.36,1),color .12s}
+.dsdel-filter-button[aria-expanded=true] svg{transform:rotate(180deg);color:#2563eb}
+.dsdel-filter-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:40;min-width:190px;max-height:260px;overflow:auto;padding:5px;border:1px solid var(--dsw-alias-border-l1,#e5e7eb);border-radius:12px;background:var(--dsw-alias-bg-base,#ffffff);box-shadow:0 10px 30px rgba(15,23,42,.14),0 2px 6px rgba(15,23,42,.06)}
+body[data-ds-dark-theme] .dsdel-filter-menu{background:#1c1e23;border-color:rgba(255,255,255,.1);box-shadow:0 16px 38px rgba(0,0,0,.5)}
+.dsdel-filter-option{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:32px;padding:6px 10px;border:none;border-radius:8px;background:0 0;color:var(--dsw-alias-label-primary);font-family:inherit;font-size:13px;text-align:left;cursor:pointer;transition:background-color .1s,color .1s}
+.dsdel-filter-option span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsdel-filter-option svg{width:13px;height:13px;flex:none;color:#2563eb}
+.dsdel-filter-option:hover{background:var(--dsw-alias-interactive-bg-hover,#f3f4f6)}
+.dsdel-filter-option[data-selected=true]{background:rgba(37,99,235,.1);color:#2563eb;font-weight:500}
 .dsdel-banner{padding:10px 12px;border-radius:var(--dsw-radius-sm);font-size:13px;line-height:18px}
 .dsdel-banner.error{color:var(--dsw-alias-state-error-primary);border:1px solid var(--dsw-alias-state-error-primary)}
 .dsdel-banner.notice{color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1)}
@@ -150,8 +155,16 @@ window.__ModuleLoader__.load({
     function ChevronIcon() {
       return h(
         'svg',
-        { viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
-        h('path', { d: 'M4 6l4 4 4-4' }),
+        { viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+        h('path', { d: 'M4.5 6.5L8 10l3.5-3.5' }),
+      )
+    }
+
+    function CheckIcon() {
+      return h(
+        'svg',
+        { viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+        h('path', { d: 'M3.5 8.5L6.6 11.5L12.6 4.8' }),
       )
     }
 
@@ -552,7 +565,8 @@ window.__ModuleLoader__.load({
                           setFilterOpen(false)
                         },
                       },
-                      option.label,
+                      h('span', null, option.label),
+                      option.value === workspaceFilter ? h(CheckIcon) : null,
                     ),
                   ),
                 )
