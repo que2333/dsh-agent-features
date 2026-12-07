@@ -74,10 +74,19 @@
           "message-editing"
         ],
         "sortKeys": {
-          "published": 1796613774
+          "published": 1796641264
         }
       },
       "versions": [
+        {
+          "version": "2.1.13",
+          "publishTimestamp": 1796641264,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/que2333/dsh-agent-features",
+            "commit": "a6926f87b244d4fa5fc16a861e6d18b78e1feeff"
+          }
+        },
         {
           "version": "2.1.12",
           "publishTimestamp": 1796613774,
