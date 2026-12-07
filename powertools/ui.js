@@ -10,7 +10,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
   const store = createSettingsStore(localStorage)
   const useSettings = () => useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot)
   const PANEL = 'dsh-powertools'
-  const VERSION = '2.1.21'
+  const VERSION = '2.1.22'
   let context
   let changePage = () => {}
   const openPanel = (page = 'general') => { changePage(page); context.layout.selectPanel(PANEL) }
@@ -248,8 +248,11 @@ function createPowertools(require, archivePlugin, editPlugin) {
         style: pos ? { top: pos.top, bottom: pos.bottom, left: pos.left } : undefined,
       },
         h('div', { className: 'pt-bubble-head' }, h('span', { className: 'pt-muted', role: 'status' }, loading ? '正在读取字体…' : fonts ? `${visibleFonts.length} / ${fonts.length} 个字体族` : '已安装字体'),
-          h('div', { className: 'pt-css-btns' }, button('恢复默认', () => { update({ customFont: '', customFontWeight: 0 }); setOpen(false) }), button('重新读取', loadFonts, { disabled: loading }))),
-        field('搜索字体', query, setQuery, { type: 'search', placeholder: '搜索字体名称或中文别名', className: 'pt-acct-input', autoFocus: true }),
+          h('div', { className: 'pt-css-btns' }, button('恢复默认', () => { update({ customFont: '', customFontWeight: 0 }); setOpen(false) }, { className: 'pt-pill-btn pt-pill-btn-sm' }), button('重新读取', loadFonts, { disabled: loading, className: 'pt-pill-btn pt-pill-btn-sm' }))),
+        h('div', { className: 'pt-search pt-font-search' },
+          h(SearchIcon, { 'aria-hidden': true }),
+          field('搜索字体', query, setQuery, { type: 'search', placeholder: '搜索字体名称或中文别名…', autoFocus: true }),
+          query && button('×', () => setQuery(''), { className: 'pt-settings-search-clear', 'aria-label': '清除字体搜索' })),
         error && h('p', { className: 'pt-error', role: 'alert' }, error),
         h('div', { className: 'pt-font-options', role: 'listbox', 'aria-label': '已安装字体' }, loading ? h('span', { className: 'pt-muted' }, '读取中…') : visibleFonts.length ? visibleFonts.map(entry => button(h(React.Fragment, null, h('span', { className: 'pt-font-option-main' }, h('span', { style: { fontFamily: JSON.stringify(entry.family) } }, entry.alias || entry.family), entry.alias && h('span', { className: 'pt-font-alias' }, entry.family)), entry.family === settings.customFont && h(CheckSvg)), () => choose(entry.family), { key: entry.family, role: 'option', 'aria-selected': entry.family === settings.customFont, className: 'pt-font-option' })) : h('span', { className: 'pt-muted' }, fonts ? '没有匹配的字体' : '允许访问本地字体后可在此搜索'))), document.body))
   }
@@ -278,29 +281,35 @@ function createPowertools(require, archivePlugin, editPlugin) {
           style: { background: `linear-gradient(to right, var(--primary) ${pct}%, var(--secondary) ${pct}%)` },
         }),
         h('span', { className: 'pt-bubble-strength-val' }, settings.userBubbleStrength === 100 ? '100% 实色' : `${settings.userBubbleStrength}%`)),
-      h('div', { className: 'pt-bubble-stage' }, h('span', { className: 'pt-bubble-preview', style: { '--pt-preview-tint': color, '--pt-preview-bg': `${settings.userBubbleStrength}%`, '--pt-preview-border': `${Math.min(100, settings.userBubbleStrength + 16)}%` } }, '帮我检查一下这段实现有没有边界问题')))
+      h('div', { className: 'pt-bubble-stage' },
+        h('span', { className: 'pt-bubble-stage-tag' }, '效果预览'),
+        h('span', { className: 'pt-bubble-preview', style: { '--pt-preview-tint': color, '--pt-preview-bg': `${settings.userBubbleStrength}%`, '--pt-preview-border': `${Math.min(100, settings.userBubbleStrength + 16)}%` } }, '帮我检查一下这段实现有没有边界问题')))
   }
 
-  function CssEditor({ settings, update }) {
-    const [expanded, setExpanded] = useState(settings.customCssEnabled), [draft, setDraft] = useState(settings.customCss), [feedback, setFeedback] = useState('')
-    const dirty = draft !== settings.customCss
-    const save = value => { update({ customCss: value }); setDraft(value); setFeedback(value ? '自定义样式已保存并生效' : '自定义样式已清空') }
-    useEffect(() => { if (!dirty) setDraft(settings.customCss) }, [settings.customCss])
-    return h(React.Fragment, null,
-      h('div', { className: 'pt-css-actions' }, settings.customCss && h('span', { className: 'pt-proxy-cand-tag' }, `${new Blob([draft]).size} B`),
-        settings.customCssEnabled && button(expanded ? '收起' : '编辑', () => setExpanded(!expanded)), switchControl('customCssEnabled', '启用自定义样式', settings, patch => { update(patch); setExpanded(patch.customCssEnabled) })),
-      settings.customCssEnabled && expanded && h('div', { className: 'pt-bubble-panel', 'data-testid': 'agy-setting-row-customCssEditor' },
-        h('div', { className: 'pt-css-bar' }, h('code', { className: 'pt-css-path' }, 'DSH 本地设置 · custom.css'), button('复制 AI 定制提示词', async () => { try { await navigator.clipboard.writeText('请编辑 DSH Powertools 设置中的自定义 CSS，先保留现有规则，再按我的描述追加样式。'); setFeedback('已复制 AI 定制提示词') } catch { setFeedback('复制失败，请重试') } })),
-        h('textarea', { className: 'pt-css-editor', 'aria-label': '自定义 CSS 编辑器', value: draft, onChange: event => { setDraft(event.target.value); setFeedback('') }, rows: 8, spellCheck: false, maxLength: 50000, onKeyDown: event => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') { event.preventDefault(); if (dirty) save(draft) } } }),
-        h('div', { className: 'pt-css-actions' }, h('span', { className: 'pt-muted' }, `${new Blob([draft]).size} B / 50 KB${dirty ? ' (未保存)' : ''}`), h('div', { className: 'pt-css-btns' }, button('重新读取', () => { setDraft(settings.customCss); setFeedback('已重新读取设置') }), button('清空', () => { setDraft(''); save('') }, { disabled: !draft }), button(dirty ? '保存并应用' : '保存', () => save(draft), { disabled: !dirty }))),
-        feedback && h('div', { className: 'pt-css-hint', role: 'status' }, feedback)))
+  function CssEditorPanel({ settings, update, draft, setDraft, feedback, setFeedback, dirty, save }) {
+    return h('div', { className: 'pt-bubble-panel', 'data-testid': 'agy-setting-row-customCssEditor' },
+      h('div', { className: 'pt-css-bar' }, h('code', { className: 'pt-css-path' }, 'DSH 本地设置 · custom.css'), button('复制 AI 定制提示词', async () => { try { await navigator.clipboard.writeText('请编辑 DSH Powertools 设置中的自定义 CSS，先保留现有规则，再按我的描述追加样式。'); setFeedback('已复制 AI 定制提示词') } catch { setFeedback('复制失败，请重试') } }, { className: 'pt-pill-btn pt-pill-btn-sm' })),
+      h('textarea', { className: 'pt-css-editor', 'aria-label': '自定义 CSS 编辑器', value: draft, onChange: event => { setDraft(event.target.value); setFeedback('') }, rows: 8, spellCheck: false, maxLength: 50000, onKeyDown: event => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') { event.preventDefault(); if (dirty) save(draft) } } }),
+      h('div', { className: 'pt-css-actions' }, h('span', { className: 'pt-muted' }, `${new Blob([draft]).size} B / 50 KB${dirty ? ' · 未保存' : ''}`), h('div', { className: 'pt-css-btns' }, button('重新读取', () => { setDraft(settings.customCss); setFeedback('已重新读取设置') }, { className: 'pt-pill-btn pt-pill-btn-sm' }), button('清空', () => { setDraft(''); save('') }, { disabled: !draft, className: 'pt-pill-btn pt-pill-btn-sm' }), button(dirty ? '保存并应用' : '保存', () => save(draft), { disabled: !dirty, className: `pt-pill-btn pt-pill-btn-sm${dirty ? ' pt-primary-button' : ''}` }))),
+      feedback && h('div', { className: 'pt-css-hint', role: 'status' }, feedback))
   }
 
   function SettingRow({ item, settings, update }) {
     const [category, _section, key, label, description] = item
+    const [cssExpanded, setCssExpanded] = useState(Boolean(settings.customCssEnabled))
+    const [cssDraft, setCssDraft] = useState(settings.customCss)
+    const [cssFeedback, setCssFeedback] = useState('')
+    const cssDirty = cssDraft !== settings.customCss
+    useEffect(() => { if (key === 'customCssEnabled' && !cssDirty) setCssDraft(settings.customCss) }, [key, settings.customCss, cssDirty])
+    const saveCss = value => { update({ customCss: value }); setCssDraft(value); setCssFeedback(value ? '自定义样式已保存并生效' : '自定义样式已清空') }
     let control
     if (key === 'font') control = h(LocalFontPicker, { settings, update })
-    else if (key === 'customCssEnabled') control = h(CssEditor, { settings, update })
+    else if (key === 'customCssEnabled') {
+      control = h('div', { className: 'pt-css-actions' },
+        settings.customCss && h('span', { className: 'pt-proxy-cand-tag' }, `${new Blob([cssDraft]).size} B`),
+        settings.customCssEnabled && button(cssExpanded ? '收起' : '编辑', () => setCssExpanded(!cssExpanded), { className: 'pt-pill-btn pt-pill-btn-sm' }),
+        switchControl('customCssEnabled', '启用自定义样式', settings, patch => { update(patch); setCssExpanded(patch.customCssEnabled) }))
+    }
     else if (typeof DEFAULTS[key] === 'boolean') control = switchControl(key, label, settings, update)
     else if (key === 'sidebarProjectLimit') control = valueSelect(label, settings[key], [[0, '默认 (6)'], [1, '1 条'], [2, '2 条'], [3, '3 条'], [4, '4 条'], [5, '5 条'], [10, '10 条'], [-1, '全部展开']], value => update({ [key]: Number(value) }), 'pt-field', true)
     else if (key === 'tokenUnit') control = valueSelect(label, settings[key], [['compact', 'K / M / B (国际通用)'], ['zh', '万 / 亿 (中文计数)']], value => update({ [key]: value }), 'pt-field', true)
@@ -308,10 +317,12 @@ function createPowertools(require, archivePlugin, editPlugin) {
     else if (key === 'pasteCollapseThreshold') control = valueSelect(label, settings[key], [[1000, '1000 字符'], [2000, '2000 字符'], [4000, '4000 字符'], [8000, '8000 字符']], value => update({ [key]: Number(value) }), 'pt-field', true)
     let nested = null
     if (key === 'userBubbleTint' && settings.userBubbleTint) nested = h(BubblePanel, { settings, update })
+    if (key === 'customCssEnabled' && settings.customCssEnabled && cssExpanded) nested = h(CssEditorPanel, { settings, update, draft: cssDraft, setDraft: setCssDraft, feedback: cssFeedback, setFeedback: setCssFeedback, dirty: cssDirty, save: saveCss })
     if (key === 'sidebarRunningGroup' && settings.sidebarRunningGroup) nested = h('div', { className: 'pt-nested' }, subToggle('keepUnread', '在顶部分组保留未读会话', '会话完成后保留未读项目，打开查看后自动移出。', settings, update), subToggle('keepRead', '在顶部分组保留已查看会话', '已查看的会话保留在监控分组，可手动移除。', settings, update))
     if (key === 'pasteCollapse' && settings.pasteCollapse) nested = h('div', { className: 'pt-nested' }, h('div', { className: 'pt-subrow' }, h('div', { className: 'pt-bubble-meta' }, h('div', { className: 'pt-bubble-title' }, '触发阈值')), valueSelect('触发阈值', settings.pasteCollapseThreshold, [[1000, '1000 字符'], [2000, '2000 字符'], [4000, '4000 字符'], [8000, '8000 字符']], value => update({ pasteCollapseThreshold: Number(value) }), 'pt-field', true)))
     if (key === 'timing' && settings.timing) nested = h('div', { className: 'pt-nested' }, subToggle('toolDetails', '点击用时展开工具', '点击每轮用时标签展开或收起工具调用详情。', settings, update))
-    return h('div', { className: `pt-setting${nested ? ' pt-setting-has-nested' : ''}`, 'data-setting': key, 'data-category': category },
+    const paused = !settings.enabled && key !== 'enabled'
+    return h('div', { className: `pt-setting${nested ? ' pt-setting-has-nested' : ''}`, 'data-setting': key, 'data-category': category, 'data-paused': paused ? 'true' : undefined },
       h('div', { className: 'pt-setting-main' },
         h('div', { className: 'pt-setting-copy' },
           h('div', { className: 'pt-label' }, label),
@@ -861,36 +872,42 @@ function createPowertools(require, archivePlugin, editPlugin) {
     return createPortal(
       h('div', { className: 'pt-modal-backdrop', onMouseDown: event => { if (event.target === event.currentTarget) onCancel() } },
         h('section', { className: 'pt-modal-card', role: 'alertdialog', 'aria-modal': true, 'aria-labelledby': 'pt-reset-title', 'aria-describedby': 'pt-reset-description' },
-          h('h2', { id: 'pt-reset-title' }, '恢复全部默认设置？'),
+          h('div', { className: 'pt-modal-head' },
+            h('span', { className: 'pt-metric-icon pt-modal-icon', 'aria-hidden': true }, h(RefreshSvg, { size: 15 })),
+            h('h2', { id: 'pt-reset-title' }, '恢复全部默认设置？')),
           h('p', { id: 'pt-reset-description', className: 'pt-muted' }, '所有 Powertools 开关和外观选项将恢复默认值。此操作不会删除会话或其他 DSH 数据。'),
           h('div', { className: 'pt-modal-actions' },
-            button('取消', onCancel),
-            button('恢复默认', onConfirm, { className: 'pt-primary-button' })))),
+            button('取消', onCancel, { className: 'pt-pill-btn' }),
+            button('恢复默认', onConfirm, { className: 'pt-pill-btn pt-primary-button' })))),
       document.body)
   }
 
   function AboutSection({ onRequestReset }) {
     return h('section', { className: 'pt-settings-section', 'data-testid': 'agy-settings-about' },
-      h('h2', { className: 'pt-section-title' }, '关于'),
-      h('div', { className: 'pt-card' },
+      h('div', { className: 'pt-section-head' },
+        h('h2', { className: 'pt-section-title' }, '关于')),
+      h('div', { className: 'pt-card pt-about-card' },
         h('div', { className: 'pt-setting' },
           h('div', { className: 'pt-setting-main' },
-            h('div', { className: 'pt-setting-copy' },
-              h('div', { className: 'pt-about-head' },
-                h('span', { className: 'pt-label' }, 'DSH Powertools'),
-                h('a', { href: 'https://github.com/que2333/dsh-agent-features', target: '_blank', rel: 'noreferrer', className: 'pt-about-link', 'aria-label': '打开 GitHub 仓库' }, h(OpenExternalSvg, { size: 12 })),
-                h('span', { className: 'pt-about-ver' }, `v${VERSION}`)),
-              h('div', { className: 'pt-setting-description' }, 'DSH 外观、侧栏、遥测统计与会话增强套件。')),
+            h('div', { className: 'pt-about-lead' },
+              h('span', { className: 'pt-metric-icon', 'aria-hidden': true }, h(Icon, { width: 15, height: 15 })),
+              h('div', { className: 'pt-setting-copy' },
+                h('div', { className: 'pt-about-head' },
+                  h('span', { className: 'pt-label' }, 'DSH Powertools'),
+                  h('a', { href: 'https://github.com/que2333/dsh-agent-features', target: '_blank', rel: 'noreferrer', className: 'pt-about-link', 'aria-label': '打开 GitHub 仓库' }, h(OpenExternalSvg, { size: 12 })),
+                  h('span', { className: 'pt-about-ver' }, `v${VERSION}`)),
+                h('div', { className: 'pt-setting-description' }, 'DSH 外观、侧栏、遥测统计与会话增强套件。'))),
             h('div', { className: 'pt-setting-control' },
               button('恢复默认', onRequestReset, { className: 'pt-about-btn' }))))))
   }
 
   function SettingsBody({ settings, update, error, page, setPage, query, setQuery, onRequestReset, idPrefix = 'powertools-settings', compact = false }) {
     const tabRefs = useRef([])
+    const panelRef = useRef(null)
     const normalizedQuery = query.trim().toLocaleLowerCase()
     const matches = definitions.filter(item => !normalizedQuery ? item[0] === page : item.slice(1).join(' ').toLocaleLowerCase().includes(normalizedQuery))
     const groups = [...new Set(matches.map(item => `${item[0]}\u0000${item[1]}`))]
-    const activateCategory = id => { setPage(id); setQuery('') }
+    const activateCategory = id => { setPage(id); setQuery(''); if (panelRef.current) panelRef.current.scrollTop = 0 }
     const navigateTabs = (event, index) => {
       let next = index
       if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % categories.length
@@ -926,18 +943,30 @@ function createPowertools(require, archivePlugin, editPlugin) {
           }))),
         searchInput),
       error && h('div', { className: 'pt-error', role: 'alert' }, error),
-      h('div', { className: `pt-settings-panel pt-view-in${compact ? ' pt-settings-panel-compact' : ''}`, id: `${idPrefix}-panel`, role: 'tabpanel', 'aria-labelledby': `${idPrefix}-${page}`, 'data-testid': compact ? 'agy-qp-settings-panel' : 'agy-settings-panel' },
+      h('div', { ref: panelRef, className: `pt-settings-panel pt-view-in${compact ? ' pt-settings-panel-compact' : ''}`, id: `${idPrefix}-panel`, role: 'tabpanel', 'aria-labelledby': `${idPrefix}-${page}`, 'data-testid': compact ? 'agy-qp-settings-panel' : 'agy-settings-panel' },
+        normalizedQuery && h('div', { className: 'pt-search-summary' },
+          h('span', { className: 'pt-muted' }, matches.length ? `找到 ${matches.length} 项匹配设置` : '未找到匹配的设置项'),
+          button('清除搜索', () => setQuery(''), { className: 'pt-filter-chip-action' })),
         groups.length ? groups.map(group => {
           const [category, section] = group.split('\u0000')
           const bare = !normalizedQuery && category === 'general'
+          const items = matches.filter(item => item[0] === category && item[1] === section)
+          const enabledCount = items.filter(item => {
+            const k = item[2]
+            if (typeof DEFAULTS[k] === 'boolean') return Boolean(settings[k])
+            if (k === 'font') return Boolean(settings.customFont || settings.customFontWeight)
+            return true
+          }).length
           return h('section', { className: `pt-settings-section${bare ? ' pt-settings-section-bare' : ''}`, key: group },
-            !bare && h('h2', { className: 'pt-section-title' }, section),
+            !bare && h('div', { className: 'pt-section-head' },
+              h('h2', { className: 'pt-section-title' }, section),
+              h('span', { className: 'pt-section-pill' }, `${enabledCount}/${items.length} 项`)),
             h('div', { className: 'pt-card', 'data-section': section },
-              matches.filter(item => item[0] === category && item[1] === section).map(item => h(SettingRow, { key: item[2], item, settings, update }))))
+              items.map(item => h(SettingRow, { key: item[2], item, settings, update }))))
         }) : h('div', { className: 'pt-card pt-empty', role: 'status' }, '未找到匹配的设置项'),
         showAbout
           ? h(AboutSection, { onRequestReset })
-          : h('footer', { className: 'pt-footer' }, button('恢复默认', onRequestReset))))
+          : h('footer', { className: 'pt-footer' }, button('恢复默认', onRequestReset, { className: 'pt-pill-btn' }))))
   }
 
   function SettingsPanel(props) {
@@ -1082,7 +1111,9 @@ function createPowertools(require, archivePlugin, editPlugin) {
         const vw = window.innerWidth || 1024
         const vh = window.innerHeight || 768
         const w = Math.min(width, vw - 24)
-        const left = Math.max(12, Math.min(rect.left, vw - w - 12))
+        const maxRight = cardRect && cardRect.width >= w ? cardRect.right : vw - 12
+        const minLeft = cardRect && cardRect.width >= w ? cardRect.left : 12
+        const left = Math.max(minLeft, Math.min(rect.left, maxRight - w))
         const bottom = Math.max(12, vh - anchorTop + 10)
         setPos({ bottom, left })
       }
@@ -1148,8 +1179,13 @@ function createPowertools(require, archivePlugin, editPlugin) {
     const inputTotal = cacheRead + freshInput
     const cachePct = inputTotal > 0 ? Math.min(100, Math.max(0, (cacheRead / inputTotal) * 100)) : null
     const freshPct = cachePct == null ? null : Math.max(0, 100 - cachePct)
+    const ctxTone = reading ? (reading.percent >= 95 ? 'error' : reading.percent >= 80 ? 'warn' : 'ok') : undefined
     return h('div', { className: 'pt-ctx-body', 'data-testid': 'agy-context-breakdown' },
-      h('div', { className: 'pt-pop-kicker' }, '上下文窗口'),
+      h('div', { className: 'pt-pop-head' },
+        h('span', { className: 'pt-pop-title-group' },
+          h('span', { className: 'pt-pop-icon', 'aria-hidden': true }, h(ContextRingSvg, { percent: reading?.percent ?? 0, size: 13 })),
+          h('span', { className: 'pt-pop-title' }, '上下文窗口')),
+        reading && h('span', { className: 'pt-ctx-pill', 'data-tone': ctxTone }, `${reading.percent}%`)),
       h('div', { className: 'pt-ctx-headline' },
         h('span', { className: 'pt-ctx-used' }, reading ? `已使用 ${reading.percent}%` : '暂无上下文数据'),
         reading && h('span', { className: 'pt-ctx-cap' }, `${fmt(reading.used)} / ${fmt(reading.total)}`)),
@@ -1222,7 +1258,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
     const avgY = avgSpeed != null ? yOf(avgSpeed) : null
     const active = hoverIdx != null ? coords[hoverIdx] : coords.at(-1)
     const gradId = `pt-spark-grad-${React.useId().replaceAll(':', '')}`
-    const shortModel = active?.model ? String(active.model).replace(/\s*\([^)]*\)\s*/g, '').slice(0, 22) : ''
+    const shortModel = active?.model ? shortModelName(String(active.model).replace(/\s*\([^)]*\)\s*/g, '')).slice(0, 22) : ''
     const timeStr = Number.isFinite(active?.completedTime) ? new Date(active.completedTime).toTimeString().slice(0, 8) : ''
     return h('div', { className: 'pt-spark-card' },
       h('div', { className: 'pt-spark-head' },
@@ -1273,10 +1309,19 @@ function createPowertools(require, archivePlugin, editPlugin) {
       h('span', { className: 'pt-stat-label' }, label),
       h('span', { className: 'pt-stat-val' }, value))
     return h('div', { className: 'pt-stats-body' },
-      h('div', { className: 'pt-pop-kicker' }, '会话统计'),
+      h('div', { className: 'pt-pop-head' },
+        h('span', { className: 'pt-pop-title-group' },
+          h('span', { className: 'pt-pop-icon', 'aria-hidden': true }, h(SpeedDialSvg, { tps: avgSpeed, size: 13 })),
+          h('span', { className: 'pt-pop-title' }, '会话统计')),
+        stats && h('span', { className: 'pt-section-pill' }, `${stats.turns} 轮 · ${stats.steps} 步`)),
+      h('div', { className: 'pt-pop-kpi-strip' },
+        h('div', { className: 'pt-pop-kpi' },
+          h('span', null, '累计 Token'),
+          h('strong', null, totalTokens == null ? '—' : fmt(totalTokens))),
+        h('div', { className: 'pt-pop-kpi' },
+          h('span', null, '平均速度'),
+          h('strong', null, avgSpeed == null ? '—' : `${avgSpeed.toFixed(1)} tok/s`))),
       row('轮次 / 步数', stats ? `${stats.turns} / ${stats.steps}` : '—', 'turns'),
-      row('累计 Token', totalTokens == null ? '—' : fmt(totalTokens), 'total'),
-      row('平均速度', avgSpeed == null ? '—' : `${avgSpeed.toFixed(1)} tok/s`, 'avg-speed'),
       peakSpeed != null && row('峰值速度', `${peakSpeed.toFixed(1)} tok/s`, 'peak-speed'),
       latestSpeed != null && row('最近速度', `${latestSpeed.toFixed(1)} tok/s`, 'latest-speed'),
       h(SpeedSparkline, { series, avgSpeed, settings }),
@@ -1383,7 +1428,8 @@ function createPowertools(require, archivePlugin, editPlugin) {
       button(h(React.Fragment, null,
         h('span', { className: 'pt-progress-title' }, active?.content ?? (done === todos.length ? '任务已完成' : '等待执行')),
         h('span', { className: 'pt-progress-badge' }, `${done}/${todos.length}`),
-        h('span', { className: 'pt-progress-pct' }, `${pct}%`)),
+        h('span', { className: 'pt-progress-pct' }, `${pct}%`),
+        h('span', { className: 'pt-ctx-chevron', 'data-open': expanded ? 'true' : undefined }, h(ChevronRightSvg))),
       () => setExpanded(!expanded), { className: 'pt-progress-head', 'aria-expanded': expanded }),
       h('div', { className: 'pt-dot-progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': todos.length, 'aria-valuenow': done, 'aria-label': '已完成任务' },
         h('div', { className: 'pt-dot-progress-fill', 'data-full': pct >= 100 ? 'true' : undefined, style: { width: `${pct}%` } },
@@ -1399,6 +1445,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
   function Overview(props) {
     const settings = useSettings()
     const resolvedId = props.sessionId || (typeof props.useSession === 'function' ? props.useSession(s => s?.id) : null) || null
+    const session = typeof props.useSession === 'function' ? props.useSession(s => s) : null
     const pressure = props.useProjection('contextPressure')
     const usage = props.useProjection('tokenUsage')
     const stats = props.useProjection('sessionStats')
@@ -1410,31 +1457,54 @@ function createPowertools(require, archivePlugin, editPlugin) {
     const avgSpeed = speedReading(stats)
     const fmt = v => formatTokens(v, settings.tokenUnit)
     const totalTokens = tokens ? tokens.input + tokens.output : null
+    const llmMs = Math.max(0, stats?.llmMs ?? 0)
+    const toolMs = Math.max(0, stats?.toolMs ?? 0)
+    const totalMs = llmMs + toolMs
+    const llmPct = totalMs > 0 ? Math.round((llmMs / totalMs) * 100) : 0
+    const toolPct = totalMs > 0 ? Math.max(0, 100 - llmPct) : 0
+    const latestModel = shortModelName(stepTelemetry?.series?.at(-1)?.model || '')
+    const ctxTone = reading ? (reading.percent >= 95 ? 'error' : reading.percent >= 80 ? 'warn' : 'ok') : undefined
     const children = resolvedId
       ? Object.values(list.byId ?? {}).filter(s => s.origin === 'subagent' && (s.parentSessionId === resolvedId || s.parentId === resolvedId))
       : []
-    return h('section', { className: `pt-side-overview${settings.pinOverview ? ' pt-overview-pinned' : ''}` },
-      h('h2', null, '会话概览'),
-      todos.length > 0 && h('div', { className: 'pt-ov-sec' },
+    return h('section', { className: `pt-side-overview${settings.pinOverview ? ' pt-overview-pinned' : ''}`, 'data-testid': 'agy-side-overview' },
+      h('div', { className: 'pt-ov-header' },
+        h('div', { className: 'pt-ov-title-group' },
+          h('span', { className: 'pt-ov-icon', 'aria-hidden': true }, h(Icon, { width: 14, height: 14 })),
+          h('h2', null, '会话概览')),
+        session?.running
+          ? h('span', { className: 'pt-badge', 'data-tone': 'running' }, '运行中')
+          : (latestModel && h('span', { className: 'pt-recent-tag pt-recent-model', title: latestModel }, latestModel))),
+      todos.length > 0 && h('div', { className: 'pt-card pt-ov-card' },
         h(Progress, { sessionId: resolvedId, useProjection: props.useProjection })),
-      h('div', { className: 'pt-ov-sec' },
-        h('div', { className: 'pt-ov-sec-title' }, '会话指标'),
+      h('div', { className: 'pt-card pt-ov-card' },
+        h('div', { className: 'pt-ov-card-head' },
+          h('span', { className: 'pt-ov-sec-title' }, '会话指标'),
+          stats && h('span', { className: 'pt-section-pill' }, `${stats.turns} 轮 · ${stats.steps} 步`)),
         h('div', { className: 'pt-ov-kpi-grid' },
-          h('div', { className: 'pt-ov-kpi' }, h('span', null, '轮次 / 步数'), h('strong', null, stats ? `${stats.turns} / ${stats.steps}` : '—')),
-          h('div', { className: 'pt-ov-kpi' }, h('span', null, '累计 Token'), h('strong', null, totalTokens == null ? '—' : fmt(totalTokens))),
+          h('div', { className: 'pt-ov-kpi pt-ov-kpi-accent' }, h('span', null, '累计 Token'), h('strong', null, totalTokens == null ? '—' : fmt(totalTokens))),
           h('div', { className: 'pt-ov-kpi' }, h('span', null, '平均速度'), h('strong', null, avgSpeed == null ? '—' : `${avgSpeed.toFixed(1)} tok/s`)),
-          h('div', { className: 'pt-ov-kpi' }, h('span', null, '缓存命中'), h('strong', null, tokens?.cache == null ? '—' : `${tokens.cache.toFixed(1)}%`))),
+          h('div', { className: 'pt-ov-kpi' }, h('span', null, '缓存命中'), h('strong', { className: tokens?.cache != null ? 'pt-kpi-hit' : undefined }, tokens?.cache == null ? '—' : `${tokens.cache.toFixed(1)}%`)),
+          h('div', { className: 'pt-ov-kpi' }, h('span', null, '轮次 / 步数'), h('strong', null, stats ? `${stats.turns} / ${stats.steps}` : '—'))),
         reading && h('div', { className: 'pt-ov-ctx-strip' },
-          h('div', { className: 'pt-ov-ctx-head' }, h('span', null, '上下文水位'), h('span', null, `${reading.percent}% · ${fmt(reading.used)} / ${fmt(reading.total)}`)),
-          h('div', { className: 'pt-ov-ctx-track' }, h('div', { className: 'pt-ov-ctx-fill', 'data-tone': reading.percent >= 95 ? 'error' : reading.percent >= 80 ? 'warn' : 'ok', style: { width: `${reading.percent}%` } }))),
+          h('div', { className: 'pt-ov-ctx-head' },
+            h('span', { className: 'pt-ov-ctx-label' }, '上下文水位', h('span', { className: 'pt-ctx-pill', 'data-tone': ctxTone }, `${reading.percent}%`)),
+            h('span', null, `${fmt(reading.used)} / ${fmt(reading.total)}`)),
+          h('div', { className: 'pt-ov-ctx-track' }, h('div', { className: 'pt-ov-ctx-fill', 'data-tone': ctxTone, style: { width: `${reading.percent}%` } }))),
         h(SpeedSparkline, { series: stepTelemetry?.series ?? [], avgSpeed, settings })),
-      h('div', { className: 'pt-ov-sec' },
-        h('div', { className: 'pt-ov-sec-title' }, '耗时明细'),
-        h('div', { className: 'pt-stat-row' }, h('span', { className: 'pt-stat-label' }, '模型用时'), h('span', { className: 'pt-stat-val' }, duration(stats?.llmMs))),
-        h('div', { className: 'pt-stat-row' }, h('span', { className: 'pt-stat-label' }, '工具用时'), h('span', { className: 'pt-stat-val' }, duration(stats?.toolMs))),
-        h('div', { className: 'pt-stat-row' }, h('span', { className: 'pt-stat-label' }, '首 Token 延迟'), h('span', { className: 'pt-stat-val' }, stats?.ttftSteps > 0 ? duration(stats.ttftMs / stats.ttftSteps) : '—'))),
-      settings.subagentTelemetry && children.length > 0 && h('div', { className: 'pt-ov-sec' },
-        h('div', { className: 'pt-ov-sec-head' }, h('span', { className: 'pt-ov-sec-title' }, '子智能体'), h('span', { className: 'pt-progress-badge' }, String(children.length))),
+      h('div', { className: 'pt-card pt-ov-card' },
+        h('div', { className: 'pt-ov-card-head' },
+          h('span', { className: 'pt-ov-sec-title' }, '耗时明细'),
+          totalMs > 0 && h('span', { className: 'pt-section-pill' }, formatDurationLong(totalMs))),
+        totalMs > 0 && h('div', { className: 'pt-ov-time-bar', 'aria-hidden': true },
+          llmPct > 0 && h('span', { style: { width: `${llmPct}%`, background: 'var(--primary)' } }),
+          toolPct > 0 && h('span', { style: { width: `${toolPct}%`, background: '#ea580c' } })),
+        h('div', { className: 'pt-ov-rows' },
+          h('div', { className: 'pt-stat-row' }, h('span', { className: 'pt-stat-label pt-stat-label-dot' }, h('i', { style: { background: 'var(--primary)' } }), '模型用时'), h('span', { className: 'pt-stat-val' }, duration(stats?.llmMs))),
+          h('div', { className: 'pt-stat-row' }, h('span', { className: 'pt-stat-label pt-stat-label-dot' }, h('i', { style: { background: '#ea580c' } }), '工具用时'), h('span', { className: 'pt-stat-val' }, duration(stats?.toolMs))),
+          h('div', { className: 'pt-stat-row' }, h('span', { className: 'pt-stat-label' }, '首 Token 延迟'), h('span', { className: 'pt-stat-val' }, stats?.ttftSteps > 0 ? duration(stats.ttftMs / stats.ttftSteps) : '—')))),
+      settings.subagentTelemetry && children.length > 0 && h('div', { className: 'pt-card pt-ov-card' },
+        h('div', { className: 'pt-ov-card-head' }, h('span', { className: 'pt-ov-sec-title' }, '子智能体'), h('span', { className: 'pt-progress-badge' }, String(children.length))),
         h('div', { className: 'pt-ov-sublist' }, children.map(child => {
           const out = child.projectionValues?.tokenUsage?.outputTokens
           return h('button', { key: child.id, type: 'button', className: 'pt-recent-row', onClick: () => context?.uiWorkspace?.openSession?.(child.id) },
@@ -1580,7 +1650,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
         h('div', { className: 'pt-qp' },
           h('div', { className: 'pt-qp-head' },
             h('div', { className: 'pt-qp-brand' },
-              h(Icon, { width: 15, height: 15, style: { flexShrink: 0, color: 'var(--primary)' } }),
+              h('span', { className: 'pt-qp-icon', 'aria-hidden': true }, h(Icon, { width: 13, height: 13 })),
               h('span', { className: 'pt-qp-title' }, 'Powertools')),
             h('nav', { className: 'pt-qp-tabs', role: 'tablist', 'aria-label': 'Powertools 快捷概览' },
               button('概览', () => setTab('overview'), { className: 'pt-qp-tab', role: 'tab', 'aria-selected': tab === 'overview', 'aria-current': tab === 'overview' ? 'page' : undefined }),
@@ -1658,7 +1728,8 @@ function createPowertools(require, archivePlugin, editPlugin) {
     if (!target || !candidates.length) return null
     return createPortal(h('div', { className: 'pt-monitor' }, h('div', { className: 'pt-monitor-heading' }, '运行与待处理', h('span', null, candidates.length)), candidates.map(s => {
       const status = statuses.get(s.id), active = status?.running || status?.pendingInteraction
-      return h('div', { key: s.id, className: 'pt-monitor-row' }, button(h(React.Fragment, null, h('i', { 'data-active': !!active, 'data-pending': !!status?.pendingInteraction }), h('span', { className: 'pt-ellipsis' }, s.title || '未命名会话'), h('small', null, status?.pendingInteraction ? '待处理' : status?.running ? '运行中' : status?.completionUnread ? '未读' : '完成')), () => context.uiWorkspace.openSession(s.id)), !active && button('×', () => setDismissed(new Set([...dismissed, s.id])), { 'aria-label': `移除监控 ${s.title || s.id}` }))
+      const tone = status?.pendingInteraction ? 'warn' : status?.running ? 'running' : status?.completionUnread ? 'ok' : 'muted'
+      return h('div', { key: s.id, className: 'pt-monitor-row' }, button(h(React.Fragment, null, h('i', { 'data-active': !!active, 'data-pending': !!status?.pendingInteraction }), h('span', { className: 'pt-ellipsis' }, s.title || '未命名会话'), h('small', { 'data-tone': tone }, status?.pendingInteraction ? '待处理' : status?.running ? '运行中' : status?.completionUnread ? '未读' : '完成')), () => context.uiWorkspace.openSession(s.id)), !active && button('×', () => setDismissed(new Set([...dismissed, s.id])), { className: 'pt-monitor-dismiss', 'aria-label': `移除监控 ${s.title || s.id}` }))
     })), target)
   }
 
