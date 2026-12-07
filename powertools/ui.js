@@ -3,14 +3,14 @@ function createPowertools(require, archivePlugin, editPlugin) {
   const React = require('react')
   const { createPortal } = require('react-dom')
   const h = React.createElement
-  const { useState, useEffect, useRef, useSyncExternalStore } = React
+  const { useState, useEffect, useLayoutEffect, useRef, useSyncExternalStore } = React
   const primitives = require('@deepseek-ai/dsh-client-ui-primitives')
   const Icon = primitives.IconSlidersTwoOutlineRegular
   const SearchIcon = primitives.IconSearchOutlineRegular
   const store = createSettingsStore(localStorage)
   const useSettings = () => useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot)
   const PANEL = 'dsh-powertools'
-  const VERSION = '2.1.23'
+  const VERSION = '2.1.24'
   let context
   let changePage = () => {}
   const openPanel = (page = 'general') => { changePage(page); context.layout.selectPanel(PANEL) }
@@ -59,10 +59,10 @@ function createPowertools(require, archivePlugin, editPlugin) {
 
   function computeAnchoredPos(anchorEl, minW = 148, estHeight = 220, alignEnd = false) {
     const rect = anchorEl?.getBoundingClientRect?.()
-    const vw = window.innerWidth || 1024
-    const vh = window.innerHeight || 768
-    if (!rect || (!rect.width && !rect.height)) return { top: 48, left: 24, minWidth: minW, maxHeight: 280, placement: 'bottom' }
-    const width = Math.max(minW, Math.round(rect.width))
+    const vw = Math.min(window.innerWidth || 1024, document.documentElement?.clientWidth || window.innerWidth || 1024)
+    const vh = Math.min(window.innerHeight || 768, document.documentElement?.clientHeight || window.innerHeight || 768)
+    if (!rect || (!rect.width && !rect.height)) return { top: 48, left: 8, minWidth: Math.min(minW, vw - 16), maxHeight: 280, placement: 'bottom' }
+    const width = Math.min(vw - 16, Math.max(minW, Math.round(rect.width)))
     const spaceBelow = vh - rect.bottom - 12
     const spaceAbove = rect.top - 12
     const openUp = spaceBelow < Math.min(estHeight, 200) && spaceAbove > spaceBelow
@@ -77,13 +77,17 @@ function createPowertools(require, archivePlugin, editPlugin) {
   function CustomSelect({ label, value, values, onChange, className = 'pt-field', alignEnd = false }) {
     const [open, setOpen] = useState(false)
     const [pos, setPos] = useState(null)
+    const [highlighted, setHighlighted] = useState(0)
     const triggerRef = useRef(null)
     const menuRef = useRef(null)
+    const suppressClickRef = useRef(false)
+    const listId = `pt-select-${React.useId().replaceAll(':', '')}`
     const activeIndex = Math.max(0, values.findIndex(([v]) => String(v) === String(value)))
     const selectedText = values[activeIndex]?.[1] ?? label
 
-    useEffect(() => {
-      if (!open) return
+    useLayoutEffect(() => {
+      if (!open) { setPos(null); return }
+      setHighlighted(activeIndex)
       const place = () => setPos(computeAnchoredPos(triggerRef.current, 148, Math.min(280, values.length * 34 + 12), alignEnd))
       place()
       const outside = event => {
@@ -91,8 +95,14 @@ function createPowertools(require, archivePlugin, editPlugin) {
         setOpen(false)
       }
       const onKey = event => {
-        if (event.key === 'Escape') { event.preventDefault(); setOpen(false); triggerRef.current?.focus() }
-        else if (event.key === 'Tab') { setOpen(false) }
+        if (event.key === 'Escape') {
+          event.preventDefault()
+          event.stopPropagation()
+          setOpen(false)
+          triggerRef.current?.focus()
+        } else if (event.key === 'Tab') {
+          setOpen(false)
+        }
       }
       window.addEventListener('resize', place)
       window.addEventListener('scroll', place, true)
@@ -106,21 +116,35 @@ function createPowertools(require, archivePlugin, editPlugin) {
       }
     }, [open, values.length, alignEnd])
 
+    useEffect(() => {
+      if (!open || !menuRef.current) return
+      const item = menuRef.current.querySelector(`[data-index="${highlighted}"]`)
+      if (item && typeof item.scrollIntoView === 'function') item.scrollIntoView({ block: 'nearest' })
+    }, [open, highlighted])
+
     const pick = nextVal => { onChange(String(nextVal)); setOpen(false); triggerRef.current?.focus() }
     const onTriggerKeyDown = event => {
+      if (!values.length) return
       if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault()
-        if (!open) { setOpen(true); return }
+        if (!open) { setHighlighted(activeIndex); setOpen(true); return }
         const step = event.key === 'ArrowDown' ? 1 : -1
-        const nextIdx = (activeIndex + step + values.length) % values.length
-        onChange(String(values[nextIdx][0]))
-      } else if (event.key === 'Home' && open && values.length) {
-        event.preventDefault(); onChange(String(values[0][0]))
-      } else if (event.key === 'End' && open && values.length) {
-        event.preventDefault(); onChange(String(values[values.length - 1][0]))
+        setHighlighted(idx => (idx + step + values.length) % values.length)
+      } else if (event.key === 'Home' && open) {
+        event.preventDefault(); setHighlighted(0)
+      } else if (event.key === 'End' && open) {
+        event.preventDefault(); setHighlighted(values.length - 1)
+      } else if ((event.key === 'Enter' || event.key === ' ') && open) {
+        event.preventDefault()
+        event.stopPropagation()
+        suppressClickRef.current = true
+        setTimeout(() => { suppressClickRef.current = false }, 50)
+        const target = values[highlighted] ?? values[activeIndex]
+        if (target) pick(target[0])
       }
     }
 
+    const activeOptionId = open && values[highlighted] ? `${listId}-opt-${highlighted}` : undefined
     return h(React.Fragment, null,
       h('button', {
         ref: triggerRef,
@@ -129,30 +153,42 @@ function createPowertools(require, archivePlugin, editPlugin) {
         'aria-label': label,
         'aria-haspopup': 'listbox',
         'aria-expanded': open,
+        'aria-controls': open ? listId : undefined,
+        'aria-activedescendant': activeOptionId,
         'data-value': String(value),
         className: `${className} pt-select-trigger`,
-        onClick: () => setOpen(v => !v),
+        onClick: () => {
+          if (suppressClickRef.current) { suppressClickRef.current = false; return }
+          setOpen(v => !v)
+        },
         onKeyDown: onTriggerKeyDown,
       },
         h('span', { className: 'pt-select-value' }, selectedText),
         h(ChevronDownSvg, { className: 'pt-field-chevron pt-select-chevron' })),
       open && createPortal(h('div', {
         ref: menuRef,
+        id: listId,
         className: 'pt-popover-card pt-select-menu',
         role: 'listbox',
         'aria-label': label,
         'data-placement': pos?.placement ?? 'bottom',
         style: pos ? { top: pos.top, bottom: pos.bottom, left: pos.left, minWidth: pos.minWidth, maxHeight: pos.maxHeight } : { top: 48, left: 24, minWidth: 148 },
       },
-        values.map(([v, text]) => {
+        values.map(([v, text], idx) => {
           const selected = String(v) === String(value)
+          const isHighlighted = idx === highlighted
           return h('button', {
             key: String(v),
+            id: `${listId}-opt-${idx}`,
             type: 'button',
             role: 'option',
+            tabIndex: -1,
             className: 'pt-select-option',
             'aria-selected': selected,
+            'data-highlighted': isHighlighted ? 'true' : undefined,
+            'data-index': idx,
             'data-value': String(v),
+            onMouseEnter: () => setHighlighted(idx),
             onClick: () => pick(v),
           },
             h('span', { className: 'pt-select-option-label' }, text),
@@ -161,8 +197,29 @@ function createPowertools(require, archivePlugin, editPlugin) {
   }
 
   const valueSelect = (label, value, values, onChange, className = 'pt-field', alignEnd = false) => h(CustomSelect, { label, value, values, onChange, className, alignEnd })
-  const switchControl = (key, label, settings, update) => h('button', { type: 'button', className: 'pt-switch', role: 'switch', 'aria-checked': settings[key], 'aria-label': label, onClick: () => update({ [key]: !settings[key] }) }, h('span'))
-  const subToggle = (key, label, _description, settings, update) => h('div', { className: 'pt-subrow', key }, h('div', { className: 'pt-bubble-meta' }, h('div', { className: 'pt-bubble-title' }, label)), switchControl(key, label, settings, update))
+  const switchControl = (key, label, settings, update, id) => h('button', { id, type: 'button', className: 'pt-switch', role: 'switch', 'aria-checked': settings[key], 'aria-label': label, onClick: () => update({ [key]: !settings[key] }) }, h('span'))
+  const subToggle = (key, label, _description, settings, update) => {
+    const switchId = `pt-subswitch-${key}`
+    return h('div', { className: 'pt-subrow', key },
+      h('div', { className: 'pt-bubble-meta' }, h('label', { htmlFor: switchId, className: 'pt-bubble-title pt-label-clickable' }, label)),
+      switchControl(key, label, settings, update, switchId))
+  }
+
+  const CloseSvg = ({ size = 12 }) => h('svg', {
+    width: size, height: size, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.9, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true,
+  }, h('path', { d: 'M4 4l8 8M12 4l-8 8' }))
+
+  const StepCheckSvg = () => h('svg', {
+    width: 13, height: 13, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true,
+  }, h('path', { d: 'M3.5 8.2 6.6 11.3 12.5 4.8' }))
+
+  const StepActiveSvg = () => h('svg', {
+    width: 13, height: 13, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true,
+  }, h('circle', { cx: 8, cy: 8, r: 5.5, stroke: 'currentColor', strokeWidth: 1.6, opacity: 0.35 }), h('circle', { cx: 8, cy: 8, r: 2.8, fill: 'currentColor' }))
+
+  const StepPendingSvg = () => h('svg', {
+    width: 13, height: 13, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true,
+  }, h('circle', { cx: 8, cy: 8, r: 4.5, stroke: 'currentColor', strokeWidth: 1.6, opacity: 0.45 }))
 
   const RefreshSvg = ({ spinning = false, size = 14 }) => h('svg', {
     width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.9, strokeLinecap: 'round', strokeLinejoin: 'round',
@@ -216,12 +273,12 @@ function createPowertools(require, archivePlugin, editPlugin) {
         setFonts([...byFamily.values()].sort((a, b) => a.family.localeCompare(b.family)))
       } catch (cause) { setError(cause?.message || '读取字体失败，请检查字体访问权限后重试。') } finally { setLoading(false) }
     }
-    useEffect(() => {
-      if (!open) return
+    useLayoutEffect(() => {
+      if (!open) { setPos(null); return }
       const place = () => setPos(computeAnchoredPos(trigger.current, 320, 340, true))
       place()
       const outside = event => { if (!popup.current?.contains(event.target) && !trigger.current?.contains(event.target)) setOpen(false) }
-      const escape = event => { if (event.key === 'Escape') { event.preventDefault(); setOpen(false); trigger.current?.focus() } }
+      const escape = event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setOpen(false); trigger.current?.focus() } }
       window.addEventListener('resize', place); window.addEventListener('scroll', place, true)
       document.addEventListener('pointerdown', outside, true); window.addEventListener('keydown', escape, true)
       return () => { window.removeEventListener('resize', place); window.removeEventListener('scroll', place, true); document.removeEventListener('pointerdown', outside, true); window.removeEventListener('keydown', escape, true) }
@@ -235,7 +292,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
       val > 0 && knownWeights && !knownWeights.has(val) ? `${label} · 未内置` : label,
     ])
     const triggerDisplay = settings.customFont ? (fontAlias(settings.customFont) || settings.customFont) : '跟随客户端'
-    const choose = family => { update({ customFont: family }); setOpen(false) }
+    const choose = family => { update({ customFont: family }); setOpen(false); trigger.current?.focus() }
     return h('div', { className: 'pt-font-control' },
       button(h(React.Fragment, null, h('span', { title: settings.customFont || undefined }, triggerDisplay), h(ChevronDownSvg, { className: 'pt-field-chevron pt-select-chevron' })), async () => { setOpen(!open); if (!open && fonts === null) await loadFonts() }, { ref: trigger, className: 'pt-field pt-font-trigger', 'aria-haspopup': 'dialog', 'aria-expanded': open, 'aria-label': '本地字体' }),
       valueSelect('字重', settings.customFontWeight, weightOptions, value => update({ customFontWeight: Number(value) }), `pt-field${settings.customFontWeight === 0 ? ' pt-field-muted' : ''}`, true),
@@ -252,9 +309,173 @@ function createPowertools(require, archivePlugin, editPlugin) {
         h('div', { className: 'pt-search pt-font-search' },
           h(SearchIcon, { 'aria-hidden': true }),
           field('搜索字体', query, setQuery, { type: 'search', placeholder: '搜索字体名称或中文别名…', autoFocus: true }),
-          query && button('×', () => setQuery(''), { className: 'pt-settings-search-clear', 'aria-label': '清除字体搜索' })),
+          query && button(h(CloseSvg, { size: 11 }), () => setQuery(''), { className: 'pt-settings-search-clear', 'aria-label': '清除字体搜索' })),
         error && h('p', { className: 'pt-error', role: 'alert' }, error),
         h('div', { className: 'pt-font-options', role: 'listbox', 'aria-label': '已安装字体' }, loading ? h('span', { className: 'pt-muted' }, '读取中…') : visibleFonts.length ? visibleFonts.map(entry => button(h(React.Fragment, null, h('span', { className: 'pt-font-option-main' }, h('span', { style: { fontFamily: JSON.stringify(entry.family) } }, entry.alias || entry.family), entry.alias && h('span', { className: 'pt-font-alias' }, entry.family)), entry.family === settings.customFont && h(CheckSvg)), () => choose(entry.family), { key: entry.family, role: 'option', 'aria-selected': entry.family === settings.customFont, className: 'pt-font-option' })) : h('span', { className: 'pt-muted' }, fonts ? '没有匹配的字体' : '允许访问本地字体后可在此搜索'))), document.body))
+  }
+
+  const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/
+  function hexToHsl(hex) {
+    const clean = HEX_COLOR_RE.test(hex || '') ? hex : '#2563EB'
+    const r = parseInt(clean.slice(1, 3), 16) / 255
+    const g = parseInt(clean.slice(3, 5), 16) / 255
+    const b = parseInt(clean.slice(5, 7), 16) / 255
+    const max = Math.max(r, g, b), min = Math.min(r, g, b)
+    let h = 0, s = 0
+    const l = (max + min) / 2
+    if (max !== min) {
+      const d = max - min
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
+      if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6
+      else if (max === g) h = ((b - r) / d + 2) / 6
+      else h = ((r - g) / d + 4) / 6
+    }
+    return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) }
+  }
+  function hslToHex(h, s, l) {
+    const hn = ((Number(h) % 360) + 360) % 360
+    const sn = Math.max(0, Math.min(100, Number(s))) / 100
+    const ln = Math.max(0, Math.min(100, Number(l))) / 100
+    const c = (1 - Math.abs(2 * ln - 1)) * sn
+    const x = c * (1 - Math.abs(((hn / 60) % 2) - 1))
+    const m = ln - c / 2
+    let r = 0, g = 0, b = 0
+    if (hn < 60) { r = c; g = x }
+    else if (hn < 120) { r = x; g = c }
+    else if (hn < 180) { g = c; b = x }
+    else if (hn < 240) { g = x; b = c }
+    else if (hn < 300) { r = x; b = c }
+    else { r = c; b = x }
+    const toHex = n => Math.round((n + m) * 255).toString(16).padStart(2, '0').toUpperCase()
+    return `#${toHex(r)}${toHex(g)}${toHex(b)}`
+  }
+
+  function BubbleColorPopover({ value, active, onSelect }) {
+    const [open, setOpen] = useState(false)
+    const [pos, setPos] = useState(null)
+    const [hexDraft, setHexDraft] = useState(String(value || '#2563EB').toUpperCase())
+    const [hexError, setHexError] = useState('')
+    const triggerRef = useRef(null)
+    const popRef = useRef(null)
+    const hsl = hexToHsl(value)
+    const swatches = [
+      ['#2563EB', '钴蓝'], ['#0284C7', '晴空蓝'], ['#0D9488', '深青'], ['#16A34A', '翠绿'], ['#65A30D', '苔绿'], ['#CA8A04', '琥珀'],
+      ['#EA580C', '焦糖橙'], ['#DC2626', '绯红'], ['#DB2777', '玫红'], ['#9333EA', '鸢尾紫'], ['#4F46E5', '靛蓝'], ['#475569', '岩灰'],
+    ]
+    useEffect(() => { setHexDraft(String(value || '#2563EB').toUpperCase()); setHexError('') }, [value])
+    useLayoutEffect(() => {
+      if (!open) { setPos(null); return }
+      const place = () => setPos(computeAnchoredPos(triggerRef.current, 252, 236, true))
+      place()
+      const outside = event => {
+        if (popRef.current?.contains(event.target) || triggerRef.current?.contains(event.target)) return
+        setOpen(false)
+      }
+      const onKey = event => {
+        if (event.key === 'Escape') {
+          event.preventDefault()
+          event.stopPropagation()
+          setOpen(false)
+          triggerRef.current?.focus()
+        }
+      }
+      window.addEventListener('resize', place)
+      window.addEventListener('scroll', place, true)
+      document.addEventListener('pointerdown', outside, true)
+      window.addEventListener('keydown', onKey, true)
+      return () => {
+        window.removeEventListener('resize', place)
+        window.removeEventListener('scroll', place, true)
+        document.removeEventListener('pointerdown', outside, true)
+        window.removeEventListener('keydown', onKey, true)
+      }
+    }, [open])
+
+    const applyHex = raw => {
+      const normalized = raw.startsWith('#') ? raw.toUpperCase() : `#${raw.toUpperCase()}`
+      setHexDraft(normalized)
+      if (HEX_COLOR_RE.test(normalized)) {
+        setHexError('')
+        onSelect(normalized)
+      } else {
+        setHexError('请输入 6 位十六进制色值，例如 #2563EB')
+      }
+    }
+    const updateHsl = (nextH, nextS, nextL) => {
+      const nextHex = hslToHex(nextH, nextS, nextL)
+      setHexDraft(nextHex)
+      setHexError('')
+      onSelect(nextHex)
+    }
+
+    return h(React.Fragment, null,
+      button(h(React.Fragment, null,
+        h('i', { className: 'pt-bubble-dot', style: { background: value } }),
+        '自定义'),
+      () => setOpen(v => !v),
+      {
+        ref: triggerRef,
+        className: 'pt-bubble-pill',
+        'aria-pressed': active,
+        'aria-haspopup': 'dialog',
+        'aria-expanded': open,
+        'aria-label': '自定义气泡颜色',
+        'data-testid': 'agy-custom-color-trigger',
+      }),
+      open && createPortal(h('div', {
+        ref: popRef,
+        className: 'pt-popover-card pt-color-pop',
+        role: 'dialog',
+        'aria-label': '自定义气泡颜色',
+        'data-testid': 'agy-custom-color-popover',
+        'data-placement': pos?.placement ?? 'bottom',
+        style: pos ? { top: pos.top, bottom: pos.bottom, left: pos.left, width: 252 } : { top: 48, left: 24, width: 252 },
+      },
+        h('div', { className: 'pt-color-head' },
+          h('span', { className: 'pt-color-title' }, '自定义气泡色'),
+          h('span', { className: 'pt-color-badge' },
+            h('i', { className: 'pt-bubble-dot', style: { background: value } }),
+            String(value || '#2563EB').toUpperCase())),
+        h('div', { className: 'pt-color-grid', role: 'group', 'aria-label': '精选色板' },
+          swatches.map(([hex, name]) => button('', () => { setHexDraft(hex); setHexError(''); onSelect(hex) }, {
+            key: hex,
+            className: 'pt-color-chip',
+            'aria-label': name,
+            'aria-pressed': String(value).toUpperCase() === hex,
+            'data-pt-tooltip': name,
+            style: { '--pt-swatch': hex },
+          }))),
+        h('div', { className: 'pt-color-sliders' },
+          h('label', { className: 'pt-color-slider-row' },
+            h('span', null, '色相'),
+            h('input', {
+              type: 'range', min: 0, max: 359, step: 1, value: hsl.h,
+              'aria-label': '颜色色相',
+              className: 'pt-bubble-range pt-color-hue',
+              onChange: e => updateHsl(Number(e.target.value), Math.max(hsl.s, 48), Math.max(28, Math.min(62, hsl.l))),
+            })),
+          h('label', { className: 'pt-color-slider-row' },
+            h('span', null, '明度'),
+            h('input', {
+              type: 'range', min: 22, max: 68, step: 1, value: Math.max(22, Math.min(68, hsl.l)),
+              'aria-label': '颜色明度',
+              className: 'pt-bubble-range pt-color-light',
+              style: { background: `linear-gradient(to right, hsl(${hsl.h}, ${Math.max(hsl.s, 40)}%, 22%), hsl(${hsl.h}, ${Math.max(hsl.s, 40)}%, 46%), hsl(${hsl.h}, ${Math.max(hsl.s, 40)}%, 68%))` },
+              onChange: e => updateHsl(hsl.h, Math.max(hsl.s, 40), Number(e.target.value)),
+            }))),
+        h('div', { className: 'pt-color-hex-row' },
+          h('span', { className: 'pt-color-hex-label' }, 'HEX'),
+          h('input', {
+            type: 'text',
+            className: 'pt-color-hex-input',
+            'aria-label': '十六进制色值',
+            'aria-invalid': hexError ? true : undefined,
+            value: hexDraft,
+            maxLength: 7,
+            spellCheck: false,
+            onChange: e => applyHex(e.target.value.trim()),
+          })),
+        hexError && h('div', { className: 'pt-color-hex-error', role: 'alert' }, hexError)), document.body))
   }
 
   function BubblePanel({ settings, update }) {
@@ -271,9 +492,9 @@ function createPowertools(require, archivePlugin, editPlugin) {
         h('div', { className: 'pt-bubble-controls', role: 'group', 'aria-label': '气泡颜色' },
           button(h(React.Fragment, null, h('i', { className: 'pt-bubble-dot', style: { background: 'var(--primary)' } }), '强调色'), () => choose('accent'), { className: 'pt-bubble-pill', 'aria-pressed': settings.userBubblePreset === 'accent' }),
           h('span', { className: 'pt-bubble-divider', 'aria-hidden': true }),
-          h('div', { className: 'pt-bubble-swatches' }, presets.map(([key, swatch, label]) => button(settings.userBubblePreset === key ? checkIcon : '', () => choose(key), { key, className: 'pt-bubble-swatch', title: label, 'aria-label': label, 'aria-pressed': settings.userBubblePreset === key, style: { '--pt-swatch': swatch } }))),
+          h('div', { className: 'pt-bubble-swatches' }, presets.map(([key, swatch, label]) => button(settings.userBubblePreset === key ? checkIcon : '', () => choose(key), { key, className: 'pt-bubble-swatch', 'data-pt-tooltip': label, 'aria-label': label, 'aria-pressed': settings.userBubblePreset === key, style: { '--pt-swatch': swatch } }))),
           h('span', { className: 'pt-bubble-divider', 'aria-hidden': true }),
-          h('label', { className: 'pt-bubble-pill', 'aria-pressed': settings.userBubblePreset === 'custom' }, h('i', { className: 'pt-bubble-dot', style: { background: settings.userBubbleColor } }), '自定义', field('自定义气泡颜色', settings.userBubbleColor, value => choose('custom', value.toUpperCase()), { type: 'color' })))),
+          h(BubbleColorPopover, { value: settings.userBubbleColor, active: settings.userBubblePreset === 'custom', onSelect: hex => choose('custom', hex) }))),
       h('div', { className: 'pt-bubble-strength-row' },
         h('span', { className: 'pt-bubble-strength-label' }, '混合强度'),
         field('混合强度', settings.userBubbleStrength, value => update({ userBubbleStrength: Number(value) }), {
@@ -302,15 +523,17 @@ function createPowertools(require, archivePlugin, editPlugin) {
     const cssDirty = cssDraft !== settings.customCss
     useEffect(() => { if (key === 'customCssEnabled' && !cssDirty) setCssDraft(settings.customCss) }, [key, settings.customCss, cssDirty])
     const saveCss = value => { update({ customCss: value }); setCssDraft(value); setCssFeedback(value ? '自定义样式已保存并生效' : '自定义样式已清空') }
+    const switchId = `pt-switch-${key}-${React.useId().replaceAll(':', '')}`
+    const isSwitchRow = key === 'customCssEnabled' || typeof DEFAULTS[key] === 'boolean'
     let control
     if (key === 'font') control = h(LocalFontPicker, { settings, update })
     else if (key === 'customCssEnabled') {
       control = h('div', { className: 'pt-css-actions' },
         settings.customCss && h('span', { className: 'pt-proxy-cand-tag' }, `${new Blob([cssDraft]).size} B`),
         settings.customCssEnabled && button(cssExpanded ? '收起' : '编辑', () => setCssExpanded(!cssExpanded), { className: 'pt-pill-btn pt-pill-btn-sm' }),
-        switchControl('customCssEnabled', '启用自定义样式', settings, patch => { update(patch); setCssExpanded(patch.customCssEnabled) }))
+        switchControl('customCssEnabled', '启用自定义样式', settings, patch => { update(patch); setCssExpanded(patch.customCssEnabled) }, switchId))
     }
-    else if (typeof DEFAULTS[key] === 'boolean') control = switchControl(key, label, settings, update)
+    else if (typeof DEFAULTS[key] === 'boolean') control = switchControl(key, label, settings, update, switchId)
     else if (key === 'sidebarProjectLimit') control = valueSelect(label, settings[key], [[0, '默认 (6)'], [1, '1 条'], [2, '2 条'], [3, '3 条'], [4, '4 条'], [5, '5 条'], [10, '10 条'], [-1, '全部展开']], value => update({ [key]: Number(value) }), 'pt-field', true)
     else if (key === 'tokenUnit') control = valueSelect(label, settings[key], [['compact', 'K / M / B (国际通用)'], ['zh', '万 / 亿 (中文计数)']], value => update({ [key]: value }), 'pt-field', true)
     else if (key === 'composerIndicatorTone') control = valueSelect(label, settings[key], [['semantic', '语义彩色'], ['muted', '静谧灰']], value => update({ [key]: value }), 'pt-field', true)
@@ -325,7 +548,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
     return h('div', { className: `pt-setting${nested ? ' pt-setting-has-nested' : ''}`, 'data-setting': key, 'data-category': category, 'data-paused': paused ? 'true' : undefined },
       h('div', { className: 'pt-setting-main' },
         h('div', { className: 'pt-setting-copy' },
-          h('div', { className: 'pt-label' }, label),
+          isSwitchRow ? h('label', { htmlFor: switchId, className: 'pt-label pt-label-clickable' }, label) : h('div', { className: 'pt-label' }, label),
           description && h('div', { className: 'pt-setting-description' }, description)),
         h('div', { className: 'pt-setting-control' }, control)),
       nested)
@@ -868,6 +1091,32 @@ function createPowertools(require, archivePlugin, editPlugin) {
   }
 
   function ResetConfirmModal({ open, onCancel, onConfirm }) {
+    const cancelRef = useRef(null)
+    const confirmRef = useRef(null)
+    const restoreRef = useRef(null)
+    useEffect(() => {
+      if (!open) return
+      restoreRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+      cancelRef.current?.focus()
+      const onKey = event => {
+        if (event.key === 'Escape') {
+          event.preventDefault()
+          event.stopPropagation()
+          onCancel()
+        } else if (event.key === 'Tab') {
+          const focusables = [cancelRef.current, confirmRef.current].filter(Boolean)
+          if (focusables.length < 2) return
+          const first = focusables[0], last = focusables[focusables.length - 1]
+          if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus() }
+          else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus() }
+        }
+      }
+      window.addEventListener('keydown', onKey, true)
+      return () => {
+        window.removeEventListener('keydown', onKey, true)
+        if (restoreRef.current && document.contains(restoreRef.current)) restoreRef.current.focus()
+      }
+    }, [open, onCancel])
     if (!open) return null
     return createPortal(
       h('div', { className: 'pt-modal-backdrop', onMouseDown: event => { if (event.target === event.currentTarget) onCancel() } },
@@ -877,8 +1126,8 @@ function createPowertools(require, archivePlugin, editPlugin) {
             h('h2', { id: 'pt-reset-title' }, '恢复全部默认设置？')),
           h('p', { id: 'pt-reset-description', className: 'pt-muted' }, '所有 Powertools 开关和外观选项将恢复默认值。此操作不会删除会话或其他 DSH 数据。'),
           h('div', { className: 'pt-modal-actions' },
-            button('取消', onCancel, { className: 'pt-pill-btn' }),
-            button('恢复默认', onConfirm, { className: 'pt-pill-btn pt-primary-button' })))),
+            button('取消', onCancel, { ref: cancelRef, className: 'pt-pill-btn' }),
+            button('恢复默认', onConfirm, { ref: confirmRef, className: 'pt-pill-btn pt-primary-button' })))),
       document.body)
   }
 
@@ -894,7 +1143,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
               h('div', { className: 'pt-setting-copy' },
                 h('div', { className: 'pt-about-head' },
                   h('span', { className: 'pt-label' }, 'DSH Powertools'),
-                  h('a', { href: 'https://github.com/que2333/dsh-agent-features', target: '_blank', rel: 'noreferrer', className: 'pt-about-link', 'aria-label': '打开 GitHub 仓库' }, h(OpenExternalSvg, { size: 12 })),
+                  h('a', { href: 'https://github.com/que2333/dsh-agent-features', target: '_blank', rel: 'noreferrer', className: 'pt-about-link', 'data-pt-tooltip': '打开 GitHub 仓库', 'aria-label': '打开 GitHub 仓库' }, h(OpenExternalSvg, { size: 12 })),
                   h('span', { className: 'pt-about-ver' }, `v${VERSION}`)),
                 h('div', { className: 'pt-setting-description' }, 'DSH 外观、侧栏、遥测统计与会话增强套件。'))),
             h('div', { className: 'pt-setting-control' },
@@ -923,7 +1172,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
     const searchInput = h('div', { className: 'pt-search pt-settings-search' },
       h(SearchIcon, { 'aria-hidden': true }),
       field('搜索设置', query, setQuery, { placeholder: '搜索设置…', type: 'search', onKeyDown: event => { if (event.key === 'Escape' && query) { event.stopPropagation(); setQuery('') } } }),
-      query && button('×', () => setQuery(''), { className: 'pt-settings-search-clear', 'aria-label': '清除搜索' }))
+      query && button(h(CloseSvg, { size: 11 }), () => setQuery(''), { className: 'pt-settings-search-clear', 'aria-label': '清除搜索' }))
     const showAbout = !normalizedQuery && page === 'general'
     return h('div', { className: `pt-settings${compact ? ' pt-settings-compact' : ''}` },
       h('div', { className: `pt-settings-nav${compact ? ' pt-settings-nav-compact' : ''}`, 'data-testid': compact ? 'agy-qp-settings-nav' : 'agy-settings-nav' },
@@ -1000,7 +1249,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
             h('nav', { className: 'pt-tabs', role: 'tablist', 'aria-label': 'Powertools 视图' },
               button('概览', () => setTopTab('overview'), { className: 'pt-tab', role: 'tab', 'aria-selected': topTab === 'overview', 'aria-current': topTab === 'overview' ? 'page' : undefined }),
               button('设置', () => setTopTab('settings'), { className: 'pt-tab', role: 'tab', 'aria-selected': topTab === 'settings', 'aria-current': topTab === 'settings' ? 'page' : undefined })),
-            button(h(RefreshSvg, { spinning: refreshing }), doRefresh, { className: 'pt-qp-open', title: '刷新数据', 'aria-label': '刷新数据', 'data-testid': 'agy-overview-refresh' })))),
+            button(h(RefreshSvg, { spinning: refreshing }), doRefresh, { className: 'pt-qp-open', 'data-pt-tooltip': '刷新数据', 'data-pt-tooltip-pos': 'bottom', 'aria-label': '刷新数据', 'data-testid': 'agy-overview-refresh' })))),
       topTab === 'overview'
         ? h('div', { className: 'pt-content' },
             h('div', { className: 'pt-body' },
@@ -1122,7 +1371,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
         if (popRef.current?.contains(event.target) || anchorRef.current?.contains(event.target)) return
         onClose()
       }
-      const escape = event => { if (event.key === 'Escape') { event.preventDefault(); onClose() } }
+      const escape = event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onClose(); anchorRef.current?.focus() } }
       window.addEventListener('resize', place)
       window.addEventListener('scroll', place, true)
       document.addEventListener('pointerdown', outside, true)
@@ -1438,7 +1687,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
           Array.from({ length: 20 }, (_, i) => h('span', { key: i, className: 'pt-dot-progress-pip', 'data-filled': i < filledPips ? 'true' : undefined })))),
       expanded && h('ol', { className: 'pt-progress-steps' }, todos.map((item, i) =>
         h('li', { key: i, 'data-status': item.status },
-          h('span', { className: 'pt-step-mark', 'aria-hidden': true }, item.status === 'completed' ? '✓' : item.status === 'in_progress' ? '●' : '○'),
+          h('span', { className: 'pt-step-mark', 'aria-hidden': true }, item.status === 'completed' ? h(StepCheckSvg) : item.status === 'in_progress' ? h(StepActiveSvg) : h(StepPendingSvg)),
           h('span', { className: 'pt-step-text' }, item.content)))))
   }
 
@@ -1606,10 +1855,16 @@ function createPowertools(require, archivePlugin, editPlugin) {
       place()
       const outside = event => {
         if (popRef.current?.contains(event.target) || btnRef.current?.contains(event.target)) return
-        if (event.target?.closest?.('.pt-select-menu, .pt-font-popup, .pt-modal-backdrop')) return
+        if (event.target?.closest?.('.pt-select-menu, .pt-font-popup, .pt-color-pop, .pt-modal-backdrop')) return
         setOpen(false)
       }
-      const escape = event => { if (event.key === 'Escape' && !confirmReset) { event.preventDefault(); setOpen(false) } }
+      const escape = event => {
+        if (event.key !== 'Escape' || confirmReset) return
+        if (document.querySelector('.pt-select-menu, .pt-font-popup, .pt-color-pop, .pt-modal-backdrop')) return
+        event.preventDefault()
+        setOpen(false)
+        btnRef.current?.focus()
+      }
       window.addEventListener('resize', place)
       window.addEventListener('scroll', place, true)
       document.addEventListener('pointerdown', outside, true)
@@ -1634,7 +1889,8 @@ function createPowertools(require, archivePlugin, editPlugin) {
       'data-testid': 'agy-titlebar-quick-trigger',
       'aria-haspopup': 'dialog',
       'aria-expanded': open,
-      title: 'Powertools 快捷概览',
+      'data-pt-tooltip': 'Powertools 快捷概览',
+      'data-pt-tooltip-pos': 'bottom',
       'aria-label': 'Powertools 快捷概览',
     })
     return h(React.Fragment, null,
@@ -1656,8 +1912,8 @@ function createPowertools(require, archivePlugin, editPlugin) {
               button('概览', () => setTab('overview'), { className: 'pt-qp-tab', role: 'tab', 'aria-selected': tab === 'overview', 'aria-current': tab === 'overview' ? 'page' : undefined }),
               button('设置', () => setTab('settings'), { className: 'pt-qp-tab', role: 'tab', 'aria-selected': tab === 'settings', 'aria-current': tab === 'settings' ? 'page' : undefined })),
             h('div', { className: 'pt-qp-actions' },
-              button(h(RefreshSvg, { spinning: refreshing, size: 14 }), doRefresh, { className: 'pt-qp-open', title: '刷新数据', 'aria-label': '刷新数据' }),
-              button(h(OpenExternalSvg, { size: 14 }), () => { setOpen(false); openPanel(tab === 'overview' ? 'overview' : page) }, { className: 'pt-qp-open', title: '打开完整页', 'aria-label': '打开完整页' }))),
+              button(h(RefreshSvg, { spinning: refreshing, size: 14 }), doRefresh, { className: 'pt-qp-open', 'data-pt-tooltip': '刷新数据', 'data-pt-tooltip-pos': 'bottom', 'aria-label': '刷新数据' }),
+              button(h(OpenExternalSvg, { size: 14 }), () => { setOpen(false); openPanel(tab === 'overview' ? 'overview' : page) }, { className: 'pt-qp-open', 'data-pt-tooltip': '打开完整页', 'data-pt-tooltip-pos': 'bottom', 'aria-label': '打开完整页' }))),
           tab === 'overview'
             ? h('div', { className: 'pt-qp-scroll' },
                 h(GlobalOverview, {
@@ -1729,7 +1985,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
     return createPortal(h('div', { className: 'pt-monitor' }, h('div', { className: 'pt-monitor-heading' }, '运行与待处理', h('span', null, candidates.length)), candidates.map(s => {
       const status = statuses.get(s.id), active = status?.running || status?.pendingInteraction
       const tone = status?.pendingInteraction ? 'warn' : status?.running ? 'running' : status?.completionUnread ? 'ok' : 'muted'
-      return h('div', { key: s.id, className: 'pt-monitor-row' }, button(h(React.Fragment, null, h('i', { 'data-active': !!active, 'data-pending': !!status?.pendingInteraction }), h('span', { className: 'pt-ellipsis' }, s.title || '未命名会话'), h('small', { 'data-tone': tone }, status?.pendingInteraction ? '待处理' : status?.running ? '运行中' : status?.completionUnread ? '未读' : '完成')), () => context.uiWorkspace.openSession(s.id)), !active && button('×', () => setDismissed(new Set([...dismissed, s.id])), { className: 'pt-monitor-dismiss', 'aria-label': `移除监控 ${s.title || s.id}` }))
+      return h('div', { key: s.id, className: 'pt-monitor-row' }, button(h(React.Fragment, null, h('i', { 'data-active': !!active, 'data-pending': !!status?.pendingInteraction }), h('span', { className: 'pt-ellipsis' }, s.title || '未命名会话'), h('small', { 'data-tone': tone }, status?.pendingInteraction ? '待处理' : status?.running ? '运行中' : status?.completionUnread ? '未读' : '完成')), () => context.uiWorkspace.openSession(s.id)), !active && button(h(CloseSvg, { size: 11 }), () => setDismissed(new Set([...dismissed, s.id])), { className: 'pt-monitor-dismiss', 'aria-label': `移除监控 ${s.title || s.id}` }))
     })), target)
   }
 

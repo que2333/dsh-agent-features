@@ -92,11 +92,13 @@ body[data-ds-dark-theme] .dsdel-page{--dsdel-card:#1c1e23;--dsdel-secondary:rgba
 .dsdel-filter-button svg{width:12px;height:12px;flex:none;color:var(--dsdel-muted);transition:transform .15s cubic-bezier(.22,1,.36,1),color .12s}
 .dsdel-filter-button[aria-expanded=true] svg{transform:rotate(180deg);color:var(--dsdel-primary)}
 .dsdel-filter-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:40;min-width:196px;max-height:260px;overflow:auto;padding:5px;border:1px solid var(--dsdel-border);border-radius:12px;background:var(--dsdel-card);box-shadow:0 12px 32px rgba(15,23,42,.14),0 2px 8px rgba(15,23,42,.06);animation:dsdel-menu-in 130ms cubic-bezier(.22,1,.36,1);transform-origin:top right}
+.dsdel-filter-menu[data-placement=top]{top:auto;bottom:calc(100% + 6px);transform-origin:bottom right}
 body[data-ds-dark-theme] .dsdel-filter-menu{box-shadow:0 18px 42px rgba(0,0,0,.5)}
 .dsdel-filter-option{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:32px;padding:6px 10px;border:none;border-radius:8px;background:transparent;color:var(--dsdel-fg);font-family:inherit;font-size:13px;text-align:left;cursor:pointer;transition:background-color .1s,color .1s}
 .dsdel-filter-option span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dsdel-filter-option svg{width:13px;height:13px;flex:none;color:var(--dsdel-primary)}
-.dsdel-filter-option:hover{background:var(--dsdel-secondary)}
+.dsdel-filter-option:hover,.dsdel-filter-option[data-highlighted=true]{background:var(--dsdel-secondary)}
+.dsdel-filter-option[data-highlighted=true]{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsdel-primary) 35%,transparent)}
 .dsdel-filter-option[data-selected=true]{background:color-mix(in srgb,var(--dsdel-primary) 10%,transparent);color:var(--dsdel-primary);font-weight:var(--agy-fw-medium,500)}
 .dsdel-banner{padding:11px 14px;border-radius:12px;font-size:12.5px;line-height:18px}
 .dsdel-banner.error{color:var(--dsdel-error);background:color-mix(in srgb,var(--dsdel-error) 7%,var(--dsdel-card));border:1px solid color-mix(in srgb,var(--dsdel-error) 30%,var(--dsdel-border))}
@@ -127,8 +129,10 @@ body[data-ds-dark-theme] .dsdel-filter-menu{box-shadow:0 18px 42px rgba(0,0,0,.5
 .dsdel-row-date{font-size:12px;line-height:16px;color:var(--dsdel-muted);font-variant-numeric:tabular-nums}
 .dsdel-row-tok{display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:9999px;corner-shape:round;background:var(--dsdel-secondary);color:var(--dsdel-fg-sec);font-size:11px;font-variant-numeric:tabular-nums}
 .dsdel-row-actions{display:flex;align-items:center;gap:6px;flex:none}
-.dsdel-icon-button{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:9999px;corner-shape:round;background:transparent;color:var(--dsdel-muted);cursor:pointer;transition:background-color .12s,color .12s}
+.dsdel-icon-button{position:relative;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:9999px;corner-shape:round;background:transparent;color:var(--dsdel-muted);cursor:pointer;transition:background-color .12s,color .12s}
 .dsdel-icon-button:hover:not(:disabled){background:color-mix(in srgb,var(--dsdel-error) 10%,transparent);color:var(--dsdel-error)}
+.dsdel-icon-button[data-dsdel-tooltip]::after{content:attr(data-dsdel-tooltip);position:absolute;left:50%;bottom:calc(100% + 6px);transform:translate(-50%,3px);padding:4px 8px;border-radius:7px;background:#181a1f;color:#f8fafc;border:1px solid rgba(255,255,255,.1);font-size:11.5px;font-weight:var(--agy-fw-medium,500);line-height:1.3;white-space:nowrap;pointer-events:none;opacity:0;z-index:60;box-shadow:0 6px 16px rgba(15,23,42,.18);transition:opacity .11s,transform .11s}
+.dsdel-icon-button[data-dsdel-tooltip]:hover::after,.dsdel-icon-button[data-dsdel-tooltip]:focus-visible::after{opacity:1;transform:translate(-50%,0)}
 .dsdel-icon-button svg{width:14px;height:14px;display:block}
 .dsdel-unarchive{height:28px;padding:0 12px;border:1px solid var(--dsdel-border);border-radius:9999px;corner-shape:round;background:color-mix(in srgb,var(--dsdel-secondary) 45%,var(--dsdel-card));color:var(--dsdel-fg);font-family:inherit;font-size:12px;font-weight:var(--agy-fw-medium,500);cursor:pointer;white-space:nowrap;transition:background-color .12s,border-color .12s,color .12s}
 .dsdel-unarchive:hover:not(:disabled){border-color:color-mix(in srgb,var(--dsdel-primary) 45%,var(--dsdel-border));background:color-mix(in srgb,var(--dsdel-primary) 9%,var(--dsdel-card));color:var(--dsdel-primary)}
@@ -203,6 +207,24 @@ body[data-ds-dark-theme] .dsdel-filter-menu{box-shadow:0 18px 42px rgba(0,0,0,.5
         h('path', { d: 'M6.2 4.6V3.4c0-.5.4-.9.9-.9h1.8c.5 0 .9.4.9.9v1.2' }),
         h('path', { d: 'M4.3 4.6l.6 8.1c.05.65.6 1.15 1.25 1.15h3.7c.65 0 1.2-.5 1.25-1.15l.6-8.1' }),
         h('path', { d: 'M6.8 7.2v4.1M9.2 7.2v4.1' }),
+      )
+    }
+
+    function CloseIcon() {
+      return h(
+        'svg',
+        {
+          width: 11,
+          height: 11,
+          viewBox: '0 0 16 16',
+          fill: 'none',
+          stroke: 'currentColor',
+          strokeWidth: 1.9,
+          strokeLinecap: 'round',
+          strokeLinejoin: 'round',
+          'aria-hidden': true,
+        },
+        h('path', { d: 'M4 4l8 8M12 4l-8 8' }),
       )
     }
 
@@ -286,23 +308,44 @@ body[data-ds-dark-theme] .dsdel-filter-menu{box-shadow:0 18px 42px rgba(0,0,0,.5
       const [query, setQuery] = React.useState('')
       const [workspaceFilter, setWorkspaceFilter] = React.useState('')
       const [filterOpen, setFilterOpen] = React.useState(false)
+      const [filterPlacement, setFilterPlacement] = React.useState('bottom')
+      const [filterHighlight, setFilterHighlight] = React.useState(0)
       const [pending, setPending] = React.useState(null)
       const [busy, setBusy] = React.useState(false)
       const [error, setError] = React.useState(null)
       const [notice, setNotice] = React.useState(null)
       const filterRef = React.useRef(null)
+      const filterBtnRef = React.useRef(null)
+      const suppressFilterClickRef = React.useRef(false)
 
       React.useEffect(() => {
         if (!filterOpen) return
+        const place = () => {
+          const rect = filterBtnRef.current?.getBoundingClientRect?.()
+          if (!rect) return
+          const spaceBelow = (window.innerHeight || 768) - rect.bottom - 12
+          const spaceAbove = rect.top - 12
+          setFilterPlacement(spaceBelow < 200 && spaceAbove > spaceBelow ? 'top' : 'bottom')
+        }
+        place()
         const onPointerDown = (event) => {
           if (filterRef.current !== null && !filterRef.current.contains(event.target)) setFilterOpen(false)
         }
         const onKeyDown = (event) => {
-          if (event.key === 'Escape') setFilterOpen(false)
+          if (event.key === 'Escape') {
+            event.preventDefault()
+            event.stopPropagation()
+            setFilterOpen(false)
+            filterBtnRef.current?.focus()
+          } else if (event.key === 'Tab') {
+            setFilterOpen(false)
+          }
         }
+        window.addEventListener('resize', place)
         document.addEventListener('mousedown', onPointerDown)
         document.addEventListener('keydown', onKeyDown)
         return () => {
+          window.removeEventListener('resize', place)
           document.removeEventListener('mousedown', onPointerDown)
           document.removeEventListener('keydown', onKeyDown)
         }
@@ -469,7 +512,7 @@ body[data-ds-dark-theme] .dsdel-filter-menu{box-shadow:0 18px 42px rgba(0,0,0,.5
                   {
                     type: 'button',
                     className: 'dsdel-icon-button',
-                    title: t('delete'),
+                    'data-dsdel-tooltip': t('delete'),
                     'aria-label': t('delete'),
                     disabled: busy,
                     onClick: () => {
@@ -579,7 +622,7 @@ body[data-ds-dark-theme] .dsdel-filter-menu{box-shadow:0 18px 42px rgba(0,0,0,.5
                     'aria-label': t('cancel'),
                     onClick: () => setQuery(''),
                   },
-                  '×',
+                  h(CloseIcon),
                 )
               : null,
           ),
@@ -589,11 +632,50 @@ body[data-ds-dark-theme] .dsdel-filter-menu{box-shadow:0 18px 42px rgba(0,0,0,.5
             h(
               'button',
               {
+                ref: filterBtnRef,
                 type: 'button',
+                role: 'combobox',
                 className: 'dsdel-filter-button',
                 'aria-haspopup': 'listbox',
                 'aria-expanded': filterOpen,
-                onClick: () => setFilterOpen((open) => !open),
+                onClick: () => {
+                  if (suppressFilterClickRef.current) {
+                    suppressFilterClickRef.current = false
+                    return
+                  }
+                  const curIdx = Math.max(0, filterOptions.findIndex((o) => o.value === workspaceFilter))
+                  setFilterHighlight(curIdx)
+                  setFilterOpen((open) => !open)
+                },
+                onKeyDown: (event) => {
+                  if (!filterOptions.length) return
+                  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                    event.preventDefault()
+                    if (!filterOpen) {
+                      const curIdx = Math.max(0, filterOptions.findIndex((o) => o.value === workspaceFilter))
+                      setFilterHighlight(curIdx)
+                      setFilterOpen(true)
+                      return
+                    }
+                    const step = event.key === 'ArrowDown' ? 1 : -1
+                    setFilterHighlight((idx) => (idx + step + filterOptions.length) % filterOptions.length)
+                  } else if (event.key === 'Home' && filterOpen) {
+                    event.preventDefault()
+                    setFilterHighlight(0)
+                  } else if (event.key === 'End' && filterOpen) {
+                    event.preventDefault()
+                    setFilterHighlight(filterOptions.length - 1)
+                  } else if ((event.key === 'Enter' || event.key === ' ') && filterOpen) {
+                    event.preventDefault()
+                    event.stopPropagation()
+                    suppressFilterClickRef.current = true
+                    setTimeout(() => { suppressFilterClickRef.current = false }, 50)
+                    const target = filterOptions[filterHighlight]
+                    if (target) setWorkspaceFilter(target.value)
+                    setFilterOpen(false)
+                    filterBtnRef.current?.focus()
+                  }
+                },
               },
               h('span', null, currentFilter),
               h(ChevronIcon),
@@ -601,20 +683,24 @@ body[data-ds-dark-theme] .dsdel-filter-menu{box-shadow:0 18px 42px rgba(0,0,0,.5
             filterOpen
               ? h(
                   'div',
-                  { className: 'dsdel-filter-menu', role: 'listbox' },
-                  filterOptions.map((option) =>
+                  { className: 'dsdel-filter-menu', role: 'listbox', 'data-placement': filterPlacement },
+                  filterOptions.map((option, idx) =>
                     h(
                       'button',
                       {
                         key: option.value === '' ? '__all__' : option.value,
                         type: 'button',
                         role: 'option',
+                        tabIndex: -1,
                         className: 'dsdel-filter-option',
                         'data-selected': option.value === workspaceFilter,
+                        'data-highlighted': idx === filterHighlight ? 'true' : undefined,
                         'aria-selected': option.value === workspaceFilter,
+                        onMouseEnter: () => setFilterHighlight(idx),
                         onClick: () => {
                           setWorkspaceFilter(option.value)
                           setFilterOpen(false)
+                          filterBtnRef.current?.focus()
                         },
                       },
                       h('span', null, option.label),

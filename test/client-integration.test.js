@@ -332,3 +332,18 @@ test('every full-round pill/circle CSS rule pairs corner-shape: round to counter
   assert.match(style, /\.pt-switch\s*\{[^}]*border-radius:\s*9999px !important;[^}]*corner-shape:\s*round !important;/s)
   assert.match(style, /\.pt-switch span\s*\{[^}]*border-radius:\s*50%;[^}]*corner-shape:\s*round !important;/s)
 })
+
+test('plugin controls avoid native selects/color/dialogs and raw text icon glyphs', () => {
+  const files = [
+    new URL('../powertools/ui.js', import.meta.url),
+    new URL('../session-delete/client.js', import.meta.url),
+    new URL('../edit-message/client.js', import.meta.url),
+  ]
+  for (const fileUrl of files) {
+    const text = readFileSync(fileUrl, 'utf8')
+    assert.doesNotMatch(text, /h\(['"](select|option)['"]/, `${fileUrl.pathname} should not render native select/option`)
+    assert.doesNotMatch(text, /type:\s*['"](color|date|time|datetime-local)['"]/, `${fileUrl.pathname} should not render native color/date/time picker`)
+    assert.doesNotMatch(text, /\b(window\.)?(alert|confirm|prompt)\s*\(/, `${fileUrl.pathname} should not use native alert/confirm/prompt`)
+    assert.doesNotMatch(text, /['"][×✕✓●○]['"]/, `${fileUrl.pathname} should use vector SVG icons instead of raw text glyphs`)
+  }
+})
