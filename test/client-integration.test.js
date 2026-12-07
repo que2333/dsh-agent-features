@@ -81,6 +81,41 @@ test('settings render, archive mounts, and disabling restores native slots and s
     assert.doesNotMatch(document.querySelector('style[data-dsh-powertools-features]').textContent, /var\(--primary\)/, 'default accent bubble tint uses a real color token instead of undefined --primary')
     await act(async () => document.querySelector('[aria-label="石墨青灰"]').click())
     assert.match(document.querySelector('style[data-dsh-powertools-features]').textContent, /#52647a/)
+    // Verify custom font & 5-tier weight ladder override DSH font variables and remap hardcoded native CSS module weights without flattening hierarchy.
+    const nativeCss = document.createElement('style')
+    nativeCss.dataset.pluginCss = 'pkg/SidebarRoot.module.css'
+    nativeCss.textContent = '.SidebarRoot_item{font-weight:400}.SidebarRoot_brandName{font-weight:600}.SidebarRoot_btn{font-weight:500}'
+    document.head.append(nativeCss)
+    dom.window.queryLocalFonts = async () => [
+      { family: 'Microsoft YaHei', style: 'Light' },
+      { family: 'Microsoft YaHei', style: 'Regular' },
+      { family: 'Microsoft YaHei', style: 'Bold' },
+    ]
+    await act(async () => document.querySelector('[aria-label="本地字体"]').click())
+    const fontOpt = [...document.querySelectorAll('.pt-font-option')].find(el => el.textContent.includes('微软雅黑'))
+    assert.ok(fontOpt, 'font picker displays localized Chinese alias alongside system family')
+    await act(async () => fontOpt.click())
+    const weightSelect = document.querySelector('select[aria-label="字重"]')
+    assert.match([...weightSelect.options].find(o => o.value === '500').textContent, /未内置/, 'marks weights absent from installed font faces')
+    assert.doesNotMatch([...weightSelect.options].find(o => o.value === '300').textContent, /未内置/)
+    await act(async () => {
+      weightSelect.value = '500'
+      weightSelect.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
+    })
+    const fontCss = document.querySelector('style[data-dsh-powertools-features]').textContent
+    assert.match(fontCss, /--dsw-font-family:"Microsoft YaHei"/, 'overrides DSH --dsw-font-family token')
+    assert.match(fontCss, /--ds-font-family-code:"Microsoft YaHei"/, 'overrides DSH --ds-font-family-code token')
+    assert.match(fontCss, /font-variation-settings:normal!important/, 'resets variable font settings like AGY')
+    assert.match(fontCss, /--agy-fw-normal:500;--agy-fw-medium:600;--agy-fw-semibold:700;--agy-fw-bold:750/, 'computes AGY 5-tier relative weight ladder')
+    assert.match(fontCss, /--dsw-font-s-strong-14:var\(--agy-fw-medium\)/, 'remaps DSH shorthand font weight tokens')
+    assert.match(fontCss, /\.SidebarRoot_item\{font-weight:var\(--agy-fw-normal\)!important\}/, 'remaps native 400 weight to normal tier')
+    assert.match(fontCss, /\.SidebarRoot_brandName\{font-weight:var\(--agy-fw-semibold\)!important\}/, 'remaps native 600 weight to semibold tier without flattening')
+    assert.doesNotMatch(fontCss, /body :not\([^\n]*\{font-weight:500!important\}/, 'never flattens every element to a single font-weight')
+    await act(async () => {
+      weightSelect.value = '0'
+      weightSelect.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
+    })
+    nativeCss.remove()
     const click = async label => { const target = [...document.querySelectorAll('button')].find(e => e.textContent === label || e.getAttribute('aria-label') === label); assert.ok(target, label); await act(async () => target.click()) }
     await click('统计与增强')
     assert.match(document.body.textContent, /类似 Codex Agent，在任务执行过程中实时汇报当前进度/)

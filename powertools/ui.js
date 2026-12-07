@@ -52,6 +52,29 @@ function createPowertools(require, archivePlugin, editPlugin) {
   const switchControl = (key, label, settings, update) => h('button', { type: 'button', className: 'pt-switch', role: 'switch', 'aria-checked': settings[key], 'aria-label': label, onClick: () => update({ [key]: !settings[key] }) }, h('span'))
   const subToggle = (key, label, _description, settings, update) => h('div', { className: 'pt-subrow', key }, h('div', { className: 'pt-bubble-meta' }, h('div', { className: 'pt-bubble-title' }, label)), switchControl(key, label, settings, update))
 
+  const FONT_ALIASES = new Map([
+    ['microsoft yahei', '微软雅黑'], ['microsoft yahei ui', '微软雅黑 UI'],
+    ['simsun', '宋体'], ['nsimsun', '新宋体'], ['simhei', '黑体'], ['kaiti', '楷体'], ['fangsong', '仿宋'],
+    ['dengxian', '等线'], ['youyuan', '幼圆'], ['lisu', '隶书'],
+    ['stsong', '华文宋体'], ['stheiti', '华文黑体'], ['stkaiti', '华文楷体'], ['stfangsong', '华文仿宋'], ['stxihei', '华文细黑'], ['stzhongsong', '华文中宋'],
+    ['pingfang sc', '苹方 简'], ['pingfang tc', '苹方 繁'], ['pingfang hk', '苹方 港'],
+    ['hiragino sans gb', '冬青黑体'], ['songti sc', '宋体 简'], ['kaiti sc', '楷体 简'], ['heiti sc', '黑体 简'],
+    ['noto sans sc', '思源黑体'], ['noto sans cjk sc', '思源黑体'], ['source han sans sc', '思源黑体'],
+    ['noto serif sc', '思源宋体'], ['noto serif cjk sc', '思源宋体'], ['source han serif sc', '思源宋体'],
+    ['lxgw wenkai', '霞鹜文楷'], ['lxgw wenkai mono', '霞鹜文楷等宽'],
+    ['harmonyos sans sc', '鸿蒙黑体'], ['alibaba puhuiti', '阿里巴巴普惠体'],
+    ['sarasa gothic sc', '更纱黑体 SC'], ['sarasa mono sc', '等距更纱黑体 SC'],
+    ['smiley sans', '得意黑'], ['maple mono nf cn', '枫叶等宽 NF CN'],
+  ])
+  const fontAlias = family => FONT_ALIASES.get(String(family || '').trim().toLowerCase()) || ''
+  const fontStyleWeight = (style = '') => {
+    const name = String(style).toLowerCase().replace(/[\s_-]/g, '')
+    for (const [pattern, weight] of [[/thin/, 100], [/extralight|ultralight/, 200], [/light/, 300], [/medium/, 500], [/semibold|demibold/, 600], [/extrabold|ultrabold/, 800], [/black|heavy/, 900], [/bold/, 700], [/regular|normal|book|roman/, 400]]) {
+      if (pattern.test(name)) return weight
+    }
+    return 0
+  }
+
   function LocalFontPicker({ settings, update }) {
     const [open, setOpen] = useState(false), [query, setQuery] = useState(''), [fonts, setFonts] = useState(null), [error, setError] = useState(''), [loading, setLoading] = useState(false)
     const trigger = useRef(null), popup = useRef(null)
@@ -60,7 +83,16 @@ function createPowertools(require, archivePlugin, editPlugin) {
       try {
         if (typeof window.queryLocalFonts !== 'function') throw new Error('此客户端不支持读取本地字体。')
         const result = await window.queryLocalFonts()
-        setFonts([...new Set(result.map(font => font.family).filter(Boolean))].sort((a, b) => a.localeCompare(b)))
+        const byFamily = new Map()
+        for (const face of result) {
+          const family = face?.family?.trim?.()
+          if (!family) continue
+          if (!byFamily.has(family)) byFamily.set(family, { family, alias: fontAlias(family), weights: [] })
+          const entry = byFamily.get(family)
+          const weight = fontStyleWeight(face.style)
+          if (weight && !entry.weights.includes(weight)) entry.weights.push(weight)
+        }
+        setFonts([...byFamily.values()].sort((a, b) => a.family.localeCompare(b.family)))
       } catch (cause) { setError(cause?.message || '读取字体失败，请检查字体访问权限后重试。') } finally { setLoading(false) }
     }
     useEffect(() => {
@@ -70,17 +102,25 @@ function createPowertools(require, archivePlugin, editPlugin) {
       document.addEventListener('pointerdown', outside, true); window.addEventListener('keydown', escape, true)
       return () => { document.removeEventListener('pointerdown', outside, true); window.removeEventListener('keydown', escape, true) }
     }, [open])
-    const visibleFonts = (fonts ?? []).filter(font => font.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
-    const choose = font => { update({ customFont: font }); setOpen(false) }
+    const q = query.trim().toLocaleLowerCase()
+    const visibleFonts = (fonts ?? []).filter(entry => !q || entry.family.toLocaleLowerCase().includes(q) || (entry.alias && entry.alias.toLocaleLowerCase().includes(q)))
+    const selectedEntry = settings.customFont ? (fonts ?? []).find(entry => entry.family === settings.customFont) : null
+    const knownWeights = selectedEntry && selectedEntry.weights.length > 0 ? new Set(selectedEntry.weights) : null
+    const weightOptions = [[0, '字重 默认'], [300, '细体 (300)'], [400, '常规 (400)'], [500, '中等 (500)'], [600, '半粗 (600)'], [700, '粗体 (700)']].map(([val, label]) => [
+      val,
+      val > 0 && knownWeights && !knownWeights.has(val) ? `${label} · 未内置` : label,
+    ])
+    const triggerDisplay = settings.customFont ? (fontAlias(settings.customFont) || settings.customFont) : '跟随客户端'
+    const choose = family => { update({ customFont: family }); setOpen(false) }
     return h('div', { className: 'pt-font-control' },
-      button(h(React.Fragment, null, h('span', null, settings.customFont || '跟随客户端'), h('svg', { width: 12, height: 12, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round', className: 'pt-field-chevron', 'aria-hidden': true }, h('path', { d: 'M4.5 6.5 8 10l3.5-3.5' }))), async () => { setOpen(!open); if (!open && fonts === null) await loadFonts() }, { ref: trigger, className: 'pt-field pt-font-trigger', 'aria-haspopup': 'dialog', 'aria-expanded': open, 'aria-label': '本地字体' }),
-      valueSelect('字重', settings.customFontWeight, [[0, '字重 默认'], [300, '细体 (300)'], [400, '常规 (400)'], [500, '中等 (500)'], [600, '半粗 (600)'], [700, '粗体 (700)']], value => update({ customFontWeight: Number(value) })),
+      button(h(React.Fragment, null, h('span', { title: settings.customFont || undefined }, triggerDisplay), h('svg', { width: 12, height: 12, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round', className: 'pt-field-chevron', 'aria-hidden': true }, h('path', { d: 'M4.5 6.5 8 10l3.5-3.5' }))), async () => { setOpen(!open); if (!open && fonts === null) await loadFonts() }, { ref: trigger, className: 'pt-field pt-font-trigger', 'aria-haspopup': 'dialog', 'aria-expanded': open, 'aria-label': '本地字体' }),
+      valueSelect('字重', settings.customFontWeight, weightOptions, value => update({ customFontWeight: Number(value) })),
       open && createPortal(h('div', { ref: popup, className: 'pt-font-popup pt-popover-card', role: 'dialog', 'aria-label': '选择本地字体' },
         h('div', { className: 'pt-bubble-head' }, h('span', { className: 'pt-muted', role: 'status' }, loading ? '正在读取字体…' : fonts ? `${visibleFonts.length} / ${fonts.length} 个字体族` : '已安装字体'),
           h('div', { className: 'pt-css-btns' }, button('恢复默认', () => { update({ customFont: '', customFontWeight: 0 }); setOpen(false) }), button('重新读取', loadFonts, { disabled: loading }))),
-        field('搜索字体', query, setQuery, { type: 'search', placeholder: '搜索字体名称', className: 'pt-acct-input', autoFocus: true }),
+        field('搜索字体', query, setQuery, { type: 'search', placeholder: '搜索字体名称或中文别名', className: 'pt-acct-input', autoFocus: true }),
         error && h('p', { className: 'pt-error', role: 'alert' }, error),
-        h('div', { className: 'pt-font-options', role: 'listbox', 'aria-label': '已安装字体' }, loading ? h('span', { className: 'pt-muted' }, '读取中…') : visibleFonts.length ? visibleFonts.map(font => button(h(React.Fragment, null, h('span', { style: { fontFamily: JSON.stringify(font) } }, font), font === settings.customFont && h('span', { 'aria-hidden': true }, '✓')), () => choose(font), { key: font, role: 'option', 'aria-selected': font === settings.customFont, className: 'pt-font-option' })) : h('span', { className: 'pt-muted' }, fonts ? '没有匹配的字体' : '允许访问本地字体后可在此搜索'))), document.body))
+        h('div', { className: 'pt-font-options', role: 'listbox', 'aria-label': '已安装字体' }, loading ? h('span', { className: 'pt-muted' }, '读取中…') : visibleFonts.length ? visibleFonts.map(entry => button(h(React.Fragment, null, h('span', { className: 'pt-font-option-main' }, h('span', { style: { fontFamily: JSON.stringify(entry.family) } }, entry.alias || entry.family), entry.alias && h('span', { className: 'pt-font-alias' }, entry.family)), entry.family === settings.customFont && h('span', { 'aria-hidden': true }, '✓')), () => choose(entry.family), { key: entry.family, role: 'option', 'aria-selected': entry.family === settings.customFont, className: 'pt-font-option' })) : h('span', { className: 'pt-muted' }, fonts ? '没有匹配的字体' : '允许访问本地字体后可在此搜索'))), document.body))
   }
 
   function BubblePanel({ settings, update }) {
@@ -1085,6 +1125,15 @@ function createPowertools(require, archivePlugin, editPlugin) {
         const featureStyle = document.createElement('style'); featureStyle.dataset.dshPowertoolsFeatures = ''; document.head.append(featureStyle)
         const syncStyle = () => { featureStyle.textContent = featureCss(store.getSnapshot(), ctx.locale.bind('chat')('message.branch')) }
         syncStyle(); const unsubscribe = store.subscribe(syncStyle)
+        let stylePending = false, disposed = false
+        const headObserver = new MutationObserver(records => {
+          if (stylePending || disposed) return
+          const hasPluginStyle = records.some(r => [...r.addedNodes, ...r.removedNodes].some(n => n.nodeType === 1 && n.tagName === 'STYLE' && n.hasAttribute('data-plugin-css')))
+          if (!hasPluginStyle) return
+          stylePending = true
+          queueMicrotask(() => { stylePending = false; if (!disposed) syncStyle() })
+        })
+        headObserver.observe(document.head, { childList: true })
         let lastEfficientIO = null
         const syncHostEnhancements = () => {
           const settings = store.getSnapshot()
@@ -1105,7 +1154,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
         const unsubscribeHost = store.subscribe(syncHostEnhancements)
         const storage = e => { if (e.key === store.key) store.receive(e.newValue) }; window.addEventListener('storage', storage)
         const cleanupDom = installDomEnhancements(store, ctx)
-        return () => { unsubscribe(); unsubscribeHost(); cleanupDom(); window.removeEventListener('storage', storage); featureStyle.remove(); style.remove() }
+        return () => { disposed = true; headObserver.disconnect(); unsubscribe(); unsubscribeHost(); cleanupDom(); window.removeEventListener('storage', storage); featureStyle.remove(); style.remove() }
       }, 'powertools: presentation lifetime')
       ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: PANEL }, SettingsPanel))
       ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({ name: 'sidebar.panellist', id: PANEL, order: 15, label: 'Powertools' }, props => h(Icon, { width: props.size, height: props.size })))

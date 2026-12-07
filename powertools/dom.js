@@ -4,11 +4,155 @@ function nativeClass(moduleName, localName) {
   return tag?.textContent.match(new RegExp(`\\.([a-zA-Z0-9_-]+_${localName})(?=[\\s\\[.{:#>,])`))?.[1]
 }
 
+const WEIGHT_VAR_BY_TOKEN = {
+  300: 'var(--agy-fw-light)',
+  400: 'var(--agy-fw-normal)',
+  normal: 'var(--agy-fw-normal)',
+  500: 'var(--agy-fw-medium)',
+  510: 'var(--agy-fw-medium)',
+  600: 'var(--agy-fw-semibold)',
+  700: 'var(--agy-fw-bold)',
+  bold: 'var(--agy-fw-bold)',
+}
+
+function collectNativeWeightCss() {
+  if (typeof document === 'undefined') return ''
+  let out = ''
+  const skipSelector = sel => !sel || /\.xterm\b|\bsvg\b/i.test(sel)
+  const walkRules = rules => {
+    if (!rules) return ''
+    let chunk = ''
+    for (const rule of rules) {
+      if (rule.selectorText && rule.style) {
+        const fw = String(rule.style.getPropertyValue?.('font-weight') || rule.style.fontWeight || '').trim().toLowerCase()
+        const mapped = WEIGHT_VAR_BY_TOKEN[fw]
+        if (mapped && !skipSelector(rule.selectorText)) {
+          chunk += `${rule.selectorText}{font-weight:${mapped}!important}`
+        }
+      } else if (rule.cssRules && !/^@font-face/i.test(rule.cssText || '')) {
+        const inner = walkRules(rule.cssRules)
+        if (inner) {
+          const media = rule.conditionText || rule.media?.mediaText
+          chunk += media ? `@media ${media}{${inner}}` : inner
+        }
+      }
+    }
+    return chunk
+  }
+  for (const tag of document.querySelectorAll('style[data-plugin-css]')) {
+    const src = tag.dataset.pluginCss || ''
+    if (/xterm|brand-font/i.test(src)) continue
+    let chunk = ''
+    try {
+      if (tag.sheet?.cssRules?.length) chunk = walkRules(tag.sheet.cssRules)
+    } catch { /* fallback to text parsing below */ }
+    if (!chunk && tag.textContent && tag.textContent.includes('font-weight')) {
+      const cleaned = tag.textContent.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@font-face\s*\{[^}]*\}/g, '')
+      const re = /([^{}@]+)\{([^{}]*font-weight\s*:\s*([^;}{]+)[^{}]*)\}/g
+      let m
+      while ((m = re.exec(cleaned))) {
+        const sel = m[1].trim()
+        const fw = m[3].replace(/!important/i, '').trim().toLowerCase()
+        const mapped = WEIGHT_VAR_BY_TOKEN[fw]
+        if (mapped && !skipSelector(sel)) chunk += `${sel}{font-weight:${mapped}!important}`
+      }
+    }
+    out += chunk
+  }
+  return out
+}
+
+function dshFontWeightVarsCss(w) {
+  const light = Math.max(100, w - 100)
+  const normal = w
+  const medium = Math.min(900, w + 100)
+  const semibold = Math.min(900, w + 200)
+  const bold = Math.min(900, Math.max(700, w + 250))
+  const tokenDefs = [
+    '--dsw-font-markdown-h1:var(--agy-fw-bold) calc(21px + var(--dsh-content-font-delta,0px))/calc(30px + var(--dsh-content-font-delta,0px)) var(--dsw-font-family)!important',
+    '--dsw-font-markdown-h1-font-weight:var(--agy-fw-bold)!important',
+    '--dsw-font-markdown-h2:var(--agy-fw-bold) calc(19px + var(--dsh-content-font-delta,0px))/calc(28px + var(--dsh-content-font-delta,0px)) var(--dsw-font-family)!important',
+    '--dsw-font-markdown-h2-font-weight:var(--agy-fw-bold)!important',
+    '--dsw-font-markdown-h3:var(--agy-fw-bold) calc(18px + var(--dsh-content-font-delta,0px))/calc(26px + var(--dsh-content-font-delta,0px)) var(--dsw-font-family)!important',
+    '--dsw-font-markdown-h3-font-weight:var(--agy-fw-bold)!important',
+    '--dsw-font-markdown-h4:var(--agy-fw-semibold) var(--dsh-content-font-size,14px)/calc(24px + var(--dsh-content-font-delta,0px)) var(--dsw-font-family)!important',
+    '--dsw-font-markdown-h4-font-weight:var(--agy-fw-semibold)!important',
+    '--dsw-font-markdown-base:var(--agy-fw-normal) var(--dsh-content-font-size,14px)/calc(24px + var(--dsh-content-font-delta,0px)) var(--dsw-font-family)!important',
+    '--dsw-font-markdown-base-font-weight:var(--agy-fw-normal)!important',
+    '--dsw-font-markdown-base-strong:var(--agy-fw-semibold) var(--dsh-content-font-size,14px)/calc(24px + var(--dsh-content-font-delta,0px)) var(--dsw-font-family)!important',
+    '--dsw-font-markdown-base-strong-font-weight:var(--agy-fw-semibold)!important',
+    '--dsw-font-markdown-base-italic:italic var(--agy-fw-normal) var(--dsh-content-font-size,14px)/calc(24px + var(--dsh-content-font-delta,0px)) var(--dsw-font-family)!important',
+    '--dsw-font-markdown-base-italic-font-weight:var(--agy-fw-normal)!important',
+    '--dsw-font-markdown-base-strong-italic:italic var(--agy-fw-semibold) var(--dsh-content-font-size,14px)/calc(24px + var(--dsh-content-font-delta,0px)) var(--dsw-font-family)!important',
+    '--dsw-font-markdown-base-strong-italic-font-weight:var(--agy-fw-semibold)!important',
+    '--dsw-font-markdown-table:var(--agy-fw-normal) var(--dsh-content-font-size-secondary,13px)/calc(22px + var(--dsh-content-font-delta-secondary,0px)) var(--dsw-font-family)!important',
+    '--dsw-font-markdown-table-font-weight:var(--agy-fw-normal)!important',
+    '--dsw-font-markdown-table-head:var(--agy-fw-medium) var(--dsh-content-font-size-secondary,13px)/calc(22px + var(--dsh-content-font-delta-secondary,0px)) var(--dsw-font-family)!important',
+    '--dsw-font-markdown-table-head-font-weight:var(--agy-fw-medium)!important',
+    '--dsw-font-markdown-small:var(--agy-fw-normal) 12px/20px var(--dsw-font-family)!important',
+    '--dsw-font-markdown-small-font-weight:var(--agy-fw-normal)!important',
+    '--dsw-font-markdown-small-strong:var(--agy-fw-semibold) 12px/20px var(--dsw-font-family)!important',
+    '--dsw-font-markdown-small-strong-font-weight:var(--agy-fw-semibold)!important',
+    '--dsw-font-markdown-small-italic:italic var(--agy-fw-normal) 12px/20px var(--dsw-font-family)!important',
+    '--dsw-font-markdown-small-italic-font-weight:var(--agy-fw-normal)!important',
+    '--dsw-font-markdown-small-strong-italic:italic var(--agy-fw-semibold) 12px/20px var(--dsw-font-family)!important',
+    '--dsw-font-markdown-small-strong-italic-font-weight:var(--agy-fw-semibold)!important',
+    '--dsw-font-markdown-code:var(--agy-fw-normal) calc(12px + var(--dsh-code-font-delta,0px))/calc(19px + var(--dsh-code-font-delta,0px)) var(--ds-font-family-code)!important',
+    '--dsw-font-markdown-code-font-weight:var(--agy-fw-normal)!important',
+    '--dsw-font-markdown-code-block:var(--agy-fw-normal) var(--dsh-code-font-size,11px)/calc(19px + var(--dsh-code-font-delta,0px)) var(--ds-font-family-code)!important',
+    '--dsw-font-markdown-code-block-font-weight:var(--agy-fw-normal)!important',
+    '--dsw-font-markdown-code-block-small:var(--agy-fw-normal) var(--dsh-code-font-size,11px)/calc(16px + var(--dsh-code-font-delta,0px)) var(--ds-font-family-code)!important',
+    '--dsw-font-markdown-code-block-small-font-weight:var(--agy-fw-normal)!important',
+    '--dsw-font-xl-24:var(--agy-fw-semibold) 24px/32px var(--dsw-font-family)!important',
+    '--dsw-font-xl-24-font-weight:var(--agy-fw-semibold)!important',
+    '--dsw-font-l-20:var(--agy-fw-medium) 20px/28px var(--dsw-font-family)!important',
+    '--dsw-font-l-20-font-weight:var(--agy-fw-medium)!important',
+    '--dsw-font-m-18:var(--agy-fw-medium) 16px/28px var(--dsw-font-family)!important',
+    '--dsw-font-m-18-font-weight:var(--agy-fw-medium)!important',
+    '--dsw-font-base-16:var(--agy-fw-normal) 16px/24px var(--dsw-font-family)!important',
+    '--dsw-font-base-16-font-weight:var(--agy-fw-normal)!important',
+    '--dsw-font-base-strong-16:var(--agy-fw-medium) 16px/24px var(--dsw-font-family)!important',
+    '--dsw-font-base-strong-16-font-weight:var(--agy-fw-medium)!important',
+    '--dsw-font-s-14:var(--agy-fw-normal) 14px/22px var(--dsw-font-family)!important',
+    '--dsw-font-s-14-font-weight:var(--agy-fw-normal)!important',
+    '--dsw-font-s-strong-14:var(--agy-fw-medium) 14px/22px var(--dsw-font-family)!important',
+    '--dsw-font-s-strong-14-font-weight:var(--agy-fw-medium)!important',
+    '--dsw-font-xs-13:var(--agy-fw-normal) 13px/20px var(--dsw-font-family)!important',
+    '--dsw-font-xs-13-font-weight:var(--agy-fw-normal)!important',
+    '--dsw-font-xs-strong-13:var(--agy-fw-medium) 13px/20px var(--dsw-font-family)!important',
+    '--dsw-font-xs-strong-13-font-weight:var(--agy-fw-medium)!important',
+    '--dsw-font-xxs-12:var(--agy-fw-normal) 12px/18px var(--dsw-font-family)!important',
+    '--dsw-font-xxs-12-font-weight:var(--agy-fw-normal)!important',
+    '--dsw-font-xxs-strong-12:var(--agy-fw-medium) 12px/18px var(--dsw-font-family)!important',
+    '--dsw-font-xxs-strong-12-font-weight:var(--agy-fw-medium)!important',
+    '--dsw-font-xxxs-11:var(--agy-fw-normal) 11px/14px var(--dsw-font-family)!important',
+    '--dsw-font-xxxs-11-font-weight:var(--agy-fw-normal)!important',
+    '--dsw-font-xxxs-strong-11:var(--agy-fw-medium) 11px/14px var(--dsw-font-family)!important',
+    '--dsw-font-xxxs-strong-11-font-weight:var(--agy-fw-medium)!important',
+  ].join(';')
+  return `:root,html,body{--agy-custom-weight:${w};--agy-fw-light:${light};--agy-fw-normal:${normal};--agy-fw-medium:${medium};--agy-fw-semibold:${semibold};--agy-fw-bold:${bold};--font-weight-light:var(--agy-fw-light)!important;--font-weight-normal:var(--agy-fw-normal)!important;--font-weight-medium:var(--agy-fw-medium)!important;--font-weight-semibold:var(--agy-fw-semibold)!important;--font-weight-bold:var(--agy-fw-bold)!important;${tokenDefs}}`
+    + `html,body{font-weight:var(--agy-fw-normal)!important}`
+    + `:where(button,input,textarea,select,[contenteditable=true]):not(.xterm):not(.xterm *){font-weight:var(--agy-fw-normal)}`
+    + `:where(.font-light){font-weight:var(--agy-fw-light)!important}`
+    + `:where(.font-normal){font-weight:var(--agy-fw-normal)!important}`
+    + `:where(.font-medium){font-weight:var(--agy-fw-medium)!important}`
+    + `:where(.font-semibold,h4,h5,h6,th){font-weight:var(--agy-fw-semibold)!important}`
+    + `:where(b,strong,.font-bold,h1,h2,h3){font-weight:var(--agy-fw-bold)!important}`
+    + collectNativeWeightCss()
+}
+
 function featureCss(s, branchLabel = '在新对话中分支') {
   if (!s.enabled) return ''
   let css = ''
-  if (s.customFont) css += `body :not(.xterm):not(.xterm *):not(svg):not(svg *){font-family:${JSON.stringify(s.customFont)},system-ui,sans-serif!important}`
-  if (s.customFontWeight) css += `body :not(.xterm):not(.xterm *):not(svg):not(svg *){font-weight:${s.customFontWeight}!important}`
+  if (s.customFont) {
+    const family = JSON.stringify(s.customFont)
+    const uiStack = `${family},-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',system-ui,sans-serif`
+    const codeStack = `${family},'SF Mono','JetBrains Mono',Consolas,Menlo,'PingFang SC','Microsoft YaHei',ui-monospace,monospace`
+    css += `:root,html,body{--agy-custom-font:${family};--dsh-font-family-text:${family}!important;--dsh-font-family-text-default:${uiStack}!important;--dsw-font-family:${uiStack}!important;--dsw-font-family-brand:${uiStack}!important;--dsh-font-family-code:${family}!important;--dsh-font-family-code-default:${codeStack}!important;--ds-font-family-code:${codeStack}!important;--font-sans:${uiStack}!important;--font-mono:${codeStack}!important;--editor-font-family:${codeStack}!important;--vscode-editor-font-family:${codeStack}!important}`
+    css += `html,body,body *:not(.xterm):not(.xterm *):not(svg):not(svg *):not(.codicon):not(.codicon *),body *:not(.xterm):not(.xterm *):not(svg):not(svg *):not(.codicon):not(.codicon *)::before,body *:not(.xterm):not(.xterm *):not(svg):not(svg *):not(.codicon):not(.codicon *)::after,body *:not(.xterm):not(.xterm *)::placeholder{font-family:${uiStack}!important;font-variation-settings:normal!important}`
+    css += `body :is(pre,code,kbd,samp,.font-mono,.code-block):not(.xterm):not(.xterm *):not(.codicon):not(.codicon *){font-family:${codeStack}!important;font-variation-settings:normal!important}`
+  }
+  if (s.customFontWeight) css += dshFontWeightVarsCss(s.customFontWeight)
   if (s.compact) css += '[data-chat-flow] p{line-height:1.4!important;margin-block:6px!important}[data-chat-flow] li{line-height:1.4!important}[data-chat-flow-kind=user]:not([hidden]){margin-block:10px!important}'
   if (s.userBubbleTint) {
     const presets = { slate: '#52647a', ocean: '#2f6fb8', sage: '#3d7a64', sand: '#9a6b3c', plum: '#6f5a8e' }
