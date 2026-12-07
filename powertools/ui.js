@@ -139,13 +139,158 @@ function createPowertools(require, archivePlugin, editPlugin) {
       nested)
   }
 
-  function SettingsPanel(props) {
-    const settings = useSettings()
-    const [page, setPage] = useState('general'), [query, setQuery] = useState(''), [error, setError] = useState(''), [confirmReset, setConfirmReset] = useState(false)
-    const settingsId = 'powertools-settings'
+  function relativeTime(ts) {
+    if (!Number.isFinite(ts) || ts <= 0) return ''
+    const diff = Math.max(0, Date.now() - ts)
+    if (diff < 60000) return '刚刚'
+    if (diff < 3600000) return `${Math.floor(diff / 60000)}分钟前`
+    if (diff < 86400000) return `${Math.floor(diff / 3600000)}小时前`
+    if (diff < 2592000000) return `${Math.floor(diff / 86400000)}天前`
+    return `${Math.floor(diff / 2592000000)}个月前`
+  }
+
+  function workspaceLabel(ws) {
+    if (!ws) return '未分组'
+    const raw = ws.name || ws.title || ws.path || ws.workspaceId || ''
+    const cleaned = String(raw).replace(/[\\/]+$/, '')
+    const parts = cleaned.split(/[\\/]/).filter(Boolean)
+    return parts.at(-1) || cleaned || '未分组'
+  }
+
+  function GlobalOverview({ sessions, workspaces, statuses, currentSessionId, liveUsage, liveStats, settings, onSelectSession }) {
+    const fmt = v => formatTokens(v, settings.tokenUnit)
+    const archived = new Set(workspaces?.archivedSessionIds ?? [])
+    const allItems = Object.values(sessions?.byId ?? {})
+    const activeSessions = allItems.filter(s => s && !s.blank && !archived.has(s.id) && s.origin !== 'subagent')
+    const subagentCount = allItems.filter(s => s && s.origin === 'subagent' && !archived.has(s.id)).length
+    const runningCount = activeSessions.filter(s => statuses?.get?.(s.id)?.running || s.running).length
+    const pendingCount = activeSessions.filter(s => statuses?.get?.(s.id)?.pendingInteraction).length
+    const unreadCount = activeSessions.filter(s => statuses?.get?.(s.id)?.completionUnread).length
+
+    let totalIn = 0, totalOut = 0, totalCache = 0
+    for (const s of allItems) {
+      if (!s || s.blank) continue
+      const u = s.id === currentSessionId && liveUsage ? liveUsage : s.projectionValues?.tokenUsage
+      if (!u) continue
+      const r = usageReading(u)
+      if (!r) continue
+      totalIn += r.input
+      totalOut += r.output
+      totalCache += Math.max(0, u.cacheReadTokens ?? 0)
+    }
+    if (liveUsage && (!currentSessionId || !sessions?.byId?.[currentSessionId])) {
+      const r = usageReading(liveUsage)
+      if (r) { totalIn += r.input; totalOut += r.output; totalCache += Math.max(0, liveUsage.cacheReadTokens ?? 0) }
+    }
+    const grandTotal = totalIn + totalOut
+    const globalCachePct = totalIn > 0 ? (totalCache / totalIn) * 100 : null
+    const liveSpeed = speedReading(liveStats)
+
+    const wsBySession = new Map()
+    const wsDist = []
+    for (const ws of workspaces?.items ?? []) {
+      const ids = (ws.sessionIds ?? []).filter(id => !archived.has(id) && sessions?.byId?.[id] && !sessions.byId[id].blank && sessions.byId[id].origin !== 'subagent')
+      const label = workspaceLabel(ws)
+      for (const id of ids) wsBySession.set(id, label)
+      if (ids.length > 0) wsDist.push({ id: ws.workspaceId || label, label, count: ids.length })
+    }
+    wsDist.sort((a, b) => b.count - a.count)
+    const maxWsCount = Math.max(1, ...wsDist.map(w => w.count))
+
+    const recent = [...activeSessions].sort((a, b) => {
+      const sa = statuses?.get?.(a.id), sb = statuses?.get?.(b.id)
+      const pa = (sa?.pendingInteraction ? 3 : sa?.running || a.running ? 2 : sa?.completionUnread ? 1 : 0)
+      const pb = (sb?.pendingInteraction ? 3 : sb?.running || b.running ? 2 : sb?.completionUnread ? 1 : 0)
+      if (pa !== pb) return pb - pa
+      return (b.updatedAt ?? b.createdAt ?? 0) - (a.updatedAt ?? a.createdAt ?? 0)
+    }).slice(0, 8)
+
+    const metricCard = (title, value, sub, iconNode, accent) => h('div', { className: `pt-card pt-kpi-card${accent ? ' pt-kpi-accent' : ''}` },
+      h('div', { className: 'pt-kpi-head' },
+        h('span', { className: 'pt-kpi-title' }, title),
+        h('span', { className: 'pt-kpi-icon', 'aria-hidden': true }, iconNode)),
+      h('div', { className: 'pt-kpi-val' }, value),
+      h('div', { className: 'pt-kpi-sub' }, sub))
+
+    return h('div', { className: 'pt-dashboard', 'data-testid': 'agy-global-overview' },
+      h('div', { className: 'pt-kpi-grid' },
+        metricCard(
+          '活跃会话',
+          String(activeSessions.length),
+          h('span', { className: 'pt-kpi-chips' },
+            runningCount > 0 && h('span', { className: 'pt-kpi-chip', 'data-tone': 'running' }, h('i'), `${runningCount} 运行中`),
+            pendingCount > 0 && h('span', { className: 'pt-kpi-chip', 'data-tone': 'warn' }, h('i'), `${pendingCount} 待处理`),
+            unreadCount > 0 && h('span', { className: 'pt-kpi-chip', 'data-tone': 'ok' }, h('i'), `${unreadCount} 未读`),
+            h('span', { className: 'pt-kpi-chip' }, `${archived.size} 已归档`)),
+          h('svg', { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' },
+            h('path', { d: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z' })),
+          true),
+        metricCard(
+          '全局累计 Token',
+          grandTotal > 0 ? fmt(grandTotal) : '—',
+          grandTotal > 0
+            ? h('span', { className: 'pt-kpi-chips' },
+                h('span', null, `${fmt(totalIn)} 输入 / ${fmt(totalOut)} 输出`),
+                globalCachePct != null && h('span', { className: 'pt-kpi-hit' }, `缓存 ${globalCachePct.toFixed(1)}%`))
+            : '暂无累计用量记录',
+          h('svg', { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' },
+            h('polygon', { points: '12 2 2 7 12 12 22 7 12 2' }),
+            h('polyline', { points: '2 17 12 22 22 17' }),
+            h('polyline', { points: '2 12 12 17 22 12' }))),
+        metricCard(
+          '工作区与效率',
+          `${(workspaces?.items ?? []).length} 工作区`,
+          h('span', { className: 'pt-kpi-chips' },
+            liveSpeed != null && h('span', { className: 'pt-kpi-hit' }, `${liveSpeed.toFixed(1)} tok/s`),
+            subagentCount > 0 ? h('span', null, `${subagentCount} 个子智能体`) : h('span', null, `${activeSessions.length} 个活跃对话`)),
+          h('svg', { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' },
+            h('path', { d: 'M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z' })))),
+      wsDist.length > 0 && h('section', { className: 'pt-dash-section' },
+        h('div', { className: 'pt-dash-head' }, h('h3', null, '工作区会话分布'), h('span', { className: 'pt-muted' }, `共 ${activeSessions.length} 个会话`)),
+        h('div', { className: 'pt-card pt-ws-dist' },
+          wsDist.slice(0, 6).map(item => h('div', { key: item.id, className: 'pt-ws-row' },
+            h('span', { className: 'pt-ws-name' }, item.label),
+            h('div', { className: 'pt-ws-bar-track' }, h('div', { className: 'pt-ws-bar-fill', style: { width: `${Math.max(6, Math.round((item.count / maxWsCount) * 100))}%` } })),
+            h('span', { className: 'pt-ws-count' }, `${item.count}`))))),
+      h('section', { className: 'pt-dash-section' },
+        h('div', { className: 'pt-dash-head' }, h('h3', null, '最近与运行中会话'), h('span', { className: 'pt-muted' }, '点击快速切换')),
+        recent.length > 0
+          ? h('div', { className: 'pt-card pt-recent-list' },
+              recent.map(s => {
+                const st = statuses?.get?.(s.id)
+                const isRunning = Boolean(st?.running || s.running)
+                const isPending = Boolean(st?.pendingInteraction)
+                const isUnread = Boolean(st?.completionUnread)
+                const isCurrent = s.id === currentSessionId
+                const u = s.projectionValues?.tokenUsage
+                const r = u ? usageReading(u) : null
+                const tok = r ? r.input + r.output : 0
+                const wsName = wsBySession.get(s.id)
+                const timeText = relativeTime(s.updatedAt ?? s.createdAt)
+                return h('button', {
+                  key: s.id,
+                  type: 'button',
+                  className: 'pt-recent-row',
+                  'data-current': isCurrent ? 'true' : undefined,
+                  onClick: () => { onSelectSession?.(s.id) },
+                },
+                  h('i', { className: 'pt-status-dot', 'data-state': isPending ? 'warn' : isRunning ? 'running' : isUnread ? 'unread' : 'idle' }),
+                  h('span', { className: 'pt-recent-title' }, s.title || '未命名会话'),
+                  wsName && h('span', { className: 'pt-recent-tag' }, wsName),
+                  tok > 0 && h('span', { className: 'pt-recent-tok' }, fmt(tok)),
+                  isPending
+                    ? h('span', { className: 'pt-badge', 'data-tone': 'warn' }, '待处理')
+                    : isRunning
+                      ? h('span', { className: 'pt-badge', 'data-tone': 'running' }, '运行中')
+                      : isUnread
+                        ? h('span', { className: 'pt-badge', 'data-tone': 'ok' }, '未读')
+                        : (timeText && h('span', { className: 'pt-recent-time' }, timeText)))
+              }))
+          : h('div', { className: 'pt-card pt-empty' }, '暂无活跃会话，开始对话后将在此展示工作区与用量概览')))
+  }
+
+  function SettingsBody({ settings, update, error, page, setPage, query, setQuery, onRequestReset, idPrefix = 'powertools-settings', compact = false }) {
     const tabRefs = useRef([])
-    useEffect(() => { changePage = setPage; return () => { changePage = () => {} } }, [])
-    const update = patch => { try { store.update(patch); setError('') } catch { setError('设置未保存：客户端本地存储不可用，请检查存储空间后重试。') } }
     const normalizedQuery = query.trim().toLocaleLowerCase()
     const matches = definitions.filter(item => !normalizedQuery ? item[0] === page : item.slice(1).join(' ').toLocaleLowerCase().includes(normalizedQuery))
     const groups = [...new Set(matches.map(item => `${item[0]}\u0000${item[1]}`))]
@@ -163,22 +308,53 @@ function createPowertools(require, archivePlugin, editPlugin) {
       tabRefs.current[next]?.focus()
     }
     const searchInput = h('div', { className: 'pt-search pt-settings-search' }, h(SearchIcon, { 'aria-hidden': true }), field('搜索设置', query, setQuery, { placeholder: '搜索设置…', type: 'search', onKeyDown: event => { if (event.key === 'Escape' && query) setQuery('') } }), query && button('×', () => setQuery(''), { className: 'pt-settings-search-clear', 'aria-label': '清除搜索' }))
-    return h('div', { className: 'pt-panel', 'data-testid': 'powertools-settings' },
-      h('header', { className: 'pt-heading' }, h('h1', null, h('span', { className: 'pt-heading-icon', 'aria-hidden': true }, h(Icon)), 'Powertools')),
-      h('div', { className: 'pt-settings-nav', 'data-testid': 'agy-settings-nav' },
-        h('nav', { className: 'pt-tabs pt-settings-tabs', role: 'tablist', 'aria-label': '设置分类', 'data-testid': 'agy-settings-categories' }, categories.map(([id, label], index) => button(label, () => activateCategory(id), {
-          key: id, ref: node => { tabRefs.current[index] = node }, id: `${settingsId}-${id}`, className: 'pt-tab', role: 'tab', tabIndex: page === id ? 0 : -1,
-          'aria-selected': page === id, 'aria-current': page === id ? 'page' : undefined, 'aria-controls': `${settingsId}-panel`, 'data-testid': `agy-settings-cat-${id}`,
+    return h(React.Fragment, null,
+      h('div', { className: `pt-settings-nav${compact ? ' pt-settings-nav-compact' : ''}`, 'data-testid': compact ? 'agy-qp-settings-nav' : 'agy-settings-nav' },
+        h('nav', { className: 'pt-tabs pt-settings-tabs', role: 'tablist', 'aria-label': '设置分类', 'data-testid': compact ? 'agy-qp-settings-categories' : 'agy-settings-categories' }, categories.map(([id, label], index) => button(label, () => activateCategory(id), {
+          key: id, ref: node => { tabRefs.current[index] = node }, id: `${idPrefix}-${id}`, className: 'pt-tab', role: 'tab', tabIndex: page === id ? 0 : -1,
+          'aria-selected': page === id, 'aria-current': page === id ? 'page' : undefined, 'aria-controls': `${idPrefix}-panel`, 'data-testid': compact ? `agy-qp-settings-cat-${id}` : `agy-settings-cat-${id}`,
           onKeyDown: event => navigateTabs(event, index)
         }))), searchInput),
       error && h('div', { className: 'pt-error', role: 'alert' }, error),
-      h('div', { className: 'pt-settings-panel', id: `${settingsId}-panel`, role: 'tabpanel', 'aria-labelledby': `${settingsId}-${page}`, 'data-testid': 'agy-settings-panel' },
+      h('div', { className: `pt-settings-panel${compact ? ' pt-settings-panel-compact' : ''}`, id: `${idPrefix}-panel`, role: 'tabpanel', 'aria-labelledby': `${idPrefix}-${page}`, 'data-testid': compact ? 'agy-qp-settings-panel' : 'agy-settings-panel' },
         groups.length ? groups.map(group => {
           const [category, section] = group.split('\u0000')
           const bare = !normalizedQuery && category === 'general'
           return h('section', { className: `pt-settings-section${bare ? ' pt-settings-section-bare' : ''}`, key: group }, !bare && h('h2', { className: 'pt-section-title' }, section), h('div', { className: 'pt-card', 'data-section': section }, matches.filter(item => item[0] === category && item[1] === section).map(item => h(SettingRow, { key: item[2], item, settings, update }))))
         }) : h('div', { className: 'pt-empty', role: 'status' }, '未找到匹配的设置项'),
-        h('footer', { className: 'pt-footer' }, button('恢复默认', () => setConfirmReset(true)))),
+        h('footer', { className: 'pt-footer' }, button('恢复默认', onRequestReset))))
+  }
+
+  function SettingsPanel(props) {
+    const settings = useSettings()
+    const [topTab, setTopTab] = useState('settings')
+    const [page, setPage] = useState('general'), [query, setQuery] = useState(''), [error, setError] = useState(''), [confirmReset, setConfirmReset] = useState(false)
+    const sessions = typeof props.useSessions === 'function' ? props.useSessions(s => s) : context?.sessions?.list?.getSnapshot?.()
+    const workspaces = typeof props.useWorkspaces === 'function' ? props.useWorkspaces(s => s) : context?.workspaces?.list?.getSnapshot?.()
+    const statuses = typeof props.useSessionStatus === 'function' ? props.useSessionStatus(s => s) : null
+    useEffect(() => {
+      changePage = next => {
+        if (next === 'overview') { setTopTab('overview'); return }
+        setTopTab('settings')
+        setPage(next)
+      }
+      return () => { changePage = () => {} }
+    }, [])
+    const update = patch => { try { store.update(patch); setError('') } catch { setError('设置未保存：客户端本地存储不可用，请检查存储空间后重试。') } }
+    return h('div', { className: 'pt-panel', 'data-testid': 'powertools-settings' },
+      h('header', { className: 'pt-heading' },
+        h('div', { className: 'pt-heading-rail' },
+          h('h1', null, h('span', { className: 'pt-heading-icon', 'aria-hidden': true }, h(Icon)), 'Powertools'),
+          h('div', { className: 'pt-top-tabs', role: 'tablist', 'aria-label': 'Powertools 视图' },
+            button('概览', () => setTopTab('overview'), { className: 'pt-top-tab', role: 'tab', 'aria-selected': topTab === 'overview', 'aria-current': topTab === 'overview' ? 'page' : undefined }),
+            button('设置', () => setTopTab('settings'), { className: 'pt-top-tab', role: 'tab', 'aria-selected': topTab === 'settings', 'aria-current': topTab === 'settings' ? 'page' : undefined })))),
+      topTab === 'overview'
+        ? h('div', { className: 'pt-settings-panel' },
+            h(GlobalOverview, {
+              sessions, workspaces, statuses, settings,
+              onSelectSession: id => { context?.uiWorkspace?.openSession?.(id) },
+            }))
+        : h(SettingsBody, { settings, update, error, page, setPage, query, setQuery, onRequestReset: () => setConfirmReset(true) }),
       confirmReset && createPortal(h('div', { className: 'pt-modal-backdrop', onMouseDown: event => { if (event.target === event.currentTarget) setConfirmReset(false) } }, h('section', { className: 'pt-modal-card', role: 'alertdialog', 'aria-modal': true, 'aria-labelledby': 'pt-reset-title', 'aria-describedby': 'pt-reset-description' }, h('h2', { id: 'pt-reset-title' }, '恢复全部默认设置？'), h('p', { id: 'pt-reset-description', className: 'pt-muted' }, '所有 Powertools 开关和外观选项将恢复默认值。此操作不会删除会话或其他 DSH 数据。'), h('div', { className: 'pt-modal-actions' }, button('取消', () => setConfirmReset(false)), button('恢复默认', () => { update(DEFAULTS); setConfirmReset(false); setPage('general') }, { className: 'pt-primary-button' })))), document.body))
   }
 
@@ -594,18 +770,45 @@ function createPowertools(require, archivePlugin, editPlugin) {
     const settings = useSettings()
     const resolvedId = props.sessionId || (typeof props.useSession === 'function' ? props.useSession(s => s?.id) : null) || null
     const pressure = props.useProjection('contextPressure')
-    const breakdown = props.useProjection('contextBreakdown')
     const usage = props.useProjection('tokenUsage')
     const stats = props.useProjection('sessionStats')
+    const todos = props.useProjection('todos') ?? []
     const list = props.useSessions(s => s)
     const stepTelemetry = useSessionStepTelemetry(resolvedId, props.useChat)
+    const reading = contextReading(pressure)
+    const tokens = usageReading(usage)
+    const avgSpeed = speedReading(stats)
+    const fmt = v => formatTokens(v, settings.tokenUnit)
+    const totalTokens = tokens ? tokens.input + tokens.output : null
     const children = resolvedId
       ? Object.values(list.byId ?? {}).filter(s => s.origin === 'subagent' && (s.parentSessionId === resolvedId || s.parentId === resolvedId))
       : []
     return h('section', { className: `pt-side-overview${settings.pinOverview ? ' pt-overview-pinned' : ''}` },
       h('h2', null, '会话概览'),
-      h('div', { className: 'pt-card pt-ov-card' }, h(ContextPopoverBody, { pressure, breakdown, usage, subagents: children, settings })),
-      h('div', { className: 'pt-card pt-ov-card' }, h(SessionStatsPopoverBody, { usage, stats, stepTelemetry, settings })))
+      todos.length > 0 && h(Progress, { sessionId: resolvedId, useProjection: props.useProjection }),
+      h('div', { className: 'pt-card pt-ov-card' },
+        h('div', { className: 'pt-ov-kpi-grid' },
+          h('div', { className: 'pt-ov-kpi' }, h('span', null, '轮次 / 步数'), h('strong', null, stats ? `${stats.turns} / ${stats.steps}` : '—')),
+          h('div', { className: 'pt-ov-kpi' }, h('span', null, '累计 Token'), h('strong', null, totalTokens == null ? '—' : fmt(totalTokens))),
+          h('div', { className: 'pt-ov-kpi' }, h('span', null, '平均速度'), h('strong', null, avgSpeed == null ? '—' : `${avgSpeed.toFixed(1)} tok/s`)),
+          h('div', { className: 'pt-ov-kpi' }, h('span', null, '缓存命中'), h('strong', null, tokens?.cache == null ? '—' : `${tokens.cache.toFixed(1)}%`))),
+        reading && h('div', { className: 'pt-ov-ctx-strip' },
+          h('div', { className: 'pt-ov-ctx-head' }, h('span', null, '上下文水位'), h('span', null, `${reading.percent}% · ${fmt(reading.used)} / ${fmt(reading.total)}`)),
+          h('div', { className: 'pt-ov-ctx-track' }, h('div', { className: 'pt-ov-ctx-fill', 'data-tone': reading.percent >= 95 ? 'error' : reading.percent >= 80 ? 'warn' : 'ok', style: { width: `${reading.percent}%` } }))),
+        h(SpeedSparkline, { series: stepTelemetry?.series ?? [], avgSpeed, settings }),
+        h('div', { className: 'pt-pop-sep' }),
+        h('div', { className: 'pt-stat-row' }, h('span', { className: 'pt-stat-label' }, '模型用时'), h('span', { className: 'pt-stat-val' }, duration(stats?.llmMs))),
+        h('div', { className: 'pt-stat-row' }, h('span', { className: 'pt-stat-label' }, '工具用时'), h('span', { className: 'pt-stat-val' }, duration(stats?.toolMs))),
+        h('div', { className: 'pt-stat-row' }, h('span', { className: 'pt-stat-label' }, '首 Token 延迟'), h('span', { className: 'pt-stat-val' }, stats?.ttftSteps > 0 ? duration(stats.ttftMs / stats.ttftSteps) : '—'))),
+      settings.subagentTelemetry && children.length > 0 && h('div', { className: 'pt-card pt-ov-card' },
+        h('div', { className: 'pt-dash-head' }, h('h3', null, '子智能体'), h('span', { className: 'pt-progress-badge' }, String(children.length))),
+        h('div', { className: 'pt-ov-sublist' }, children.map(child => {
+          const out = child.projectionValues?.tokenUsage?.outputTokens
+          return h('button', { key: child.id, type: 'button', className: 'pt-recent-row', onClick: () => context?.uiWorkspace?.openSession?.(child.id) },
+            h('i', { className: 'pt-status-dot', 'data-state': child.running ? 'running' : 'idle' }),
+            h('span', { className: 'pt-recent-title', title: child.title || child.id }, child.title || child.id),
+            h('span', { className: 'pt-recent-tok' }, out != null ? fmt(out) : (child.running ? '运行中' : '空闲')))
+        }))))
   }
 
   function OverviewPresence({ sessionId, useSession, useSessions }) {
@@ -654,30 +857,25 @@ function createPowertools(require, archivePlugin, editPlugin) {
       expanded && tools.length > 0 && h('ul', { className: 'pt-tool-details' }, tools.map(node => h('li', { key: node.seq }, h('span', null, node.call?.name || node.name || '工具调用'), h('span', null, node.callTime == null ? '—' : duration(Math.max(0, node.time - node.callTime)))))))
   }
 
-  function QuickPopover({ sessionId, useSession, useProjection, useSessions, useChat }) {
+  function QuickPopover({ sessionId, useSession, useProjection, useSessions, useSessionStatus, useWorkspaces }) {
     const settings = useSettings()
     const [open, setOpen] = useState(false)
     const [tab, setTab] = useState('overview')
+    const [page, setPage] = useState('general')
+    const [query, setQuery] = useState('')
+    const [error, setError] = useState('')
+    const [confirmReset, setConfirmReset] = useState(false)
     const [host, setHost] = useState(null)
     const btnRef = useRef(null)
     const popRef = useRef(null)
     const [pos, setPos] = useState(null)
     const session = typeof useSession === 'function' ? useSession(s => s) : null
     const resolvedId = sessionId || session?.id || null
-    const pressure = typeof useProjection === 'function' ? useProjection('contextPressure') : null
-    const breakdown = typeof useProjection === 'function' ? useProjection('contextBreakdown') : null
     const usage = typeof useProjection === 'function' ? useProjection('tokenUsage') : null
     const stats = typeof useProjection === 'function' ? useProjection('sessionStats') : null
-    const sessions = typeof useSessions === 'function' ? useSessions(s => s) : null
-    const stepTelemetry = useSessionStepTelemetry(resolvedId, useChat)
-    const summary = resolvedId ? sessions?.byId?.[resolvedId] : null
-    const reading = contextReading(pressure)
-    const tokens = usageReading(usage)
-    const hasTokens = tokens != null && (tokens.input > 0 || tokens.output > 0)
-    const isBlank = Boolean((summary?.blank || session?.blank) && !session?.running && !hasTokens && !(stats?.steps > 0) && !(reading?.used > 0))
-    const subagents = sessions?.byId && resolvedId
-      ? Object.values(sessions.byId).filter(s => s.origin === 'subagent' && (s.parentSessionId === resolvedId || s.parentId === resolvedId))
-      : []
+    const sessions = typeof useSessions === 'function' ? useSessions(s => s) : context?.sessions?.list?.getSnapshot?.()
+    const workspaces = typeof useWorkspaces === 'function' ? useWorkspaces(s => s) : context?.workspaces?.list?.getSnapshot?.()
+    const statuses = typeof useSessionStatus === 'function' ? useSessionStatus(s => s) : null
     useEffect(() => { setOpen(false) }, [resolvedId])
     useEffect(() => {
       const anchor = document.createElement('span')
@@ -698,14 +896,15 @@ function createPowertools(require, archivePlugin, editPlugin) {
         const rect = btnRef.current?.getBoundingClientRect?.()
         const vw = window.innerWidth || 1024
         if (!rect || (!rect.width && !rect.height)) { setPos({ top: 48, right: 16 }); return }
-        setPos({ top: Math.round(rect.bottom + 6), right: Math.max(12, Math.round(vw - rect.right)) })
+        setPos({ top: Math.round(rect.bottom + 8), right: Math.max(12, Math.round(vw - rect.right)) })
       }
       place()
       const outside = event => {
         if (popRef.current?.contains(event.target) || btnRef.current?.contains(event.target)) return
+        if (event.target?.closest?.('.pt-font-popup, .pt-modal-backdrop')) return
         setOpen(false)
       }
-      const escape = event => { if (event.key === 'Escape') { event.preventDefault(); setOpen(false) } }
+      const escape = event => { if (event.key === 'Escape' && !confirmReset) { event.preventDefault(); setOpen(false) } }
       window.addEventListener('resize', place)
       window.addEventListener('scroll', place, true)
       document.addEventListener('pointerdown', outside, true)
@@ -716,16 +915,8 @@ function createPowertools(require, archivePlugin, editPlugin) {
         document.removeEventListener('pointerdown', outside, true)
         window.removeEventListener('keydown', escape, true)
       }
-    }, [open])
-    const quickKeys = [
-      ['compact', '紧凑排版'],
-      ['userBubbleTint', '用户消息气泡着色'],
-      ['contextRing', '上下文圆环'],
-      ['speedStats', '速度与统计'],
-      ['stageUpdates', '阶段汇报'],
-      ['efficientIO', '并行检索与读取'],
-    ]
-    const update = patch => { try { store.update(patch) } catch {} }
+    }, [open, confirmReset])
+    const update = patch => { try { store.update(patch); setError('') } catch { setError('设置未保存：本地存储不可用。') } }
     if (!host) return null
     const triggerEl = button(h(Icon), () => setOpen(prev => !prev), {
       ref: btnRef,
@@ -747,21 +938,24 @@ function createPowertools(require, archivePlugin, editPlugin) {
         style: { top: pos?.top ?? 48, right: pos?.right ?? 16 },
       },
         h('div', { className: 'pt-qp-head' },
-          h('div', { className: 'pt-qp-brand' }, h(Icon, { width: 15, height: 15 }), h('span', null, 'Powertools')),
+          h('div', { className: 'pt-qp-brand' }, h('span', { className: 'pt-qp-brand-icon', 'aria-hidden': true }, h(Icon, { width: 14, height: 14 })), h('span', null, 'Powertools')),
           h('div', { className: 'pt-qp-tabs', role: 'tablist' },
-            button('概览', () => setTab('overview'), { className: 'pt-qp-tab', role: 'tab', 'aria-current': tab === 'overview' ? 'page' : undefined }),
-            button('设置', () => setTab('settings'), { className: 'pt-qp-tab', role: 'tab', 'aria-current': tab === 'settings' ? 'page' : undefined })),
-          button('完整设置', () => { setOpen(false); openPanel() }, { className: 'pt-qp-open', title: '打开完整页' })),
-        h('div', { className: 'pt-qp-scroll' },
-          tab === 'overview'
-            ? (isBlank
-                ? h('div', { className: 'pt-empty' }, '发送第一条消息后显示上下文与会话统计')
-                : h('div', { className: 'pt-qp-stack' },
-                    h(ContextPopoverBody, { pressure, breakdown, usage, subagents, settings }),
-                    h('div', { className: 'pt-pop-sep' }),
-                    h(SessionStatsPopoverBody, { usage, stats, stepTelemetry, settings })))
-            : h('div', { className: 'pt-qp-toggles' }, quickKeys.map(([key, label]) =>
-                h('div', { key, className: 'pt-qp-row' }, h('span', null, label), switchControl(key, label, settings, update)))))), document.body))
+            button('概览', () => setTab('overview'), { className: 'pt-qp-tab', role: 'tab', 'aria-selected': tab === 'overview', 'aria-current': tab === 'overview' ? 'page' : undefined }),
+            button('设置', () => setTab('settings'), { className: 'pt-qp-tab', role: 'tab', 'aria-selected': tab === 'settings', 'aria-current': tab === 'settings' ? 'page' : undefined })),
+          button('完整页 ↗', () => { setOpen(false); openPanel(tab === 'overview' ? 'overview' : page) }, { className: 'pt-qp-open', title: '打开完整 Powertools 页面' })),
+        tab === 'overview'
+          ? h('div', { className: 'pt-qp-scroll' },
+              h(GlobalOverview, {
+                sessions, workspaces, statuses,
+                currentSessionId: resolvedId,
+                liveUsage: usage,
+                liveStats: stats,
+                settings,
+                onSelectSession: id => { setOpen(false); context?.uiWorkspace?.openSession?.(id) },
+              }))
+          : h('div', { className: 'pt-qp-settings-wrap' },
+              h(SettingsBody, { settings, update, error, page, setPage, query, setQuery, onRequestReset: () => setConfirmReset(true), idPrefix: 'powertools-qp', compact: true })),
+        confirmReset && createPortal(h('div', { className: 'pt-modal-backdrop', onMouseDown: event => { if (event.target === event.currentTarget) setConfirmReset(false) } }, h('section', { className: 'pt-modal-card', role: 'alertdialog', 'aria-modal': true }, h('h2', null, '恢复全部默认设置？'), h('p', { className: 'pt-muted' }, '所有 Powertools 开关和外观选项将恢复默认值。此操作不会删除会话或其他 DSH 数据。'), h('div', { className: 'pt-modal-actions' }, button('取消', () => setConfirmReset(false)), button('恢复默认', () => { update(DEFAULTS); setConfirmReset(false); setPage('general') }, { className: 'pt-primary-button' })))), document.body)), document.body))
   }
 
   function RunningSessions({ useSessions, useSessionStatus, useWorkspaces }) {
