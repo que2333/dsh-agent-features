@@ -1278,6 +1278,15 @@ body[data-ds-dark-theme] .pt-popover-card {
 .pt-branch [role=alert] { color: #c3423f; }
 
 /* AGY Titlebar QuickPopover (only shown when titlebarQuickPanel is enabled) */
+[data-conversation-header-corner]:has(> .pt-quick-host) {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.pt-quick-host {
+  display: inline-flex;
+  align-items: center;
+}
 .pt-qp-pop {
   position: fixed;
   z-index: 1200;

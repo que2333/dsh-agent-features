@@ -658,6 +658,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
     const settings = useSettings()
     const [open, setOpen] = useState(false)
     const [tab, setTab] = useState('overview')
+    const [host, setHost] = useState(null)
     const btnRef = useRef(null)
     const popRef = useRef(null)
     const [pos, setPos] = useState(null)
@@ -678,6 +679,19 @@ function createPowertools(require, archivePlugin, editPlugin) {
       ? Object.values(sessions.byId).filter(s => s.origin === 'subagent' && (s.parentSessionId === resolvedId || s.parentId === resolvedId))
       : []
     useEffect(() => { setOpen(false) }, [resolvedId])
+    useEffect(() => {
+      const anchor = document.createElement('span')
+      anchor.className = 'pt-quick-host'
+      const place = () => {
+        const corner = document.querySelector('[data-conversation-header-corner]')
+        if (corner && anchor.parentElement !== corner) corner.prepend(anchor)
+      }
+      place()
+      setHost(anchor)
+      const observer = new MutationObserver(place)
+      observer.observe(document.body, { childList: true, subtree: true })
+      return () => { observer.disconnect(); anchor.remove(); setHost(null) }
+    }, [])
     useEffect(() => {
       if (!open) return
       const place = () => {
@@ -712,16 +726,18 @@ function createPowertools(require, archivePlugin, editPlugin) {
       ['efficientIO', '并行检索与读取'],
     ]
     const update = patch => { try { store.update(patch) } catch {} }
+    if (!host) return null
+    const triggerEl = button(h(Icon), () => setOpen(prev => !prev), {
+      ref: btnRef,
+      className: 'pt-icon-button',
+      'data-testid': 'agy-titlebar-quick-trigger',
+      'aria-haspopup': 'dialog',
+      'aria-expanded': open,
+      title: 'Powertools 快捷概览',
+      'aria-label': 'Powertools 快捷概览',
+    })
     return h(React.Fragment, null,
-      button(h(Icon), () => setOpen(prev => !prev), {
-        ref: btnRef,
-        className: 'pt-icon-button',
-        'data-testid': 'agy-titlebar-quick-trigger',
-        'aria-haspopup': 'dialog',
-        'aria-expanded': open,
-        title: 'Powertools 快捷概览',
-        'aria-label': 'Powertools 快捷概览',
-      }),
+      createPortal(triggerEl, host),
       open && createPortal(h('div', {
         ref: popRef,
         className: 'pt-popover-card pt-qp-pop',
@@ -866,7 +882,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
         })
         control('overview', on('keepOverviewOpen'), () => slot('conversation.composer.dock', 'powertools.overview', OverviewPresence, { order: 10 }))
         control('timing', s.enabled && (s.timing || s.turnMeta || s.speedStats), () => slot('conversation.chat.turnTail', 'powertools.timing', TurnMetrics))
-        control('quick', on('titlebarQuickPanel'), () => slot('conversation.session.header.utilities', 'powertools.quick', QuickPopover))
+        control('quick', on('titlebarQuickPanel'), () => slot('conversation.input.left', 'powertools.quick', QuickPopover, { order: 20 }))
         control('fileContextMenu', on('fileContextMenu') && !!contextMenus, () => {
           const register = (target, id) => contextMenus.register({
             id, target, order: 60,
