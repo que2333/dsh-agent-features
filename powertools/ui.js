@@ -48,106 +48,6 @@ function createPowertools(require, archivePlugin, editPlugin) {
     ['features', '会话增强', 'archiveChats', '已归档聊天', '开启后可从 DSH 设置侧栏打开已归档列表，并恢复或永久删除会话。'],
   ]
 
-  // macOS System Settings colorful squircle icon badges
-  const BADGE_SPEC = {
-    // Categories & Dashboard
-    general: ['slate', 'gear'],
-    sidebar: ['indigo', 'layout'],
-    features: ['blue', 'spark'],
-    overview: ['orange', 'dashboard'],
-    // General settings
-    enabled: ['blue', 'power'],
-    font: ['slate', 'type'],
-    compact: ['teal', 'lines'],
-    userBubbleTint: ['pink', 'bubble'],
-    titlebarQuickPanel: ['purple', 'sliders'],
-    customCssEnabled: ['indigo', 'code'],
-    // Sidebar settings
-    sidebarRunningGroup: ['green', 'pulse'],
-    sidebarProjectLimit: ['blue', 'folder'],
-    taskbarBadge: ['red', 'bell'],
-    keepTurnOutline: ['orange', 'list'],
-    keepOverviewOpen: ['teal', 'pane'],
-    pinOverview: ['amber', 'pin'],
-    // Features: telemetry & progress
-    tokenUnit: ['indigo', 'hash'],
-    contextRing: ['blue', 'ring'],
-    speedStats: ['green', 'gauge'],
-    composerIndicatorTone: ['pink', 'palette'],
-    composerIndicatorCompact: ['slate', 'eye'],
-    progress: ['teal', 'check'],
-    subagentTelemetry: ['purple', 'nodes'],
-    timing: ['orange', 'clock'],
-    turnMeta: ['amber', 'bars'],
-    // Features: conversation enhancements
-    stageUpdates: ['blue', 'radio'],
-    bundledRules: ['slate', 'shield'],
-    responseBranch: ['purple', 'branch'],
-    messageEdit: ['orange', 'edit'],
-    fileContextMenu: ['teal', 'file'],
-    efficientIO: ['amber', 'bolt'],
-    pasteCollapse: ['indigo', 'clip'],
-    archiveChats: ['slate', 'archive'],
-    // KPI icons
-    kpiSessions: ['blue', 'bubble'],
-    kpiTokens: ['indigo', 'layers'],
-    kpiWorkspaces: ['orange', 'folder'],
-    kpiSpeed: ['green', 'gauge'],
-  }
-
-  function MacGlyph({ name, size = 14 }) {
-    const p = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }
-    switch (name) {
-      case 'gear': return h('svg', p, h('circle', { cx: 12, cy: 12, r: 3.2 }), h('path', { d: 'M12 2.8v2.4M12 18.8v2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M2.8 12h2.4M18.8 12h2.4M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7' }))
-      case 'layout': return h('svg', p, h('rect', { x: 3, y: 4, width: 18, height: 16, rx: 3 }), h('line', { x1: 9, y1: 4, x2: 9, y2: 20 }))
-      case 'spark': return h('svg', p, h('path', { d: 'M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6-5.6-1.9 5.6-1.9z' }))
-      case 'dashboard': return h('svg', p, h('rect', { x: 3, y: 3, width: 7.5, height: 8, rx: 2 }), h('rect', { x: 13.5, y: 3, width: 7.5, height: 5, rx: 2 }), h('rect', { x: 13.5, y: 11, width: 7.5, height: 10, rx: 2 }), h('rect', { x: 3, y: 14, width: 7.5, height: 7, rx: 2 }))
-      case 'power': return h('svg', p, h('path', { d: 'M12 3v8' }), h('path', { d: 'M6.8 6.4a7.5 7.5 0 1 0 10.4 0' }))
-      case 'type': return h('svg', p, h('path', { d: 'M4 7V5h16v2' }), h('line', { x1: 12, y1: 5, x2: 12, y2: 19 }), h('line', { x1: 9, y1: 19, x2: 15, y2: 19 }))
-      case 'lines': return h('svg', p, h('line', { x1: 4, y1: 7, x2: 20, y2: 7 }), h('line', { x1: 4, y1: 12, x2: 20, y2: 12 }), h('line', { x1: 4, y1: 17, x2: 15, y2: 17 }))
-      case 'bubble': return h('svg', p, h('path', { d: 'M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l2.2-2.8A7.5 7.5 0 1 1 20 11.5z' }))
-      case 'sliders': return h('svg', p, h('line', { x1: 4, y1: 8, x2: 20, y2: 8 }), h('line', { x1: 4, y1: 16, x2: 20, y2: 16 }), h('circle', { cx: 9, cy: 8, r: 2.2, fill: 'currentColor' }), h('circle', { cx: 15, cy: 16, r: 2.2, fill: 'currentColor' }))
-      case 'code': return h('svg', p, h('polyline', { points: '8 7 3 12 8 17' }), h('polyline', { points: '16 7 21 12 16 17' }), h('line', { x1: 13.5, y1: 5, x2: 10.5, y2: 19 }))
-      case 'pulse': return h('svg', p, h('polyline', { points: '3 12 7 12 10 5 14 19 17 12 21 12' }))
-      case 'folder': return h('svg', p, h('path', { d: 'M3 7a2 2 0 0 1 2-2h4.2l2 2.2H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z' }))
-      case 'bell': return h('svg', p, h('path', { d: 'M18 15H6c1.2-1.2 1.8-2.6 1.8-5a4.2 4.2 0 1 1 8.4 0c0 2.4.6 3.8 1.8 5z' }), h('path', { d: 'M10 18.5a2 2 0 0 0 4 0' }))
-      case 'list': return h('svg', p, h('line', { x1: 9, y1: 6, x2: 20, y2: 6 }), h('line', { x1: 9, y1: 12, x2: 20, y2: 12 }), h('line', { x1: 9, y1: 18, x2: 20, y2: 18 }), h('circle', { cx: 4.5, cy: 6, r: 1, fill: 'currentColor' }), h('circle', { cx: 4.5, cy: 12, r: 1, fill: 'currentColor' }), h('circle', { cx: 4.5, cy: 18, r: 1, fill: 'currentColor' }))
-      case 'pane': return h('svg', p, h('rect', { x: 3, y: 4, width: 18, height: 16, rx: 3 }), h('line', { x1: 15, y1: 4, x2: 15, y2: 20 }))
-      case 'pin': return h('svg', p, h('path', { d: 'M14.5 4.5l5 5-3.2 3.2 1 3.8-3.8-1-3.2 3.2-5-5 3.2-3.2-1-3.8 3.8 1z' }), h('line', { x1: 5, y1: 19, x2: 9.5, y2: 14.5 }))
-      case 'hash': return h('svg', p, h('line', { x1: 5, y1: 9, x2: 19, y2: 9 }), h('line', { x1: 5, y1: 15, x2: 19, y2: 15 }), h('line', { x1: 10, y1: 4, x2: 8, y2: 20 }), h('line', { x1: 16, y1: 4, x2: 14, y2: 20 }))
-      case 'ring': return h('svg', p, h('circle', { cx: 12, cy: 12, r: 8, strokeOpacity: 0.35 }), h('path', { d: 'M12 4a8 8 0 0 1 8 8' }))
-      case 'gauge': return h('svg', p, h('path', { d: 'M4.8 16.5a8.5 8.5 0 1 1 14.4 0' }), h('line', { x1: 12, y1: 13.5, x2: 16, y2: 8.5 }), h('circle', { cx: 12, cy: 13.5, r: 1.5, fill: 'currentColor' }))
-      case 'palette': return h('svg', p, h('circle', { cx: 12, cy: 12, r: 8 }), h('circle', { cx: 9, cy: 10, r: 1.1, fill: 'currentColor' }), h('circle', { cx: 14.5, cy: 9.5, r: 1.1, fill: 'currentColor' }), h('circle', { cx: 15, cy: 14.5, r: 1.1, fill: 'currentColor' }))
-      case 'eye': return h('svg', p, h('path', { d: 'M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z' }), h('circle', { cx: 12, cy: 12, r: 2.5 }))
-      case 'check': return h('svg', p, h('polyline', { points: '5 12.5 9.5 17 19 7.5' }))
-      case 'nodes': return h('svg', p, h('circle', { cx: 12, cy: 6, r: 2.5 }), h('circle', { cx: 6, cy: 18, r: 2.5 }), h('circle', { cx: 18, cy: 18, r: 2.5 }), h('line', { x1: 10.8, y1: 8.2, x2: 7.2, y2: 15.8 }), h('line', { x1: 13.2, y1: 8.2, x2: 16.8, y2: 15.8 }))
-      case 'clock': return h('svg', p, h('circle', { cx: 12, cy: 12, r: 8.5 }), h('polyline', { points: '12 7.5 12 12 15.2 14' }))
-      case 'bars': return h('svg', p, h('line', { x1: 6, y1: 18, x2: 6, y2: 13 }), h('line', { x1: 12, y1: 18, x2: 12, y2: 7 }), h('line', { x1: 18, y1: 18, x2: 18, y2: 10 }))
-      case 'radio': return h('svg', p, h('circle', { cx: 12, cy: 12, r: 2, fill: 'currentColor' }), h('path', { d: 'M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6' }), h('path', { d: 'M5.2 5.2a9.6 9.6 0 0 0 0 13.6M18.8 5.2a9.6 9.6 0 0 1 0 13.6' }))
-      case 'shield': return h('svg', p, h('path', { d: 'M12 3l7 3v5.5c0 4.5-3 8.1-7 9.5-4-1.4-7-5-7-9.5V6z' }))
-      case 'branch': return h('svg', p, h('circle', { cx: 7, cy: 6, r: 2 }), h('circle', { cx: 7, cy: 18, r: 2 }), h('circle', { cx: 17, cy: 9, r: 2 }), h('line', { x1: 7, y1: 8, x2: 7, y2: 16 }), h('path', { d: 'M17 11c0 3-3 4-10 4' }))
-      case 'edit': return h('svg', p, h('path', { d: 'M15.5 4.5l4 4-11 11H4.5v-4z' }))
-      case 'file': return h('svg', p, h('path', { d: 'M6 3h8l5 5v13H6z' }), h('polyline', { points: '14 3 14 8 19 8' }))
-      case 'bolt': return h('svg', p, h('polygon', { points: '13 3 5 13.5 11.5 13.5 10.5 21 19 10.5 12.5 10.5' }))
-      case 'clip': return h('svg', p, h('path', { d: 'M16.5 7.5l-7.8 7.8a2.5 2.5 0 0 0 3.5 3.5l8.5-8.5a4.5 4.5 0 0 0-6.4-6.4L5.8 12.4a6.5 6.5 0 0 0 9.2 9.2l7-7' }))
-      case 'archive': return h('svg', p, h('rect', { x: 3, y: 4, width: 18, height: 4, rx: 1 }), h('path', { d: 'M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8' }), h('line', { x1: 10, y1: 13, x2: 14, y2: 13 }))
-      case 'layers': return h('svg', p, h('polygon', { points: '12 3 3 8 12 13 21 8 12 3' }), h('polyline', { points: '3 13 12 18 21 13' }), h('polyline', { points: '3 17.5 12 22.5 21 17.5' }))
-      default: return h('svg', p, h('circle', { cx: 12, cy: 12, r: 6 }))
-    }
-  }
-
-  function MacBadge({ badgeKey, size = 'md' }) {
-    const [color, glyph] = BADGE_SPEC[badgeKey] ?? ['blue', 'spark']
-    return h('span', { className: `pt-mac-badge pt-mac-badge-${size}`, 'data-color': color, 'aria-hidden': true },
-      h(MacGlyph, { name: glyph, size: size === 'sm' ? 12 : 14 }))
-  }
-
-  function MacDoubleChevron() {
-    return h('svg', { width: 11, height: 11, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round', className: 'pt-field-chevron', 'aria-hidden': true },
-      h('path', { d: 'M5 6.2 8 3.2l3 3' }),
-      h('path', { d: 'M5 9.8 8 12.8l3-3' }))
-  }
-
   const valueSelect = (label, value, values, onChange, className = 'pt-field') => h('select', { 'aria-label': label, value, className, onChange: e => onChange(e.target.value) }, values.map(([v, text]) => h('option', { key: v, value: v }, text)))
   const switchControl = (key, label, settings, update) => h('button', { type: 'button', className: 'pt-switch', role: 'switch', 'aria-checked': settings[key], 'aria-label': label, onClick: () => update({ [key]: !settings[key] }) }, h('span'))
   const subToggle = (key, label, _description, settings, update) => h('div', { className: 'pt-subrow', key }, h('div', { className: 'pt-bubble-meta' }, h('div', { className: 'pt-bubble-title' }, label)), switchControl(key, label, settings, update))
@@ -173,8 +73,8 @@ function createPowertools(require, archivePlugin, editPlugin) {
     const visibleFonts = (fonts ?? []).filter(font => font.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
     const choose = font => { update({ customFont: font }); setOpen(false) }
     return h('div', { className: 'pt-font-control' },
-      button(h(React.Fragment, null, h('span', null, settings.customFont || '跟随客户端'), h(MacDoubleChevron)), async () => { setOpen(!open); if (!open && fonts === null) await loadFonts() }, { ref: trigger, className: 'pt-field pt-font-trigger', 'aria-haspopup': 'dialog', 'aria-expanded': open, 'aria-label': '本地字体' }),
-      valueSelect('字重', settings.customFontWeight, [[0, '默认字重'], [300, '细体 (300)'], [400, '常规 (400)'], [500, '中等 (500)'], [600, '半粗 (600)'], [700, '粗体 (700)']], value => update({ customFontWeight: Number(value) })),
+      button(h(React.Fragment, null, h('span', null, settings.customFont || '跟随客户端'), h('svg', { width: 12, height: 12, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round', className: 'pt-field-chevron', 'aria-hidden': true }, h('path', { d: 'M4.5 6.5 8 10l3.5-3.5' }))), async () => { setOpen(!open); if (!open && fonts === null) await loadFonts() }, { ref: trigger, className: 'pt-field pt-font-trigger', 'aria-haspopup': 'dialog', 'aria-expanded': open, 'aria-label': '本地字体' }),
+      valueSelect('字重', settings.customFontWeight, [[0, '字重 默认'], [300, '细体 (300)'], [400, '常规 (400)'], [500, '中等 (500)'], [600, '半粗 (600)'], [700, '粗体 (700)']], value => update({ customFontWeight: Number(value) })),
       open && createPortal(h('div', { ref: popup, className: 'pt-font-popup pt-popover-card', role: 'dialog', 'aria-label': '选择本地字体' },
         h('div', { className: 'pt-bubble-head' }, h('span', { className: 'pt-muted', role: 'status' }, loading ? '正在读取字体…' : fonts ? `${visibleFonts.length} / ${fonts.length} 个字体族` : '已安装字体'),
           h('div', { className: 'pt-css-btns' }, button('恢复默认', () => { update({ customFont: '', customFontWeight: 0 }); setOpen(false) }), button('重新读取', loadFonts, { disabled: loading }))),
@@ -187,6 +87,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
     const presets = [['slate', '#52647a', '石墨青灰'], ['ocean', '#2f6fb8', '静谧海蓝'], ['sage', '#3d7a64', '松雾青绿'], ['sand', '#9a6b3c', '暖砂米棕'], ['plum', '#6f5a8e', '暮色灰紫']]
     const color = settings.userBubblePreset === 'accent' ? 'var(--primary)' : settings.userBubblePreset === 'custom' ? settings.userBubbleColor : (presets.find(([key]) => key === settings.userBubblePreset)?.[1] ?? 'var(--primary)')
     const choose = (preset, userBubbleColor = settings.userBubbleColor) => update({ userBubblePreset: preset, userBubbleColor })
+    const pct = Math.round(((settings.userBubbleStrength - 10) / 90) * 100)
     const checkIcon = h('svg', { width: 11, height: 11, viewBox: '0 0 12 12', fill: 'none', stroke: '#fff', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }, h('path', { d: 'M2.2 6.2 4.8 8.8 9.8 3.4' }))
     return h('div', { className: 'pt-bubble-panel', 'data-testid': 'agy-setting-row-userBubbleColor' },
       h('div', { className: 'pt-bubble-head' },
@@ -199,7 +100,13 @@ function createPowertools(require, archivePlugin, editPlugin) {
           h('div', { className: 'pt-bubble-swatches' }, presets.map(([key, swatch, label]) => button(settings.userBubblePreset === key ? checkIcon : '', () => choose(key), { key, className: 'pt-bubble-swatch', title: label, 'aria-label': label, 'aria-pressed': settings.userBubblePreset === key, style: { '--pt-swatch': swatch } }))),
           h('span', { className: 'pt-bubble-divider', 'aria-hidden': true }),
           h('label', { className: 'pt-bubble-pill', 'aria-pressed': settings.userBubblePreset === 'custom' }, h('i', { className: 'pt-bubble-dot', style: { background: settings.userBubbleColor } }), '自定义', field('自定义气泡颜色', settings.userBubbleColor, value => choose('custom', value.toUpperCase()), { type: 'color' })))),
-      h('div', { className: 'pt-bubble-strength-row' }, h('span', { className: 'pt-bubble-strength-label' }, '混合强度'), field('混合强度', settings.userBubbleStrength, value => update({ userBubbleStrength: Number(value) }), { type: 'range', min: 10, max: 100, step: 5 }), h('span', { className: 'pt-bubble-strength-val' }, settings.userBubbleStrength === 100 ? '100% 实色' : `${settings.userBubbleStrength}%`)),
+      h('div', { className: 'pt-bubble-strength-row' },
+        h('span', { className: 'pt-bubble-strength-label' }, '混合强度'),
+        field('混合强度', settings.userBubbleStrength, value => update({ userBubbleStrength: Number(value) }), {
+          type: 'range', min: 10, max: 100, step: 5, className: 'pt-bubble-range',
+          style: { background: `linear-gradient(to right, var(--primary) ${pct}%, var(--secondary) ${pct}%)` },
+        }),
+        h('span', { className: 'pt-bubble-strength-val' }, settings.userBubbleStrength === 100 ? '100% 实色' : `${settings.userBubbleStrength}%`)),
       h('div', { className: 'pt-bubble-stage' }, h('span', { className: 'pt-bubble-preview', style: { '--pt-preview-tint': color, '--pt-preview-bg': `${settings.userBubbleStrength}%`, '--pt-preview-border': `${Math.min(100, settings.userBubbleStrength + 16)}%` } }, '帮我检查一下这段实现有没有边界问题')))
   }
 
@@ -218,7 +125,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
         feedback && h('div', { className: 'pt-css-hint', role: 'status' }, feedback)))
   }
 
-  function SettingRow({ item, settings, update, compact = false }) {
+  function SettingRow({ item, settings, update }) {
     const [category, _section, key, label, description] = item
     let control
     if (key === 'font') control = h(LocalFontPicker, { settings, update })
@@ -233,12 +140,11 @@ function createPowertools(require, archivePlugin, editPlugin) {
     if (key === 'sidebarRunningGroup' && settings.sidebarRunningGroup) nested = h('div', { className: 'pt-nested' }, subToggle('keepUnread', '在顶部分组保留未读会话', '会话完成后保留未读项目，打开查看后自动移出。', settings, update), subToggle('keepRead', '在顶部分组保留已查看会话', '已查看的会话保留在监控分组，可手动移除。', settings, update))
     if (key === 'pasteCollapse' && settings.pasteCollapse) nested = h('div', { className: 'pt-nested' }, h('div', { className: 'pt-subrow' }, h('div', { className: 'pt-bubble-meta' }, h('div', { className: 'pt-bubble-title' }, '触发阈值')), valueSelect('触发阈值', settings.pasteCollapseThreshold, [[1000, '1000 字符'], [2000, '2000 字符'], [4000, '4000 字符'], [8000, '8000 字符']], value => update({ pasteCollapseThreshold: Number(value) }), 'pt-field')))
     if (key === 'timing' && settings.timing) nested = h('div', { className: 'pt-nested' }, subToggle('toolDetails', '点击用时展开工具', '点击每轮用时标签展开或收起工具调用详情。', settings, update))
-    return h('div', { className: `pt-setting${nested ? ' pt-setting-has-nested' : ''}${compact ? ' pt-setting-compact' : ''}`, 'data-setting': key, 'data-category': category },
+    return h('div', { className: `pt-setting${nested ? ' pt-setting-has-nested' : ''}`, 'data-setting': key, 'data-category': category },
       h('div', { className: 'pt-setting-main' },
-        h(MacBadge, { badgeKey: key, size: compact ? 'sm' : 'md' }),
         h('div', { className: 'pt-setting-copy' },
           h('div', { className: 'pt-label' }, label),
-          !compact && description && h('div', { className: 'pt-setting-description' }, description)),
+          description && h('div', { className: 'pt-setting-description' }, description)),
         h('div', { className: 'pt-setting-control' }, control)),
       nested)
   }
@@ -261,7 +167,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
     return parts.at(-1) || cleaned || '未分组'
   }
 
-  function GlobalOverview({ sessions, workspaces, statuses, currentSessionId, liveUsage, liveStats, settings, onSelectSession, compact = false }) {
+  function GlobalOverview({ sessions, workspaces, statuses, currentSessionId, liveUsage, liveStats, settings, onSelectSession }) {
     const fmt = v => formatTokens(v, settings.tokenUnit)
     const archived = new Set(workspaces?.archivedSessionIds ?? [])
     const allItems = Object.values(sessions?.byId ?? {})
@@ -307,56 +213,60 @@ function createPowertools(require, archivePlugin, editPlugin) {
       const pb = (sb?.pendingInteraction ? 3 : sb?.running || b.running ? 2 : sb?.completionUnread ? 1 : 0)
       if (pa !== pb) return pb - pa
       return (b.updatedAt ?? b.createdAt ?? 0) - (a.updatedAt ?? a.createdAt ?? 0)
-    }).slice(0, compact ? 6 : 8)
+    }).slice(0, 8)
 
-    const kpiTile = (title, value, sub, badgeKey) => h('div', { className: 'pt-card pt-kpi-card' },
-      h('div', { className: 'pt-kpi-head' },
-        h(MacBadge, { badgeKey, size: 'sm' }),
-        h('span', { className: 'pt-kpi-title' }, title)),
-      h('div', { className: 'pt-kpi-val' }, value),
-      h('div', { className: 'pt-kpi-sub' }, sub))
+    const metricCard = (title, value, sub, iconNode) => h('section', { className: 'pt-card pt-metric' },
+      h('div', { className: 'pt-metric-label' },
+        h('span', { className: 'pt-muted' }, title),
+        h('span', { className: 'pt-metric-icon', 'aria-hidden': true }, iconNode)),
+      h('div', { className: 'pt-value' }, value),
+      h('div', { className: 'pt-muted pt-metric-sub' }, sub))
 
-    return h('div', { className: `pt-dashboard${compact ? ' pt-dashboard-compact' : ''}`, 'data-testid': 'agy-global-overview' },
-      h('div', { className: compact ? 'pt-bento-grid' : 'pt-kpi-grid' },
-        kpiTile(
+    return h('div', { className: 'pt-dashboard', 'data-testid': 'agy-global-overview' },
+      h('div', { className: 'pt-metrics' },
+        metricCard(
           '活跃会话',
           String(activeSessions.length),
-          h('span', { className: 'pt-kpi-chips' },
+          h('span', { className: 'pt-metric-counts' },
             runningCount > 0 && h('span', { className: 'pt-kpi-chip', 'data-tone': 'running' }, h('i'), `${runningCount} 运行中`),
             pendingCount > 0 && h('span', { className: 'pt-kpi-chip', 'data-tone': 'warn' }, h('i'), `${pendingCount} 待处理`),
             unreadCount > 0 && h('span', { className: 'pt-kpi-chip', 'data-tone': 'ok' }, h('i'), `${unreadCount} 未读`),
             h('span', { className: 'pt-kpi-chip' }, `${archived.size} 已归档`)),
-          'kpiSessions'),
-        kpiTile(
+          h('svg', { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' },
+            h('path', { d: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z' }))),
+        metricCard(
           '全局累计 Token',
           grandTotal > 0 ? fmt(grandTotal) : '—',
           grandTotal > 0
-            ? h('span', { className: 'pt-kpi-chips' },
-                !compact && h('span', null, `${fmt(totalIn)} 入 / ${fmt(totalOut)} 出`),
-                globalCachePct != null ? h('span', { className: 'pt-kpi-hit' }, `缓存 ${globalCachePct.toFixed(1)}%`) : h('span', null, `${fmt(totalIn)} 入 / ${fmt(totalOut)} 出`))
-            : '暂无用量记录',
-          'kpiTokens'),
-        kpiTile(
-          '工作区',
-          String((workspaces?.items ?? []).length),
-          subagentCount > 0 ? `${subagentCount} 个子智能体` : `${wsDist.length} 个活跃工作区`,
-          'kpiWorkspaces'),
-        kpiTile(
-          '生成效率',
-          liveSpeed != null ? `${liveSpeed.toFixed(1)}` : '—',
-          liveSpeed != null ? 'tok/s 当前会话' : (runningCount > 0 ? `${runningCount} 个任务运行中` : '等待新请求'),
-          'kpiSpeed')),
-      wsDist.length > 0 && h('section', { className: 'pt-dash-section' },
-        h('div', { className: 'pt-dash-head' }, h('h3', null, '工作区会话分布'), h('span', { className: 'pt-muted' }, `${activeSessions.length} 个会话`)),
-        h('div', { className: 'pt-card pt-ws-dist' },
-          wsDist.slice(0, compact ? 4 : 6).map(item => h('div', { key: item.id, className: 'pt-ws-row' },
+            ? h('span', { className: 'pt-metric-stack' },
+                h('span', null, `${fmt(totalIn)} 输入 / ${fmt(totalOut)} 输出`),
+                globalCachePct != null && h('span', null, '缓存命中 ', h('strong', { className: 'pt-kpi-hit' }, `${globalCachePct.toFixed(1)}%`)))
+            : '暂无累计用量记录',
+          h('svg', { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' },
+            h('polygon', { points: '12 2 2 7 12 12 22 7 12 2' }),
+            h('polyline', { points: '2 17 12 22 22 17' }),
+            h('polyline', { points: '2 12 12 17 22 12' }))),
+        metricCard(
+          '工作区与效率',
+          `${(workspaces?.items ?? []).length} 个工作区`,
+          h('span', { className: 'pt-metric-stack' },
+            liveSpeed != null
+              ? h('span', null, '当前速度 ', h('strong', { className: 'pt-kpi-hit' }, `${liveSpeed.toFixed(1)} tok/s`))
+              : h('span', null, runningCount > 0 ? `${runningCount} 个任务执行中` : `${activeSessions.length} 个活跃对话`),
+            subagentCount > 0 && h('span', null, `${subagentCount} 个子智能体`)),
+          h('svg', { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' },
+            h('path', { d: 'M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z' })))),
+      wsDist.length > 0 && h('section', { className: 'pt-card' },
+        h('div', { className: 'pt-card-head' }, h('h2', null, '工作区会话分布'), h('span', { className: 'pt-muted' }, `共 ${activeSessions.length} 个会话`)),
+        h('div', { className: 'pt-ws-dist' },
+          wsDist.slice(0, 6).map(item => h('div', { key: item.id, className: 'pt-ws-row' },
             h('span', { className: 'pt-ws-name' }, item.label),
-            h('div', { className: 'pt-ws-bar-track' }, h('div', { className: 'pt-ws-bar-fill', style: { width: `${Math.max(8, Math.round((item.count / maxWsCount) * 100))}%` } })),
+            h('div', { className: 'pt-ws-bar-track' }, h('div', { className: 'pt-ws-bar-fill', style: { width: `${Math.max(6, Math.round((item.count / maxWsCount) * 100))}%` } })),
             h('span', { className: 'pt-ws-count' }, `${item.count}`))))),
-      h('section', { className: 'pt-dash-section' },
-        h('div', { className: 'pt-dash-head' }, h('h3', null, '最近与运行中会话'), h('span', { className: 'pt-muted' }, '点击快速切换')),
+      h('section', { className: 'pt-card' },
+        h('div', { className: 'pt-card-head' }, h('h2', null, '最近与运行中会话'), h('span', { className: 'pt-muted' }, '点击快速切换')),
         recent.length > 0
-          ? h('div', { className: 'pt-card pt-recent-list' },
+          ? h('div', { className: 'pt-recent-list' },
               recent.map(s => {
                 const st = statuses?.get?.(s.id)
                 const isRunning = Boolean(st?.running || s.running)
@@ -377,7 +287,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
                 },
                   h('i', { className: 'pt-status-dot', 'data-state': isPending ? 'warn' : isRunning ? 'running' : isUnread ? 'unread' : 'idle' }),
                   h('span', { className: 'pt-recent-title' }, s.title || '未命名会话'),
-                  !compact && wsName && h('span', { className: 'pt-recent-tag' }, wsName),
+                  wsName && h('span', { className: 'pt-recent-tag' }, wsName),
                   tok > 0 && h('span', { className: 'pt-recent-tok' }, fmt(tok)),
                   isPending
                     ? h('span', { className: 'pt-badge', 'data-tone': 'warn' }, '待处理')
@@ -387,7 +297,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
                         ? h('span', { className: 'pt-badge', 'data-tone': 'ok' }, '未读')
                         : (timeText && h('span', { className: 'pt-recent-time' }, timeText)))
               }))
-          : h('div', { className: 'pt-card pt-empty' }, '暂无活跃会话，开始对话后将在此展示工作区与用量概览')))
+          : h('div', { className: 'pt-empty' }, '暂无活跃会话，开始对话后将在此展示工作区与用量概览')))
   }
 
   function ResetConfirmModal({ open, onCancel, onConfirm }) {
@@ -403,29 +313,12 @@ function createPowertools(require, archivePlugin, editPlugin) {
       document.body)
   }
 
-  function SettingsPanel(props) {
-    const settings = useSettings()
-    const [activeView, setActiveView] = useState('general') // 'general' | 'sidebar' | 'features' | 'overview'
-    const [lastCategory, setLastCategory] = useState('general')
-    const [query, setQuery] = useState('')
-    const [error, setError] = useState('')
-    const [confirmReset, setConfirmReset] = useState(false)
+  function SettingsBody({ settings, update, error, page, setPage, query, setQuery, onRequestReset, idPrefix = 'powertools-settings', compact = false }) {
     const tabRefs = useRef([])
-    const sessions = typeof props.useSessions === 'function' ? props.useSessions(s => s) : context?.sessions?.list?.getSnapshot?.()
-    const workspaces = typeof props.useWorkspaces === 'function' ? props.useWorkspaces(s => s) : context?.workspaces?.list?.getSnapshot?.()
-    const statuses = typeof props.useSessionStatus === 'function' ? props.useSessionStatus(s => s) : null
-    useEffect(() => {
-      changePage = next => {
-        if (next === 'overview') { setActiveView('overview'); setQuery(''); return }
-        const cat = categories.some(([id]) => id === next) ? next : 'general'
-        setLastCategory(cat)
-        setActiveView(cat)
-        setQuery('')
-      }
-      return () => { changePage = () => {} }
-    }, [])
-    const update = patch => { try { store.update(patch); setError('') } catch { setError('设置未保存：客户端本地存储不可用，请检查存储空间后重试。') } }
-    const activateCategory = id => { setLastCategory(id); setActiveView(id); setQuery('') }
+    const normalizedQuery = query.trim().toLocaleLowerCase()
+    const matches = definitions.filter(item => !normalizedQuery ? item[0] === page : item.slice(1).join(' ').toLocaleLowerCase().includes(normalizedQuery))
+    const groups = [...new Set(matches.map(item => `${item[0]}\u0000${item[1]}`))]
+    const activateCategory = id => { setPage(id); setQuery('') }
     const navigateTabs = (event, index) => {
       let next = index
       if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % categories.length
@@ -438,86 +331,76 @@ function createPowertools(require, archivePlugin, editPlugin) {
       activateCategory(id)
       tabRefs.current[next]?.focus()
     }
+    const searchInput = h('div', { className: 'pt-search pt-settings-search' },
+      h(SearchIcon, { 'aria-hidden': true }),
+      field('搜索设置', query, setQuery, { placeholder: '搜索设置…', type: 'search', onKeyDown: event => { if (event.key === 'Escape' && query) { event.stopPropagation(); setQuery('') } } }),
+      query && button('×', () => setQuery(''), { className: 'pt-settings-search-clear', 'aria-label': '清除搜索' }))
+    return h('div', { className: `pt-settings${compact ? ' pt-settings-compact' : ''}` },
+      h('div', { className: `pt-settings-nav${compact ? ' pt-settings-nav-compact' : ''}`, 'data-testid': compact ? 'agy-qp-settings-nav' : 'agy-settings-nav' },
+        h('nav', { className: 'pt-tabs pt-settings-tabs', role: 'tablist', 'aria-label': '设置分类', 'data-testid': compact ? 'agy-qp-settings-categories' : 'agy-settings-categories' },
+          categories.map(([id, label], index) => button(label, () => activateCategory(id), {
+            key: id,
+            ref: node => { tabRefs.current[index] = node },
+            id: `${idPrefix}-${id}`,
+            className: 'pt-tab',
+            role: 'tab',
+            tabIndex: page === id ? 0 : -1,
+            'aria-selected': page === id,
+            'aria-current': page === id ? 'page' : undefined,
+            'aria-controls': `${idPrefix}-panel`,
+            'data-testid': compact ? `agy-qp-settings-cat-${id}` : `agy-settings-cat-${id}`,
+            onKeyDown: event => navigateTabs(event, index),
+          }))),
+        searchInput),
+      error && h('div', { className: 'pt-error', role: 'alert' }, error),
+      h('div', { className: `pt-settings-panel${compact ? ' pt-settings-panel-compact' : ''}`, id: `${idPrefix}-panel`, role: 'tabpanel', 'aria-labelledby': `${idPrefix}-${page}`, 'data-testid': compact ? 'agy-qp-settings-panel' : 'agy-settings-panel' },
+        groups.length ? groups.map(group => {
+          const [category, section] = group.split('\u0000')
+          const bare = !normalizedQuery && category === 'general'
+          return h('section', { className: `pt-settings-section${bare ? ' pt-settings-section-bare' : ''}`, key: group },
+            !bare && h('h2', { className: 'pt-section-title' }, section),
+            h('div', { className: 'pt-card', 'data-section': section },
+              matches.filter(item => item[0] === category && item[1] === section).map(item => h(SettingRow, { key: item[2], item, settings, update }))))
+        }) : h('div', { className: 'pt-card pt-empty', role: 'status' }, '未找到匹配的设置项'),
+        h('footer', { className: 'pt-footer' }, button('恢复默认', onRequestReset))))
+  }
 
-    const normalizedQuery = query.trim().toLocaleLowerCase()
-    const isSearching = normalizedQuery.length > 0
-    const isOverview = activeView === 'overview' && !isSearching
-    const activeCategory = isOverview ? lastCategory : activeView
-    const matches = definitions.filter(item => !isSearching ? item[0] === activeCategory : item.slice(1).join(' ').toLocaleLowerCase().includes(normalizedQuery))
-    const groups = [...new Set(matches.map(item => `${item[0]}\u0000${item[1]}`))]
-    const pageTitle = isSearching ? `搜索 “${query.trim()}”` : isOverview ? '全局概览' : (categories.find(([id]) => id === activeCategory)?.[1] ?? 'Powertools')
-    const pageSubtitle = isSearching ? `找到 ${matches.length} 项匹配设置` : isOverview ? '跨工作区会话状态、累计用量与快捷切换' : null
-
-    return h('div', { className: 'pt-panel pt-mac-shell', 'data-testid': 'powertools-settings' },
-      h('aside', { className: 'pt-mac-sidebar', 'aria-label': 'Powertools 导航' },
-        h('header', { className: 'pt-heading' },
-          h('h1', null, h('span', { className: 'pt-heading-icon', 'aria-hidden': true }, h(Icon)), 'Powertools')),
-        h('div', { className: 'pt-search pt-mac-search' },
-          h(SearchIcon, { 'aria-hidden': true }),
-          field('搜索设置', query, setQuery, { placeholder: '搜索', type: 'search', onKeyDown: event => { if (event.key === 'Escape' && query) setQuery('') } }),
-          query && button('×', () => setQuery(''), { className: 'pt-settings-search-clear', 'aria-label': '清除搜索' })),
-        h('div', { className: 'pt-mac-nav-scroll' },
-          h('nav', { className: 'pt-mac-nav-list', role: 'tablist', 'aria-orientation': 'vertical', 'aria-label': '设置分类', 'data-testid': 'agy-settings-categories' },
-            categories.map(([id, label], index) => {
-              const selected = !isOverview && !isSearching && activeCategory === id
-              return button(
-                h(React.Fragment, null, h(MacBadge, { badgeKey: id, size: 'sm' }), h('span', { className: 'pt-mac-nav-label' }, label)),
-                () => activateCategory(id),
-                {
-                  key: id,
-                  ref: node => { tabRefs.current[index] = node },
-                  id: `powertools-settings-${id}`,
-                  className: 'pt-mac-nav-item',
-                  role: 'tab',
-                  tabIndex: selected || (isOverview && lastCategory === id) ? 0 : -1,
-                  'aria-label': label,
-                  'aria-selected': selected,
-                  'aria-current': selected ? 'page' : undefined,
-                  'aria-controls': 'powertools-settings-panel',
-                  'data-testid': `agy-settings-cat-${id}`,
-                  onKeyDown: event => navigateTabs(event, index),
-                })
-            })),
-          h('div', { className: 'pt-mac-nav-divider', 'aria-hidden': true }),
-          h('div', { className: 'pt-mac-nav-group-label' }, '状态与统计'),
-          button(
-            h(React.Fragment, null, h(MacBadge, { badgeKey: 'overview', size: 'sm' }), h('span', { className: 'pt-mac-nav-label' }, '全局概览')),
-            () => { setActiveView('overview'); setQuery('') },
-            {
-              className: 'pt-mac-nav-item',
-              'aria-label': '全局概览',
-              'aria-current': isOverview ? 'page' : undefined,
-              'data-testid': 'agy-settings-nav-overview',
-            })),
-        h('footer', { className: 'pt-mac-sidebar-footer' },
-          button('恢复默认', () => setConfirmReset(true), { className: 'pt-mac-reset-btn' }))),
-      h('main', { className: 'pt-mac-main' },
-        h('div', { className: 'pt-mac-main-inner' },
-          h('div', { className: 'pt-mac-page-head' },
-            h('h2', { className: 'pt-mac-page-title' }, pageTitle),
-            pageSubtitle && h('p', { className: 'pt-mac-page-sub' }, pageSubtitle)),
-          error && h('div', { className: 'pt-error', role: 'alert' }, error),
-          isOverview
-            ? h('div', { className: 'pt-mac-overview-wrap' },
-                h(GlobalOverview, {
-                  sessions, workspaces, statuses, settings,
-                  onSelectSession: id => { context?.uiWorkspace?.openSession?.(id) },
-                }))
-            : h('div', { className: 'pt-settings-panel', id: 'powertools-settings-panel', role: 'tabpanel', 'aria-labelledby': `powertools-settings-${activeCategory}`, 'data-testid': 'agy-settings-panel' },
-                groups.length
-                  ? groups.map(group => {
-                      const [category, section] = group.split('\u0000')
-                      const bare = !isSearching && category === 'general'
-                      return h('section', { className: `pt-settings-section${bare ? ' pt-settings-section-bare' : ''}`, key: group },
-                        !bare && h('h2', { className: 'pt-section-title' }, section),
-                        h('div', { className: 'pt-card', 'data-section': section },
-                          matches.filter(item => item[0] === category && item[1] === section).map(item => h(SettingRow, { key: item[2], item, settings, update }))))
-                    })
-                  : h('div', { className: 'pt-card pt-empty', role: 'status' }, '未找到匹配的设置项')))),
+  function SettingsPanel(props) {
+    const settings = useSettings()
+    const [topTab, setTopTab] = useState('settings')
+    const [page, setPage] = useState('general'), [query, setQuery] = useState(''), [error, setError] = useState(''), [confirmReset, setConfirmReset] = useState(false)
+    const sessions = typeof props.useSessions === 'function' ? props.useSessions(s => s) : context?.sessions?.list?.getSnapshot?.()
+    const workspaces = typeof props.useWorkspaces === 'function' ? props.useWorkspaces(s => s) : context?.workspaces?.list?.getSnapshot?.()
+    const statuses = typeof props.useSessionStatus === 'function' ? props.useSessionStatus(s => s) : null
+    useEffect(() => {
+      changePage = next => {
+        if (next === 'overview') { setTopTab('overview'); return }
+        setTopTab('settings')
+        setPage(categories.some(([id]) => id === next) ? next : 'general')
+      }
+      return () => { changePage = () => {} }
+    }, [])
+    const update = patch => { try { store.update(patch); setError('') } catch { setError('设置未保存：客户端本地存储不可用，请检查存储空间后重试。') } }
+    return h('div', { className: 'pt-panel pt-page', 'data-testid': 'powertools-settings' },
+      h('header', { className: 'pt-header-wrap pt-heading' },
+        h('div', { className: 'pt-header' },
+          h('h1', null, h('span', { className: 'pt-heading-icon', 'aria-hidden': true }, h(Icon)), 'Powertools'),
+          h('div', { className: 'pt-toolbar' },
+            h('nav', { className: 'pt-tabs', role: 'tablist', 'aria-label': 'Powertools 视图' },
+              button('概览', () => setTopTab('overview'), { className: 'pt-tab', role: 'tab', 'aria-selected': topTab === 'overview', 'aria-current': topTab === 'overview' ? 'page' : undefined }),
+              button('设置', () => setTopTab('settings'), { className: 'pt-tab', role: 'tab', 'aria-selected': topTab === 'settings', 'aria-current': topTab === 'settings' ? 'page' : undefined }))))),
+      topTab === 'overview'
+        ? h('div', { className: 'pt-content' },
+            h('div', { className: 'pt-body' },
+              h(GlobalOverview, {
+                sessions, workspaces, statuses, settings,
+                onSelectSession: id => { context?.uiWorkspace?.openSession?.(id) },
+              })))
+        : h(SettingsBody, { settings, update, error, page, setPage, query, setQuery, onRequestReset: () => setConfirmReset(true) }),
       h(ResetConfirmModal, {
         open: confirmReset,
         onCancel: () => setConfirmReset(false),
-        onConfirm: () => { update(DEFAULTS); setConfirmReset(false); setActiveView('general'); setLastCategory('general') },
+        onConfirm: () => { update(DEFAULTS); setConfirmReset(false); setPage('general') },
       }))
   }
 
@@ -665,15 +548,15 @@ function createPowertools(require, archivePlugin, editPlugin) {
       if (bSum > 0) {
         const scale = used / bSum
         const entries = [
-          ['messages', '消息', Math.round(bMsg * scale), '#007aff'],
-          ['system', '系统提示', Math.round(bSys * scale), '#ff9500'],
-          ['tools', '系统工具', Math.round(bTools * scale), '#34c759'],
+          ['messages', '消息', Math.round(bMsg * scale), '#3b82f6'],
+          ['system', '系统提示', Math.round(bSys * scale), '#ea580c'],
+          ['tools', '系统工具', Math.round(bTools * scale), '#10b981'],
         ]
         for (const [key, label, value, color] of entries) {
           if (value > 0) cats.push({ key, label, tokens: value, percent: total > 0 ? (value / total) * 100 : 0, color })
         }
       } else if (used > 0) {
-        cats.push({ key: 'used', label: '已使用上下文', tokens: used, percent: total > 0 ? (used / total) * 100 : 0, color: '#007aff' })
+        cats.push({ key: 'used', label: '已使用上下文', tokens: used, percent: total > 0 ? (used / total) * 100 : 0, color: '#3b82f6' })
       }
       cats.push({ key: 'free', label: '剩余空间', tokens: freeTokens, percent: total > 0 ? (freeTokens / total) * 100 : 0, color: 'var(--secondary)' })
     }
@@ -684,48 +567,47 @@ function createPowertools(require, archivePlugin, editPlugin) {
     const freshPct = cachePct == null ? null : Math.max(0, 100 - cachePct)
     return h('div', { className: 'pt-ctx-body', 'data-testid': 'agy-context-breakdown' },
       h('div', { className: 'pt-pop-kicker' }, '上下文窗口'),
-      h('div', { className: 'pt-pop-card' },
-        h('div', { className: 'pt-ctx-headline' },
-          h('span', { className: 'pt-ctx-used' }, reading ? `已使用 ${reading.percent}%` : '暂无上下文数据'),
-          reading && h('span', { className: 'pt-ctx-cap' }, `${fmt(reading.used)} / ${fmt(reading.total)}`)),
-        reading && h('div', { className: 'pt-ctx-bar', role: 'meter', 'aria-label': '上下文用量', 'aria-valuenow': reading.percent, 'aria-valuemin': 0, 'aria-valuemax': 100 },
-          cats.filter(c => c.key !== 'free' && c.percent > 0).map(c => h('span', {
-            key: c.key,
-            className: 'pt-ctx-seg',
-            'data-active': hoveredKey === c.key ? 'true' : undefined,
-            'data-dimmed': hoveredKey && hoveredKey !== c.key ? 'true' : undefined,
-            onMouseEnter: () => setHoveredKey(c.key),
-            onMouseLeave: () => setHoveredKey(null),
-            style: { width: `${Math.max(0.6, c.percent)}%`, background: c.color },
-          }))),
-        cats.length > 0 && h('div', { className: 'pt-ctx-rows' },
-          cats.map(c => h('div', {
-            key: c.key,
-            className: 'pt-ctx-row',
-            'data-active': hoveredKey === c.key ? 'true' : undefined,
-            'data-dimmed': hoveredKey && hoveredKey !== c.key ? 'true' : undefined,
-            onMouseEnter: () => setHoveredKey(c.key),
-            onMouseLeave: () => setHoveredKey(null),
-          },
-            h('span', { className: 'pt-ctx-swatch', style: { background: c.color, boxShadow: c.key === 'free' ? 'inset 0 0 0 1px var(--border)' : 'none' } }),
-            h('span', { className: 'pt-ctx-label' }, c.label),
-            h('span', { className: 'pt-ctx-tok' }, fmt(c.tokens)),
-            h('span', { className: 'pt-ctx-pct' }, `${c.percent.toFixed(1)}%`))))),
-      inputTotal > 0 && h('div', { className: 'pt-pop-card pt-ctx-cache' },
+      h('div', { className: 'pt-ctx-headline' },
+        h('span', { className: 'pt-ctx-used' }, reading ? `已使用 ${reading.percent}%` : '暂无上下文数据'),
+        reading && h('span', { className: 'pt-ctx-cap' }, `${fmt(reading.used)} / ${fmt(reading.total)}`)),
+      reading && h('div', { className: 'pt-ctx-bar', role: 'meter', 'aria-label': '上下文用量', 'aria-valuenow': reading.percent, 'aria-valuemin': 0, 'aria-valuemax': 100 },
+        cats.filter(c => c.key !== 'free' && c.percent > 0).map(c => h('span', {
+          key: c.key,
+          className: 'pt-ctx-seg',
+          'data-active': hoveredKey === c.key ? 'true' : undefined,
+          'data-dimmed': hoveredKey && hoveredKey !== c.key ? 'true' : undefined,
+          onMouseEnter: () => setHoveredKey(c.key),
+          onMouseLeave: () => setHoveredKey(null),
+          style: { width: `${Math.max(0.6, c.percent)}%`, background: c.color },
+        }))),
+      cats.length > 0 && h('div', { className: 'pt-ctx-rows' },
+        cats.map(c => h('div', {
+          key: c.key,
+          className: 'pt-ctx-row',
+          'data-active': hoveredKey === c.key ? 'true' : undefined,
+          'data-dimmed': hoveredKey && hoveredKey !== c.key ? 'true' : undefined,
+          onMouseEnter: () => setHoveredKey(c.key),
+          onMouseLeave: () => setHoveredKey(null),
+        },
+          h('span', { className: 'pt-ctx-swatch', style: { background: c.color, boxShadow: c.key === 'free' ? 'inset 0 0 0 1px var(--border)' : 'none' } }),
+          h('span', { className: 'pt-ctx-label' }, c.label),
+          h('span', { className: 'pt-ctx-tok' }, fmt(c.tokens)),
+          h('span', { className: 'pt-ctx-pct' }, `${c.percent.toFixed(1)}%`)))),
+      inputTotal > 0 && h('div', { className: 'pt-ctx-cache' },
         h('div', { className: 'pt-cache-bar' },
-          cachePct > 0 && h('span', { style: { width: `${cachePct}%`, background: '#007aff' } }),
-          freshPct > 0 && h('span', { style: { width: `${freshPct}%`, background: '#ff9500' } })),
+          cachePct > 0 && h('span', { style: { width: `${cachePct}%`, background: '#2563eb' } }),
+          freshPct > 0 && h('span', { style: { width: `${freshPct}%`, background: '#ea580c' } })),
         h('div', { className: 'pt-ctx-row' },
-          h('span', { className: 'pt-ctx-dot', style: { background: '#007aff' } }),
+          h('span', { className: 'pt-ctx-dot', style: { background: '#2563eb' } }),
           h('span', { className: 'pt-ctx-label' }, '缓存复用上下文'),
           h('span', { className: 'pt-ctx-tok' }, fmt(cacheRead)),
           h('span', { className: 'pt-ctx-pct' }, `${cachePct.toFixed(1)}%`)),
         h('div', { className: 'pt-ctx-row' },
-          h('span', { className: 'pt-ctx-dot', style: { background: '#ff9500' } }),
+          h('span', { className: 'pt-ctx-dot', style: { background: '#ea580c' } }),
           h('span', { className: 'pt-ctx-label' }, '本步新增输入'),
           h('span', { className: 'pt-ctx-tok' }, fmt(freshInput)),
           h('span', { className: 'pt-ctx-pct' }, `${freshPct.toFixed(1)}%`))),
-      settings.subagentTelemetry && subagents?.length > 0 && h('div', { className: 'pt-pop-card pt-ctx-subagents' },
+      settings.subagentTelemetry && subagents?.length > 0 && h('div', { className: 'pt-ctx-subagents' },
         h('div', { className: 'pt-pop-kicker' }, `子智能体 (${subagents.length})`),
         subagents.map(child => {
           const out = child.projectionValues?.tokenUsage?.outputTokens
@@ -779,13 +661,13 @@ function createPowertools(require, archivePlugin, editPlugin) {
         onMouseLeave: () => setHoverIdx(null),
       },
         h('defs', null, h('linearGradient', { id: gradId, x1: '0', y1: '0', x2: '0', y2: '1' },
-          h('stop', { offset: '0%', stopColor: 'var(--primary)', stopOpacity: '0.24' }),
+          h('stop', { offset: '0%', stopColor: 'var(--primary)', stopOpacity: '0.2' }),
           h('stop', { offset: '100%', stopColor: 'var(--primary)', stopOpacity: '0' }))),
-        avgY != null && h('line', { x1: padX, y1: avgY.toFixed(1), x2: w - padX, y2: avgY.toFixed(1), stroke: 'var(--muted-foreground)', strokeWidth: 1, strokeDasharray: '3 3', opacity: 0.5 }),
+        avgY != null && h('line', { x1: padX, y1: avgY.toFixed(1), x2: w - padX, y2: avgY.toFixed(1), stroke: 'var(--muted-foreground)', strokeWidth: 1, strokeDasharray: '3 3', opacity: 0.45 }),
         h('path', { d: areaPath, fill: `url(#${gradId})` }),
-        h('path', { d: linePath, fill: 'none', stroke: 'var(--primary)', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+        h('path', { d: linePath, fill: 'none', stroke: 'var(--primary)', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round' }),
         hoverIdx == null && h(React.Fragment, null,
-          h('circle', { cx: coords.at(-1).x.toFixed(1), cy: coords.at(-1).y.toFixed(1), r: 4.5, fill: 'var(--primary)', opacity: 0.22 }),
+          h('circle', { cx: coords.at(-1).x.toFixed(1), cy: coords.at(-1).y.toFixed(1), r: 4.5, fill: 'var(--primary)', opacity: 0.2 }),
           h('circle', { cx: coords.at(-1).x.toFixed(1), cy: coords.at(-1).y.toFixed(1), r: 2.5, fill: 'var(--primary)' })),
         hoverIdx != null && h(React.Fragment, null,
           h('line', { x1: active.x.toFixed(1), y1: 2, x2: active.x.toFixed(1), y2: height - 2, stroke: 'var(--foreground)', strokeWidth: 1, strokeDasharray: '2 2', opacity: 0.35 }),
@@ -809,26 +691,25 @@ function createPowertools(require, archivePlugin, editPlugin) {
       h('span', { className: 'pt-stat-val' }, value))
     return h('div', { className: 'pt-stats-body' },
       h('div', { className: 'pt-pop-kicker' }, '会话统计'),
-      h('div', { className: 'pt-pop-card' },
-        row('轮次 / 步数', stats ? `${stats.turns} / ${stats.steps}` : '—', 'turns'),
-        row('累计 Token', totalTokens == null ? '—' : fmt(totalTokens), 'total'),
-        row('平均速度', avgSpeed == null ? '—' : `${avgSpeed.toFixed(1)} tok/s`, 'avg-speed'),
-        peakSpeed != null && row('峰值速度', `${peakSpeed.toFixed(1)} tok/s`, 'peak-speed'),
-        latestSpeed != null && row('最近速度', `${latestSpeed.toFixed(1)} tok/s`, 'latest-speed'),
-        h(SpeedSparkline, { series, avgSpeed, settings }),
-        row('缓存命中', tokens?.cache == null ? '—' : `${tokens.cache.toFixed(1)}%`, 'cache'),
-        h('button', { type: 'button', className: 'pt-stats-more-btn', 'aria-expanded': moreOpen, onClick: () => setMoreOpen(!moreOpen) },
-          h('span', null, '更多统计'),
-          h('span', { className: 'pt-ctx-chevron', 'data-open': moreOpen ? 'true' : undefined }, h(ChevronRightSvg))),
-        moreOpen && h('div', { className: 'pt-stats-more-list' },
-          row('输入 Token', tokens ? fmt(tokens.input) : '—', 'in'),
-          row('缓存读取', usage?.cacheReadTokens != null ? fmt(usage.cacheReadTokens) : '—', 'cache-read'),
-          row('输出 Token', tokens ? fmt(tokens.output) : '—', 'out'),
-          stepTelemetry?.toolCount > 0 && row('工具调用', String(stepTelemetry.toolCount), 'tools'))),
-      h('div', { className: 'pt-pop-card' },
-        row('模型用时', duration(stats?.llmMs), 'llm'),
-        row('工具用时', duration(stats?.toolMs), 'tool'),
-        row('首 Token 延迟', stats?.ttftSteps > 0 ? duration(stats.ttftMs / stats.ttftSteps) : '—', 'ttft')))
+      row('轮次 / 步数', stats ? `${stats.turns} / ${stats.steps}` : '—', 'turns'),
+      row('累计 Token', totalTokens == null ? '—' : fmt(totalTokens), 'total'),
+      row('平均速度', avgSpeed == null ? '—' : `${avgSpeed.toFixed(1)} tok/s`, 'avg-speed'),
+      peakSpeed != null && row('峰值速度', `${peakSpeed.toFixed(1)} tok/s`, 'peak-speed'),
+      latestSpeed != null && row('最近速度', `${latestSpeed.toFixed(1)} tok/s`, 'latest-speed'),
+      h(SpeedSparkline, { series, avgSpeed, settings }),
+      row('缓存命中', tokens?.cache == null ? '—' : `${tokens.cache.toFixed(1)}%`, 'cache'),
+      h('button', { type: 'button', className: 'pt-stats-more-btn', 'aria-expanded': moreOpen, onClick: () => setMoreOpen(!moreOpen) },
+        h('span', null, '更多统计'),
+        h('span', { className: 'pt-ctx-chevron', 'data-open': moreOpen ? 'true' : undefined }, h(ChevronRightSvg))),
+      moreOpen && h('div', { className: 'pt-stats-more-list' },
+        row('输入 Token', tokens ? fmt(tokens.input) : '—', 'in'),
+        row('缓存读取', usage?.cacheReadTokens != null ? fmt(usage.cacheReadTokens) : '—', 'cache-read'),
+        row('输出 Token', tokens ? fmt(tokens.output) : '—', 'out'),
+        stepTelemetry?.toolCount > 0 && row('工具调用', String(stepTelemetry.toolCount), 'tools')),
+      h('div', { className: 'pt-pop-sep' }),
+      row('模型用时', duration(stats?.llmMs), 'llm'),
+      row('工具用时', duration(stats?.toolMs), 'tool'),
+      row('首 Token 延迟', stats?.ttftSteps > 0 ? duration(stats.ttftMs / stats.ttftSteps) : '—', 'ttft'))
   }
 
   function Statistics({ sessionId, useSession, useProjection, useSessions, useChat }) {
@@ -902,7 +783,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
           title: '会话统计',
           style: speedColor ? { color: speedColor } : undefined,
         }),
-        h(AnchoredPopover, { open: activePop === 'stats', anchorRef: speedBtnRef, onClose: () => setActivePop(null), width: 292, label: '会话统计', testId: 'agy-stats-popup' },
+        h(AnchoredPopover, { open: activePop === 'stats', anchorRef: speedBtnRef, onClose: () => setActivePop(null), width: 288, label: '会话统计', testId: 'agy-stats-popup' },
           h(SessionStatsPopoverBody, { usage, stats, stepTelemetry, settings }))))
   }
 
@@ -913,6 +794,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
     if (!todos.length) return null
     const done = todos.filter(item => item.status === 'completed').length
     const pct = Math.round((done / todos.length) * 100)
+    const filledPips = Math.round((pct / 100) * 20)
     const active = todos.find(item => item.status === 'in_progress')
     return h('section', { className: 'pt-progress', 'aria-label': '任务进度' },
       button(h(React.Fragment, null,
@@ -923,7 +805,8 @@ function createPowertools(require, archivePlugin, editPlugin) {
       h('div', { className: 'pt-dot-progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': todos.length, 'aria-valuenow': done, 'aria-label': '已完成任务' },
         h('div', { className: 'pt-dot-progress-fill', 'data-full': pct >= 100 ? 'true' : undefined, style: { width: `${pct}%` } },
           pct > 0 && pct < 100 && h('span', { className: 'pt-dot-progress-edge' })),
-        h('div', { className: 'pt-dot-progress-dots', 'aria-hidden': true })),
+        h('div', { className: 'pt-dot-progress-dots', 'aria-hidden': true },
+          Array.from({ length: 20 }, (_, i) => h('span', { key: i, className: 'pt-dot-progress-pip', 'data-filled': i < filledPips ? 'true' : undefined })))),
       expanded && h('ol', { className: 'pt-progress-steps' }, todos.map((item, i) =>
         h('li', { key: i, 'data-status': item.status },
           h('span', { className: 'pt-step-mark', 'aria-hidden': true }, item.status === 'completed' ? '✓' : item.status === 'in_progress' ? '●' : '○'),
@@ -949,23 +832,26 @@ function createPowertools(require, archivePlugin, editPlugin) {
       : []
     return h('section', { className: `pt-side-overview${settings.pinOverview ? ' pt-overview-pinned' : ''}` },
       h('h2', null, '会话概览'),
-      todos.length > 0 && h(Progress, { sessionId: resolvedId, useProjection: props.useProjection }),
-      h('div', { className: 'pt-ov-kpi-grid' },
-        h('div', { className: 'pt-card pt-ov-kpi' }, h('span', null, '轮次 / 步数'), h('strong', null, stats ? `${stats.turns} / ${stats.steps}` : '—')),
-        h('div', { className: 'pt-card pt-ov-kpi' }, h('span', null, '累计 Token'), h('strong', null, totalTokens == null ? '—' : fmt(totalTokens))),
-        h('div', { className: 'pt-card pt-ov-kpi' }, h('span', null, '平均速度'), h('strong', null, avgSpeed == null ? '—' : `${avgSpeed.toFixed(1)} tok/s`)),
-        h('div', { className: 'pt-card pt-ov-kpi' }, h('span', null, '缓存命中'), h('strong', null, tokens?.cache == null ? '—' : `${tokens.cache.toFixed(1)}%`))),
-      (reading || (stepTelemetry?.series?.length ?? 0) >= 2) && h('div', { className: 'pt-card pt-ov-card' },
+      todos.length > 0 && h('div', { className: 'pt-ov-sec' },
+        h(Progress, { sessionId: resolvedId, useProjection: props.useProjection })),
+      h('div', { className: 'pt-ov-sec' },
+        h('div', { className: 'pt-ov-sec-title' }, '会话指标'),
+        h('div', { className: 'pt-ov-kpi-grid' },
+          h('div', { className: 'pt-ov-kpi' }, h('span', null, '轮次 / 步数'), h('strong', null, stats ? `${stats.turns} / ${stats.steps}` : '—')),
+          h('div', { className: 'pt-ov-kpi' }, h('span', null, '累计 Token'), h('strong', null, totalTokens == null ? '—' : fmt(totalTokens))),
+          h('div', { className: 'pt-ov-kpi' }, h('span', null, '平均速度'), h('strong', null, avgSpeed == null ? '—' : `${avgSpeed.toFixed(1)} tok/s`)),
+          h('div', { className: 'pt-ov-kpi' }, h('span', null, '缓存命中'), h('strong', null, tokens?.cache == null ? '—' : `${tokens.cache.toFixed(1)}%`))),
         reading && h('div', { className: 'pt-ov-ctx-strip' },
           h('div', { className: 'pt-ov-ctx-head' }, h('span', null, '上下文水位'), h('span', null, `${reading.percent}% · ${fmt(reading.used)} / ${fmt(reading.total)}`)),
           h('div', { className: 'pt-ov-ctx-track' }, h('div', { className: 'pt-ov-ctx-fill', 'data-tone': reading.percent >= 95 ? 'error' : reading.percent >= 80 ? 'warn' : 'ok', style: { width: `${reading.percent}%` } }))),
         h(SpeedSparkline, { series: stepTelemetry?.series ?? [], avgSpeed, settings })),
-      h('div', { className: 'pt-card pt-ov-card' },
+      h('div', { className: 'pt-ov-sec' },
+        h('div', { className: 'pt-ov-sec-title' }, '耗时明细'),
         h('div', { className: 'pt-stat-row' }, h('span', { className: 'pt-stat-label' }, '模型用时'), h('span', { className: 'pt-stat-val' }, duration(stats?.llmMs))),
         h('div', { className: 'pt-stat-row' }, h('span', { className: 'pt-stat-label' }, '工具用时'), h('span', { className: 'pt-stat-val' }, duration(stats?.toolMs))),
         h('div', { className: 'pt-stat-row' }, h('span', { className: 'pt-stat-label' }, '首 Token 延迟'), h('span', { className: 'pt-stat-val' }, stats?.ttftSteps > 0 ? duration(stats.ttftMs / stats.ttftSteps) : '—'))),
-      settings.subagentTelemetry && children.length > 0 && h('div', { className: 'pt-card pt-ov-card' },
-        h('div', { className: 'pt-dash-head' }, h('h3', null, '子智能体'), h('span', { className: 'pt-progress-badge' }, String(children.length))),
+      settings.subagentTelemetry && children.length > 0 && h('div', { className: 'pt-ov-sec' },
+        h('div', { className: 'pt-ov-sec-head' }, h('span', { className: 'pt-ov-sec-title' }, '子智能体'), h('span', { className: 'pt-progress-badge' }, String(children.length))),
         h('div', { className: 'pt-ov-sublist' }, children.map(child => {
           const out = child.projectionValues?.tokenUsage?.outputTokens
           return h('button', { key: child.id, type: 'button', className: 'pt-recent-row', onClick: () => context?.uiWorkspace?.openSession?.(child.id) },
@@ -1025,6 +911,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
     const settings = useSettings()
     const [open, setOpen] = useState(false)
     const [tab, setTab] = useState('overview')
+    const [page, setPage] = useState('general')
     const [query, setQuery] = useState('')
     const [error, setError] = useState('')
     const [confirmReset, setConfirmReset] = useState(false)
@@ -1087,16 +974,9 @@ function createPowertools(require, archivePlugin, editPlugin) {
       'data-testid': 'agy-titlebar-quick-trigger',
       'aria-haspopup': 'dialog',
       'aria-expanded': open,
-      title: 'Powertools 控制中心',
+      title: 'Powertools 快捷概览',
       'aria-label': 'Powertools 快捷概览',
     })
-
-    const normalizedQuery = query.trim().toLocaleLowerCase()
-    const filteredDefs = normalizedQuery
-      ? definitions.filter(item => item.slice(1).join(' ').toLocaleLowerCase().includes(normalizedQuery))
-      : definitions
-    const qpGroups = [...new Set(filteredDefs.map(item => `${item[0]}\u0000${item[1]}`))]
-
     return h(React.Fragment, null,
       createPortal(triggerEl, host),
       open && createPortal(h('div', {
@@ -1104,50 +984,39 @@ function createPowertools(require, archivePlugin, editPlugin) {
         className: 'pt-popover-card pt-qp-pop',
         'data-testid': 'agy-quick-popover',
         role: 'dialog',
-        'aria-label': 'Powertools 控制中心',
+        'aria-label': 'Powertools 快捷概览',
         style: { top: pos?.top ?? 48, right: pos?.right ?? 16 },
       },
-        h('div', { className: 'pt-qp-head' },
-          h('div', { className: 'pt-qp-tabs', role: 'tablist', 'aria-label': '控制中心视图' },
-            button('全局概览', () => setTab('overview'), { className: 'pt-qp-tab', role: 'tab', 'aria-selected': tab === 'overview', 'aria-current': tab === 'overview' ? 'page' : undefined }),
-            button('全部设置', () => setTab('settings'), { className: 'pt-qp-tab', role: 'tab', 'aria-selected': tab === 'settings', 'aria-current': tab === 'settings' ? 'page' : undefined })),
-          button(
-            h('svg', { width: 13, height: 13, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
-              h('path', { d: 'M6 3h7v7' }), h('path', { d: 'M13 3L6 10' }), h('path', { d: 'M11 10v3H3V5h3' })),
-            () => { setOpen(false); openPanel(tab === 'overview' ? 'overview' : 'general') },
-            { className: 'pt-qp-open', title: '打开完整 Powertools 设置页', 'aria-label': '打开完整 Powertools 设置页' })),
-        tab === 'overview'
-          ? h('div', { className: 'pt-qp-scroll' },
-              h(GlobalOverview, {
-                sessions, workspaces, statuses,
-                currentSessionId: resolvedId,
-                liveUsage: usage,
-                liveStats: stats,
-                settings,
-                compact: true,
-                onSelectSession: id => { setOpen(false); context?.uiWorkspace?.openSession?.(id) },
-              }))
-          : h('div', { className: 'pt-qp-scroll pt-qp-settings-list', 'data-testid': 'agy-qp-settings-panel' },
-              h('div', { className: 'pt-search pt-qp-search' },
-                h(SearchIcon, { 'aria-hidden': true }),
-                field('搜索快捷设置', query, setQuery, { placeholder: '搜索全部设置…', type: 'search', onKeyDown: event => { if (event.key === 'Escape' && query) { event.stopPropagation(); setQuery('') } } }),
-                query && button('×', () => setQuery(''), { className: 'pt-settings-search-clear', 'aria-label': '清除搜索' })),
-              error && h('div', { className: 'pt-error', role: 'alert' }, error),
-              qpGroups.length
-                ? qpGroups.map(group => {
-                    const [category, section] = group.split('\u0000')
-                    return h('section', { className: 'pt-qp-section', key: group, 'data-qp-section': section },
-                      h('h3', { className: 'pt-qp-section-title' }, section),
-                      h('div', { className: 'pt-card' },
-                        filteredDefs.filter(item => item[0] === category && item[1] === section).map(item => h(SettingRow, { key: item[2], item, settings, update, compact: true }))))
-                  })
-                : h('div', { className: 'pt-card pt-empty', role: 'status' }, '未找到匹配的设置项'),
-              h('div', { className: 'pt-qp-footer' },
-                button('恢复默认', () => setConfirmReset(true)))),
+        h('div', { className: 'pt-qp' },
+          h('div', { className: 'pt-qp-head' },
+            h('div', { className: 'pt-qp-brand' },
+              h(Icon, { width: 15, height: 15, style: { flexShrink: 0, color: 'var(--primary)' } }),
+              h('span', { className: 'pt-qp-title' }, 'Powertools')),
+            h('nav', { className: 'pt-qp-tabs', role: 'tablist', 'aria-label': 'Powertools 快捷概览' },
+              button('概览', () => setTab('overview'), { className: 'pt-qp-tab', role: 'tab', 'aria-selected': tab === 'overview', 'aria-current': tab === 'overview' ? 'page' : undefined }),
+              button('设置', () => setTab('settings'), { className: 'pt-qp-tab', role: 'tab', 'aria-selected': tab === 'settings', 'aria-current': tab === 'settings' ? 'page' : undefined })),
+            h('div', { className: 'pt-qp-actions' },
+              button(
+                h('svg', { width: 14, height: 14, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+                  h('path', { d: 'M6 3h7v7' }), h('path', { d: 'M13 3L6 10' }), h('path', { d: 'M11 10v3H3V5h3' })),
+                () => { setOpen(false); openPanel(tab === 'overview' ? 'overview' : page) },
+                { className: 'pt-qp-open', title: '打开完整页', 'aria-label': '打开完整页' }))),
+          tab === 'overview'
+            ? h('div', { className: 'pt-qp-scroll' },
+                h(GlobalOverview, {
+                  sessions, workspaces, statuses,
+                  currentSessionId: resolvedId,
+                  liveUsage: usage,
+                  liveStats: stats,
+                  settings,
+                  onSelectSession: id => { setOpen(false); context?.uiWorkspace?.openSession?.(id) },
+                }))
+            : h('div', { className: 'pt-qp-scroll pt-qp-scroll-settings' },
+                h(SettingsBody, { settings, update, error, page, setPage, query, setQuery, onRequestReset: () => setConfirmReset(true), idPrefix: 'powertools-qp', compact: true }))),
         h(ResetConfirmModal, {
           open: confirmReset,
           onCancel: () => setConfirmReset(false),
-          onConfirm: () => { update(DEFAULTS); setConfirmReset(false) },
+          onConfirm: () => { update(DEFAULTS); setConfirmReset(false); setPage('general') },
         })), document.body))
   }
 

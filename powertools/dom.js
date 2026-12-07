@@ -13,7 +13,7 @@ function featureCss(s, branchLabel = '在新对话中分支') {
   if (s.userBubbleTint) {
     const presets = { slate: '#52647a', ocean: '#2f6fb8', sage: '#3d7a64', sand: '#9a6b3c', plum: '#6f5a8e' }
     const color = s.userBubblePreset === 'custom' ? s.userBubbleColor : presets[s.userBubblePreset]
-    const tint = s.userBubblePreset === 'accent' ? '#007aff' : (color ?? '#007aff')
+    const tint = s.userBubblePreset === 'accent' ? '#2563eb' : (color ?? '#2563eb')
     const borderStrength = Math.min(100, s.userBubbleStrength + 16)
     css += `[data-message-bubble],.dshem-editor{background:color-mix(in srgb, ${tint} ${s.userBubbleStrength}%, var(--dsw-alias-bg-base, #ffffff))!important;border:1px solid color-mix(in srgb, ${tint} ${borderStrength}%, var(--dsw-alias-border-l2, #e2e4e9))!important}`
   }
