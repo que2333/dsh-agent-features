@@ -8,12 +8,14 @@ window.__ModuleLoader__.load({
     /** Simplified Chinese dictionary (key-set source of truth). */
     const zh = {
       'action.edit': '编辑消息',
+      'action.revert': '撤回消息',
       'action.copy': '复制',
       'action.copied': '已复制',
       'editor.banner': '正在编辑此条消息（发送后将从此处重新生成）',
       'editor.sendingBanner': '正在重新发送并从此处重新生成…',
       'editor.placeholder': '编辑消息…',
       'editor.cancel': '取消',
+      'editor.revert': '撤回',
       'editor.send': '发送',
       'editor.sending': '发送中…',
       'editor.failed': '重发失败，请重试',
@@ -25,18 +27,25 @@ window.__ModuleLoader__.load({
       'editor.timeout': '发送超时，原消息未更改，请重试',
       'editor.resume': '会话恢复失败，原消息未更改，请重试',
       'editor.recovery': '回退失败，原消息已保留，请重启 Harness 后重试',
+      'revert.confirmBanner': '撤回此条消息及之后的对话？（原消息内容将放回输入框）',
+      'revert.confirm': '确认撤回',
+      'revert.reverting': '撤回中…',
+      'revert.failed': '撤回失败，请重试',
+      'revert.busyTurn': '请等待当前轮次结束后再撤回消息。',
       'clock.md': '{m}月{d}日',
       'clock.ymd': '{y}年{m}月{d}日',
     }
     /** English dictionary, checked complete against the zh key set. */
     const en = {
       'action.edit': 'Edit message',
+      'action.revert': 'Withdraw message',
       'action.copy': 'Copy',
       'action.copied': 'Copied',
       'editor.banner': 'Editing message (sending will regenerate from this turn)',
       'editor.sendingBanner': 'Resending and regenerating from this turn…',
       'editor.placeholder': 'Edit message…',
       'editor.cancel': 'Cancel',
+      'editor.revert': 'Withdraw',
       'editor.send': 'Send',
       'editor.sending': 'Sending…',
       'editor.failed': 'Could not resend. Try again.',
@@ -48,6 +57,11 @@ window.__ModuleLoader__.load({
       'editor.timeout': 'Sending timed out. The original message was not changed. Try again.',
       'editor.resume': 'The conversation could not be resumed. The original message was not changed.',
       'editor.recovery': 'The rewind failed and the original message was kept. Restart Harness and try again.',
+      'revert.confirmBanner': 'Withdraw this message and later replies? (Text will return to the composer)',
+      'revert.confirm': 'Confirm',
+      'revert.reverting': 'Withdrawing…',
+      'revert.failed': 'Could not withdraw. Try again.',
+      'revert.busyTurn': 'Wait for the current turn to finish before withdrawing.',
       'clock.md': '{m}/{d}',
       'clock.ymd': '{y}/{m}/{d}',
     }
@@ -61,15 +75,35 @@ window.__ModuleLoader__.load({
 .dshem-banner{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:10px;border:1px solid var(--dsw-alias-border-l1,rgba(15,23,42,.1));background:var(--dsw-alias-interactive-bg-hover,rgba(15,23,42,.04));color:var(--dsw-alias-label-secondary,#525866);font-size:13px;line-height:1.4;user-select:none}
 body[data-ds-dark-theme] .dshem-banner{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:var(--dsw-alias-label-secondary,#cbd5e1)}
 .dshem-banner-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dshem-banner-cancel{flex-shrink:0;height:26px;padding:0 10px;border-radius:7px;border:1px solid var(--dsw-alias-border-l1,rgba(15,23,42,.12));background:var(--dsw-alias-bg-base,#ffffff);color:var(--dsw-alias-label-primary,#0f172a);font-family:inherit;font-size:12.5px;font-weight:var(--agy-fw-medium,500);line-height:1;cursor:pointer;transition:background-color .12s,border-color .12s,opacity .12s}
-.dshem-banner-cancel:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover,#f3f4f6)}
-.dshem-banner-cancel:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
-.dshem-banner-cancel:disabled{opacity:.48;cursor:not-allowed}
-body[data-ds-dark-theme] .dshem-banner-cancel{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.08);color:var(--dsw-alias-label-primary,#f8fafc)}
+.dshem-banner-actions{display:inline-flex;align-items:center;gap:6px;flex-shrink:0}
+.dshem-banner-cancel,.dshem-banner-revert,.dshem-banner-danger{flex-shrink:0;height:26px;padding:0 10px;border-radius:7px;border:1px solid var(--dsw-alias-border-l1,rgba(15,23,42,.12));background:var(--dsw-alias-bg-base,#ffffff);color:var(--dsw-alias-label-primary,#0f172a);font-family:inherit;font-size:12.5px;font-weight:var(--agy-fw-medium,500);line-height:1;cursor:pointer;transition:background-color .12s,border-color .12s,color .12s,opacity .12s}
+.dshem-banner-cancel:hover:not(:disabled),.dshem-banner-revert:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover,#f3f4f6)}
+.dshem-banner-revert{color:var(--dsw-alias-label-secondary,#4b5563)}
+.dshem-banner-revert:hover:not(:disabled){color:var(--dsw-alias-state-error-primary,#dc2626);border-color:rgba(220,38,38,.28);background:rgba(220,38,38,.06)}
+.dshem-banner-danger{border-color:#dc2626;background:#dc2626;color:#ffffff}
+.dshem-banner-danger:hover:not(:disabled){border-color:#b91c1c;background:#b91c1c}
+.dshem-banner-cancel:focus-visible,.dshem-banner-revert:focus-visible,.dshem-banner-danger:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.dshem-banner-cancel:disabled,.dshem-banner-revert:disabled,.dshem-banner-danger:disabled{opacity:.48;cursor:not-allowed}
+body[data-ds-dark-theme] .dshem-banner-cancel,body[data-ds-dark-theme] .dshem-banner-revert{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.08);color:var(--dsw-alias-label-primary,#f8fafc)}
 body[data-ds-dark-theme] .dshem-banner-cancel:hover:not(:disabled){background:rgba(255,255,255,.14)}
+body[data-ds-dark-theme] .dshem-banner-revert:hover:not(:disabled){border-color:rgba(248,113,113,.38);background:rgba(239,68,68,.16);color:#fca5a5}
+body[data-ds-dark-theme] .dshem-banner-danger{border-color:#ef4444;background:#ef4444;color:#ffffff}
+body[data-ds-dark-theme] .dshem-banner-danger:hover:not(:disabled){border-color:#dc2626;background:#dc2626}
+.dshem-revert-bar{box-sizing:border-box;width:100%;display:flex;flex-direction:column;gap:6px}
+.dshem-revert-banner{border-color:rgba(220,38,38,.22);background:rgba(220,38,38,.05);color:var(--dsw-alias-label-primary,#111827)}
+body[data-ds-dark-theme] .dshem-revert-banner{border-color:rgba(248,113,113,.28);background:rgba(239,68,68,.11);color:var(--dsw-alias-label-primary,#f3f4f6)}
 .dshem-composer-mount{width:100%}
 .dshem-composer-mount [data-composer-card]{width:100%!important;max-width:100%!important;margin:0!important}
 .dshem-composer-mount[data-dshem-sending]{opacity:.76;pointer-events:none}
+@container (min-width: 420px){
+  [data-composer-card] [data-model-compact] > *{--dsh-composer-model-text-display:block;--dsh-composer-model-icon-display:none}
+  [data-composer-card] [data-model-compact] > :last-child{flex:0 1 auto;min-width:0;max-width:100%;gap:8px}
+  [data-composer-card] [data-model-compact] > :last-child > :first-child,[data-composer-card] [data-model-compact] > :last-child > :first-child > *{min-width:0;flex:0 1 auto}
+  [data-composer-card] [data-model-compact] > :last-child button[aria-haspopup="menu"]{max-width:clamp(96px,34cqw,240px)}
+}
+@container (min-width: 420px) and (max-width: 560px){
+  [data-composer-card] [data-model-compact] > :last-child button[aria-haspopup="menu"]{max-width:clamp(84px,26cqw,160px)}
+}
 .dshem-actions{display:flex;align-items:center;gap:4px;height:calc(28px + var(--dsh-content-font-delta,0px))}
 .dshem-time{color:var(--dsw-alias-label-tertiary);font-size:var(--dsh-content-font-size-secondary,12.5px);line-height:calc(24px + var(--dsh-content-font-delta,0px));white-space:nowrap;padding-right:8px;font-variant-numeric:tabular-nums}
 .dshem-action{position:relative;width:calc(28px + var(--dsh-content-font-delta,0px));height:calc(28px + var(--dsh-content-font-delta,0px));border-radius:8px;border:none;background:transparent;color:var(--dsw-alias-label-tertiary);display:inline-flex;align-items:center;justify-content:center;padding:6px;cursor:pointer;transition:background-color .12s,color .12s}
@@ -167,6 +201,23 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
       )
     }
 
+    function UndoIcon() {
+      return h(
+        'svg',
+        {
+          viewBox: '0 0 16 16',
+          fill: 'none',
+          stroke: 'currentColor',
+          strokeWidth: 1.25,
+          strokeLinecap: 'round',
+          strokeLinejoin: 'round',
+          'aria-hidden': true,
+        },
+        h('path', { d: 'M5.5 3.6L2.6 6.5l2.9 2.9' }),
+        h('path', { d: 'M3 6.5h6.1a3.6 3.6 0 1 1 0 7.2H6.5' }),
+      )
+    }
+
     /** Split message content the way the shipped user-message row does. */
     function prepareContent(data) {
       const blocks = Array.isArray(data.content) ? data.content : []
@@ -229,7 +280,7 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
       }
     }
 
-    function rewriteErrorText(error, t) {
+    function rewriteErrorText(error, t, fallbackKey = 'editor.failed') {
       const code = typeof error?.code === 'string' ? error.code : undefined
       if (code === 'BUSY') return t('editor.busy')
       if (code === 'STALE' || code === 'BAD_SEQ') return t('editor.stale')
@@ -238,7 +289,7 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
       if (code === 'ACCEPT_TIMEOUT') return t('editor.timeout')
       if (code === 'RESUME_FAILED') return t('editor.resume')
       if (code === 'RECOVERY') return t('editor.recovery')
-      return t('editor.failed')
+      return t(fallbackKey)
     }
 
     function clientTimeZone() {
@@ -501,6 +552,7 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
       inputActions,
       coordinator,
       onCancel,
+      onRequestRevert,
       onSubmitText,
       onBusyFeedback,
       onFallback,
@@ -604,7 +656,7 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
         }
 
         const onClickCapture = (event) => {
-          if (event.target?.closest?.('[data-testid="agy-edit-cancel"]')) return
+          if (event.target?.closest?.('[data-testid="agy-edit-cancel"],[data-testid="agy-edit-revert"]')) return
           const btn = event.target?.closest?.('button')
           if (btn && !btn.disabled && isNativeSendButton(btn, record.card)) {
             submitFromNative(event)
@@ -636,18 +688,38 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
           { className: 'dshem-banner', 'data-testid': 'agy-edit-banner' },
           h('span', { className: 'dshem-banner-title' }, sending ? t('editor.sendingBanner') : t('editor.banner')),
           h(
-            'button',
-            {
-              type: 'button',
-              className: 'dshem-banner-cancel',
-              'data-testid': 'agy-edit-cancel',
-              disabled: sending,
-              onClick: (event) => {
-                event.stopPropagation()
-                onCancel()
+            'div',
+            { className: 'dshem-banner-actions' },
+            typeof onRequestRevert === 'function'
+              ? h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'dshem-banner-revert',
+                    'data-testid': 'agy-edit-revert',
+                    disabled: sending,
+                    onClick: (event) => {
+                      event.stopPropagation()
+                      onRequestRevert()
+                    },
+                  },
+                  t('editor.revert'),
+                )
+              : null,
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'dshem-banner-cancel',
+                'data-testid': 'agy-edit-cancel',
+                disabled: sending,
+                onClick: (event) => {
+                  event.stopPropagation()
+                  onCancel()
+                },
               },
-            },
-            t('editor.cancel'),
+              t('editor.cancel'),
+            ),
           ),
         ),
         error === null ? null : h('div', { className: 'dshem-error', role: 'alert' }, error),
@@ -675,6 +747,7 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
       useInput,
       inputActions,
       rewriteMessage,
+      revertMessage,
       coordinator,
       t,
     }) {
@@ -700,6 +773,8 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
         (snapshot) => turn !== undefined && snapshot.timeline.turns.get(turn)?.end !== undefined,
       )
       const selectSession = typeof useSession === 'function' ? useSession : NOOP_SELECTOR
+      const selectInput = typeof useInput === 'function' ? useInput : NOOP_SELECTOR
+      const liveComposerDraft = selectInput((s) => s?.draft)
       const sessionBusy =
         selectSession((s) => Boolean(s?.running || (Array.isArray(s?.pendingSubmissions) && s.pendingSubmissions.length > 0))) === true
       const anchorSeq = typeof node.anchorSeq === 'number' ? node.anchorSeq : node.seq
@@ -718,12 +793,16 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
       const [value, setValue] = React.useState('')
       const [sending, setSending] = React.useState(false)
       const [error, setError] = React.useState(null)
+      const [confirmRevert, setConfirmRevert] = React.useState(false)
+      const [reverting, setReverting] = React.useState(false)
+      const [revertError, setRevertError] = React.useState(null)
       const [busyNotice, setBusyNotice] = React.useState(null)
       const rowRef = React.useRef(null)
       const copiedTimer = React.useRef(null)
       const busyTimer = React.useRef(null)
       const copyPending = React.useRef(false)
       const sendPending = React.useRef(false)
+      const revertPending = React.useRef(false)
       const inputRef = React.useRef(null)
 
       React.useEffect(
@@ -738,8 +817,25 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
         setEditing(false)
         setSending(false)
         setError(null)
+        setConfirmRevert(false)
+        setReverting(false)
+        setRevertError(null)
         setBusyNotice(null)
       }, [sessionId])
+
+      React.useEffect(() => {
+        if (!confirmRevert || reverting) return undefined
+        const onKeyDown = (event) => {
+          if (event.key === 'Escape') {
+            event.preventDefault()
+            event.stopPropagation()
+            setConfirmRevert(false)
+            setRevertError(null)
+          }
+        }
+        window.addEventListener('keydown', onKeyDown, true)
+        return () => window.removeEventListener('keydown', onKeyDown, true)
+      }, [confirmRevert, reverting])
 
       React.useLayoutEffect(() => {
         if (!editing || editMode !== 'fallback') return
@@ -759,14 +855,17 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
         el.style.height = `${el.scrollHeight}px`
       }, [editing, editMode, value])
 
-      const showBusyNotice = React.useCallback(() => {
-        setBusyNotice(t('editor.busyTurn'))
-        if (busyTimer.current !== null) clearTimeout(busyTimer.current)
-        busyTimer.current = setTimeout(() => {
-          busyTimer.current = null
-          setBusyNotice(null)
-        }, 3500)
-      }, [t])
+      const showBusyNotice = React.useCallback(
+        (key = 'editor.busyTurn') => {
+          setBusyNotice(t(key))
+          if (busyTimer.current !== null) clearTimeout(busyTimer.current)
+          busyTimer.current = setTimeout(() => {
+            busyTimer.current = null
+            setBusyNotice(null)
+          }, 3500)
+        },
+        [t],
+      )
 
       const onCopy = React.useCallback(() => {
         if (copyPending.current) return
@@ -787,10 +886,12 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
         (event) => {
           event?.stopPropagation?.()
           if (sessionBusy) {
-            showBusyNotice()
+            showBusyNotice('editor.busyTurn')
             return
           }
           setBusyNotice(null)
+          setConfirmRevert(false)
+          setRevertError(null)
           setError(null)
           setSending(false)
           setValue(text)
@@ -802,6 +903,68 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
         },
         [coordinator, sessionBusy, showBusyNotice, text],
       )
+
+      const onRequestRevert = React.useCallback(
+        (event) => {
+          event?.stopPropagation?.()
+          if (sessionBusy) {
+            showBusyNotice('revert.busyTurn')
+            return
+          }
+          setBusyNotice(null)
+          setError(null)
+          setRevertError(null)
+          setEditing(false)
+          setSending(false)
+          coordinator.cancelActive()
+          setConfirmRevert(true)
+        },
+        [coordinator, sessionBusy, showBusyNotice],
+      )
+
+      const onCancelRevert = React.useCallback(() => {
+        if (revertPending.current) return
+        setConfirmRevert(false)
+        setRevertError(null)
+      }, [])
+
+      const onConfirmRevert = React.useCallback(async () => {
+        if (revertPending.current || typeof revertMessage !== 'function') return
+        if (sessionBusy) {
+          setRevertError(t('revert.busyTurn'))
+          return
+        }
+        revertPending.current = true
+        setReverting(true)
+        setRevertError(null)
+        try {
+          const ok = await revertMessage({
+            sessionId,
+            seq: anchorSeq,
+            messageId: data.id,
+            messageRpcId: data.source?.rpcId,
+          })
+          if (ok) {
+            setConfirmRevert(false)
+            setReverting(false)
+            const card = findNativeComposer(rowRef.current)
+            const existingDraft = readComposerText(card, liveComposerDraft)
+            if (text.trim() !== '' && existingDraft.trim() === '') {
+              writeComposerText(card, text, inputActions)
+              focusComposerAtEnd(card)
+            }
+            return
+          }
+          setReverting(false)
+          setRevertError(t('revert.failed'))
+        } catch (failure) {
+          console.error('[edit-message] revert failed:', failure)
+          setReverting(false)
+          setRevertError(rewriteErrorText(failure, t, 'revert.failed'))
+        } finally {
+          revertPending.current = false
+        }
+      }, [anchorSeq, data.id, data.source?.rpcId, inputActions, liveComposerDraft, revertMessage, sessionBusy, sessionId, t, text])
 
       const onCancel = React.useCallback(({ external = false } = {}) => {
         if (!external && sendPending.current) return
@@ -909,6 +1072,19 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
             },
             h(PencilIcon),
           ),
+          h(
+            'button',
+            {
+              key: 'revert',
+              type: 'button',
+              className: 'dshem-action',
+              'data-testid': 'agy-revert-message',
+              'data-dshem-tooltip': t('action.revert'),
+              'aria-label': t('action.revert'),
+              onClick: onRequestRevert,
+            },
+            h(UndoIcon),
+          ),
         )
       }
 
@@ -926,6 +1102,7 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
               inputActions,
               coordinator,
               onCancel,
+              onRequestRevert,
               onSubmitText: submitText,
               onBusyFeedback: onNativeBusyFeedback,
               onFallback: onSwitchToFallback,
@@ -943,15 +1120,30 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
                 { className: 'dshem-banner', 'data-testid': 'agy-edit-banner' },
                 h('span', { className: 'dshem-banner-title' }, sending ? t('editor.sendingBanner') : t('editor.banner')),
                 h(
-                  'button',
-                  {
-                    type: 'button',
-                    className: 'dshem-banner-cancel',
-                    'data-testid': 'agy-edit-cancel',
-                    disabled: sending,
-                    onClick: () => onCancel(),
-                  },
-                  t('editor.cancel'),
+                  'div',
+                  { className: 'dshem-banner-actions' },
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'dshem-banner-revert',
+                      'data-testid': 'agy-edit-revert',
+                      disabled: sending,
+                      onClick: onRequestRevert,
+                    },
+                    t('editor.revert'),
+                  ),
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'dshem-banner-cancel',
+                      'data-testid': 'agy-edit-cancel',
+                      disabled: sending,
+                      onClick: () => onCancel(),
+                    },
+                    t('editor.cancel'),
+                  ),
                 ),
               ),
               error === null ? null : h('div', { className: 'dshem-error', role: 'alert' }, error),
@@ -986,6 +1178,47 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
               ),
             )
 
+      const revertConfirmSlot = !confirmRevert
+        ? null
+        : h(
+            'div',
+            { className: 'dshem-revert-bar', 'data-testid': 'agy-revert-banner', role: 'region', 'aria-label': t('action.revert') },
+            h(
+              'div',
+              { className: 'dshem-banner dshem-revert-banner' },
+              h('span', { className: 'dshem-banner-title' }, t('revert.confirmBanner')),
+              h(
+                'div',
+                { className: 'dshem-banner-actions' },
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'dshem-banner-cancel',
+                    'data-testid': 'agy-revert-cancel',
+                    disabled: reverting,
+                    onClick: onCancelRevert,
+                  },
+                  t('editor.cancel'),
+                ),
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'dshem-banner-danger',
+                    'data-testid': 'agy-revert-confirm',
+                    disabled: reverting,
+                    onClick: () => {
+                      void onConfirmRevert()
+                    },
+                  },
+                  reverting ? t('revert.reverting') : t('revert.confirm'),
+                ),
+              ),
+            ),
+            revertError === null ? null : h('div', { className: 'dshem-error', role: 'alert' }, revertError),
+          )
+
       return h(
         'div',
         {
@@ -1003,6 +1236,7 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
           interactive: true,
         }),
         h('div', { className: 'dshem-actions', 'data-clock': 'start' }, actions),
+        revertConfirmSlot,
         busyNotice === null ? null : h('div', { className: 'dshem-notice', role: 'status' }, busyNotice),
       )
     }
@@ -1117,6 +1351,36 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
           return true
         }
 
+        async function revertMessage({ sessionId, seq, messageId, messageRpcId }) {
+          if (typeof sessionId !== 'string') return false
+          if (typeof seq !== 'number' || !Number.isSafeInteger(seq) || seq < 0) return false
+          const response = await fetch('/edit-message/revert', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+              'content-type': 'application/json',
+              'x-dsh-edit-message': '1',
+            },
+            body: JSON.stringify({
+              sessionId,
+              userSeq: seq,
+              messageId,
+              messageRpcId,
+            }),
+          })
+          const result = await response.json().catch(() => null)
+          if (!response.ok || result?.ok !== true) {
+            const error = new Error(result?.code ?? `HTTP ${response.status}`)
+            error.code = result?.code
+            throw error
+          }
+          void refreshSession(sessionId).catch((error) => {
+            console.warn('[edit-message] revert succeeded; falling back to a page reload:', error)
+            globalThis.location?.reload()
+          })
+          return true
+        }
+
         ctx.slots.inject('conversation.chat.node', () =>
           ctx.slots.register(
             {
@@ -1124,7 +1388,7 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
               key: 'user',
               priority: -1,
               locale: NS,
-              inject: () => ({ rewriteMessage, coordinator }),
+              inject: () => ({ rewriteMessage, revertMessage, coordinator }),
             },
             EditMessageRowGuard,
           ),

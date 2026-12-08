@@ -22,6 +22,7 @@ function summarizeRecord(id, data, mtimeMs) {
   const chosen = modelSel.lastUsed ?? modelSel.pending ?? null
   const meta = rows.sessionListMetadata?.val ?? {}
   const pressure = rows.contextPressure?.val ?? {}
+  const hasError = Boolean(rows.promptError?.val || rows.lastError?.val)
 
   const uncachedInputTokens = toNum(totals.uncachedInputTokens)
   const cacheReadTokens = toNum(totals.cacheReadTokens)
@@ -56,6 +57,7 @@ function summarizeRecord(id, data, mtimeMs) {
     totalTokens: inputTokens + outputTokens,
     contextUsed: toNum(pressure.pressureTokens ?? pressure.projectedTokens),
     contextWindow: toNum(pressure.contextWindow),
+    hasError,
   }
 }
 

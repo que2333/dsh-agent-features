@@ -119,7 +119,7 @@ async function makeHarness({
   let createdHeader
   let followed
   let appendedEvents
-  let route
+  const routes = new Map()
   let cacheDeletes = 0
   let sessionReads = 0
 
@@ -239,8 +239,10 @@ async function makeHarness({
     webServer: {
       getOrigin: () => 'http://127.0.0.1:59939',
       register(definition) {
-        route = definition
-        return () => {}
+        routes.set(definition.path, definition)
+        return () => {
+          routes.delete(definition.path)
+        }
       },
     },
     effect(effect) {
@@ -271,7 +273,7 @@ async function makeHarness({
 
   apply(ctx)
 
-  async function request(body, headers = {}) {
+  async function request(body, headers = {}, routePath = '/edit-message/rewrite') {
     const req = Readable.from([Buffer.from(JSON.stringify(body))])
     req.method = 'POST'
     req.headers = {
@@ -290,12 +292,19 @@ async function makeHarness({
         responseBody = JSON.parse(value)
       },
     }
-    await route.handler(req, res)
+    const targetRoute = routes.get(routePath)
+    assert.ok(targetRoute, `missing registered route ${routePath}`)
+    await targetRoute.handler(req, res)
     return { status, body: responseBody }
+  }
+
+  function revert(body, headers = {}) {
+    return request(body, headers, '/edit-message/revert')
   }
 
   return {
     request,
+    revert,
     home,
     sessionDir,
     logPath,
@@ -631,6 +640,47 @@ test('rejects an unrelated origin without changing the log', async () => {
     assert.equal(response.body.code, 'ORIGIN')
     assert.equal(harness.followed, undefined)
     assert.equal(await readFile(harness.logPath, 'utf8'), 'original-log')
+  } finally {
+    await harness.cleanup()
+  }
+})
+
+test('revert rewinds turn 2 without resending a followup and preserves latest model selection', async () => {
+  const events = [...INITIAL_EVENTS, select(NEW_SELECTION)].map((event, seq) => ({ ...event, seq, time: seq + 1 }))
+  const harness = await makeHarness({ events })
+  try {
+    const response = await harness.revert({
+      sessionId: SESSION_ID,
+      userSeq: 4,
+      messageId: 'old-2',
+      messageRpcId: 'rpc-2',
+    })
+    assert.equal(response.status, 200)
+    assert.deepEqual(response.body, { ok: true, sessionId: SESSION_ID, reverted: true })
+    assert.equal(harness.followed, undefined, 'revert must not enqueue a followup message')
+    assert.equal(harness.appendedEvents.length, 4)
+    assert.deepEqual(harness.appendedEvents.slice(0, 3), events.slice(0, 3))
+    assert.equal(harness.appendedEvents[3].type, 'model/selection')
+    assert.deepEqual(harness.appendedEvents[3].data, NEW_SELECTION)
+    assert.equal(await readFile(harness.logPath, 'utf8'), 'rewritten-log')
+  } finally {
+    await harness.cleanup()
+  }
+})
+
+test('revert on turn 1 clears prior turns cleanly and rejects stale message identity', async () => {
+  const harness = await makeHarness()
+  try {
+    const stale = await harness.revert({ sessionId: SESSION_ID, userSeq: 1, messageId: 'wrong-id' })
+    assert.equal(stale.status, 400)
+    assert.equal(stale.body.code, 'STALE')
+    assert.equal(await readFile(harness.logPath, 'utf8'), 'original-log')
+
+    const ok = await harness.revert({ sessionId: SESSION_ID, userSeq: 1, messageId: 'old-1', messageRpcId: 'rpc-1' })
+    assert.equal(ok.status, 200)
+    assert.deepEqual(ok.body, { ok: true, sessionId: SESSION_ID, reverted: true })
+    assert.equal(harness.followed, undefined)
+    assert.equal(harness.appendedEvents, undefined, 'empty prefix writes zero appended events')
   } finally {
     await harness.cleanup()
   }

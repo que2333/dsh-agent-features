@@ -4,6 +4,7 @@ import { homedir } from 'node:os'
 import path from 'node:path'
 
 const ROUTE = '/edit-message/rewrite'
+const REVERT_ROUTE = '/edit-message/revert'
 const ID_PATTERN = /^[A-Za-z0-9._-]{1,160}$/
 const SESSION_FILE = /^session(\..+)?\.jsonl(\.zstd)?$/
 const EFFECT_META = Symbol.for('cordis.effect')
@@ -465,21 +466,22 @@ export function apply(ctx) {
     await resumeQuietly(id)
   }
 
-  async function rewriteUnlocked(body) {
+  async function rewriteUnlocked(body, mode = 'rewrite') {
+    const isRevert = mode === 'revert'
     const id = body.sessionId
     const userSeq = body.userSeq
     const text = body.text
-    const clientTimeZone = canonicalTimeZone(body.clientTimeZone)
+    const clientTimeZone = isRevert ? undefined : canonicalTimeZone(body.clientTimeZone)
     const messageId = optionalIdentity(body.messageId)
     const messageRpcId = optionalIdentity(body.messageRpcId)
     if (typeof id !== 'string' || !ID_PATTERN.test(id)) throw new RewriteFailure('BAD_ID', 'invalid session id')
     if (!Number.isSafeInteger(userSeq) || userSeq < 0) {
       throw new RewriteFailure('BAD_SEQ', 'invalid message sequence')
     }
-    if (typeof text !== 'string' || text.trim() === '' || text.length > MAX_BODY_BYTES) {
+    if (!isRevert && (typeof text !== 'string' || text.trim() === '' || text.length > MAX_BODY_BYTES)) {
       throw new RewriteFailure('BAD_TEXT', 'edited text is empty or too large')
     }
-    if (clientTimeZone === null) throw new RewriteFailure('BAD_TIME_ZONE', 'invalid client time zone')
+    if (!isRevert && clientTimeZone === null) throw new RewriteFailure('BAD_TIME_ZONE', 'invalid client time zone')
     if (messageId === null || messageRpcId === null) {
       throw new RewriteFailure('BAD_ID', 'invalid message identity')
     }
@@ -509,26 +511,28 @@ export function apply(ctx) {
         })
       }
 
-      const oldSource = plan.message.source
-      const rpcId = randomUUID()
-      const message = {
-        id: randomUUID(),
-        role: 'user',
-        content: replaceMessageText(plan.message.content, text),
-        source: {
-          kind: 'user',
-          rpcId,
-          ...(clientTimeZone === undefined ? {} : { clientTimeZone }),
-          ...(oldSource?.principal === undefined ? {} : { principal: oldSource.principal }),
-        },
-      }
-      const accepted = waitForMessageAcceptance(id, rpcId)
-      try {
-        found.agent.followup(message)
-        await accepted.promise
-      } catch (error) {
-        accepted.cancel()
-        throw error
+      if (!isRevert) {
+        const oldSource = plan.message.source
+        const rpcId = randomUUID()
+        const message = {
+          id: randomUUID(),
+          role: 'user',
+          content: replaceMessageText(plan.message.content, text),
+          source: {
+            kind: 'user',
+            rpcId,
+            ...(clientTimeZone === undefined ? {} : { clientTimeZone }),
+            ...(oldSource?.principal === undefined ? {} : { principal: oldSource.principal }),
+          },
+        }
+        const accepted = waitForMessageAcceptance(id, rpcId)
+        try {
+          found.agent.followup(message)
+          await accepted.promise
+        } catch (error) {
+          accepted.cancel()
+          throw error
+        }
       }
       await persistence.flush()
 
@@ -541,7 +545,7 @@ export function apply(ctx) {
           )
         })
       }
-      return { ok: true, sessionId: id }
+      return isRevert ? { ok: true, sessionId: id, reverted: true } : { ok: true, sessionId: id }
     } catch (error) {
       if (backups !== null) {
         try {
@@ -563,12 +567,12 @@ export function apply(ctx) {
     }
   }
 
-  function rewrite(body) {
+  function rewrite(body, mode = 'rewrite') {
     const id = body?.sessionId
     if (typeof id === 'string' && rewrites.has(id)) {
       return Promise.reject(new RewriteFailure('BUSY', `session "${id}" is already being edited`))
     }
-    const task = rewriteUnlocked(body).finally(() => {
+    const task = rewriteUnlocked(body, mode).finally(() => {
       if (rewrites.get(id) === task) rewrites.delete(id)
     })
     if (typeof id === 'string') rewrites.set(id, task)
@@ -648,38 +652,40 @@ export function apply(ctx) {
     return 500
   }
 
-  async function handler(req, res) {
-    if (req.method !== 'POST') return send(res, 405, { ok: false, code: 'METHOD' })
-    if (req.headers['x-dsh-edit-message'] !== '1') {
-      return send(res, 403, { ok: false, code: 'FORBIDDEN' })
-    }
-    if (!originAllowed(req.headers.origin, req)) return send(res, 403, { ok: false, code: 'ORIGIN' })
-    if (!String(req.headers['content-type'] ?? '').includes('application/json')) {
-      return send(res, 415, { ok: false, code: 'CONTENT_TYPE' })
-    }
+  function createHandler(mode) {
+    return async function handler(req, res) {
+      if (req.method !== 'POST') return send(res, 405, { ok: false, code: 'METHOD' })
+      if (req.headers['x-dsh-edit-message'] !== '1') {
+        return send(res, 403, { ok: false, code: 'FORBIDDEN' })
+      }
+      if (!originAllowed(req.headers.origin, req)) return send(res, 403, { ok: false, code: 'ORIGIN' })
+      if (!String(req.headers['content-type'] ?? '').includes('application/json')) {
+        return send(res, 415, { ok: false, code: 'CONTENT_TYPE' })
+      }
 
-    let body
-    try {
-      body = await readJson(req)
-    } catch {
-      return send(res, 400, { ok: false, code: 'BODY' })
-    }
+      let body
+      try {
+        body = await readJson(req)
+      } catch {
+        return send(res, 400, { ok: false, code: 'BODY' })
+      }
 
-    try {
-      const result = await rewrite(body)
-      return send(res, 200, result)
-    } catch (error) {
-      if (error instanceof RewriteFailure) {
-        return send(res, failureStatus(error.code), {
+      try {
+        const result = await rewrite(body, mode)
+        return send(res, 200, result)
+      } catch (error) {
+        if (error instanceof RewriteFailure) {
+          return send(res, failureStatus(error.code), {
+            ok: false,
+            code: error.code,
+          })
+        }
+        ctx.logger.warn(error instanceof Error ? error : new Error(String(error)))
+        return send(res, 500, {
           ok: false,
-          code: error.code,
+          code: 'INTERNAL',
         })
       }
-      ctx.logger.warn(error instanceof Error ? error : new Error(String(error)))
-      return send(res, 500, {
-        ok: false,
-        code: 'INTERNAL',
-      })
     }
   }
 
@@ -688,8 +694,17 @@ export function apply(ctx) {
       ctx.webServer.register({
         kind: 'exact',
         path: ROUTE,
-        handler,
+        handler: createHandler('rewrite'),
       }),
     'edit-message: rewrite route',
+  )
+  ctx.effect(
+    () =>
+      ctx.webServer.register({
+        kind: 'exact',
+        path: REVERT_ROUTE,
+        handler: createHandler('revert'),
+      }),
+    'edit-message: revert route',
   )
 }

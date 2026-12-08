@@ -88,7 +88,7 @@ function speedReading(stats) {
     ? stats.decodeTokens / (stats.decodeMs / 1000) : null
 }
 
-const UI_CSS = "/* Authentic AGY Powertools design system mapped onto DSH light + dark themes. */\n.pt-panel,\n.pt-popover-card,\n.pt-composer-stats,\n.pt-side-overview,\n.pt-progress,\n.pt-modal-backdrop,\n.pt-turn-meta,\n.pt-monitor {\n  --background: var(--dsw-alias-bg-base, #ffffff);\n  --card: #ffffff;\n  --secondary: #f3f4f6;\n  --border: #e5e7eb;\n  --border-subtle: #eef0f3;\n  --foreground: var(--dsw-alias-label-primary, #111827);\n  --secondary-foreground: #4b5563;\n  --muted-foreground: #6b7280;\n  --primary: #2563eb;\n  --switch-off: #d6dae1;\n  --success: #16a34a;\n  --warning: #d97706;\n  --error: #dc2626;\n  --pt-success-text: color-mix(in srgb, var(--success) 78%, var(--foreground));\n  --pt-error-text: color-mix(in srgb, var(--error) 78%, var(--foreground));\n  --pt-page-width: 880px;\n}\n\nbody[data-ds-dark-theme] .pt-panel,\nbody[data-ds-dark-theme] .pt-popover-card,\nbody[data-ds-dark-theme] .pt-composer-stats,\nbody[data-ds-dark-theme] .pt-side-overview,\nbody[data-ds-dark-theme] .pt-progress,\nbody[data-ds-dark-theme] .pt-modal-backdrop,\nbody[data-ds-dark-theme] .pt-turn-meta,\nbody[data-ds-dark-theme] .pt-monitor {\n  --background: var(--dsw-alias-bg-base, #141518);\n  --card: #1c1e23;\n  --secondary: rgba(255, 255, 255, .08);\n  --border: rgba(255, 255, 255, .1);\n  --border-subtle: rgba(255, 255, 255, .07);\n  --foreground: var(--dsw-alias-label-primary, #f3f4f6);\n  --secondary-foreground: #c4cbd6;\n  --muted-foreground: #98a0ae;\n  --primary: #3b82f6;\n  --switch-off: #374151;\n}\n\n.pt-panel,\n.pt-panel *,\n.pt-popover-card,\n.pt-popover-card *,\n.pt-composer-stats,\n.pt-composer-stats *,\n.pt-side-overview,\n.pt-side-overview *,\n.pt-progress,\n.pt-progress *,\n.pt-monitor,\n.pt-monitor * {\n  box-sizing: border-box;\n}\n\n@keyframes pt-view-in {\n  from { opacity: .6; transform: translateY(3px); }\n  to { opacity: 1; transform: none; }\n}\n@keyframes pt-spin {\n  from { transform: rotate(0deg); }\n  to { transform: rotate(360deg); }\n}\n.pt-view-in { animation: pt-view-in 160ms cubic-bezier(.22, 1, .36, 1); }\n.pt-spin { animation: pt-spin 420ms linear infinite; }\n\n/* Main AGY Powertools Page */\n.pt-panel {\n  display: grid;\n  grid-template-rows: auto minmax(0, 1fr);\n  width: 100%;\n  height: 100%;\n  min-width: 0;\n  min-height: 0;\n  overflow: clip;\n  background: var(--background);\n  color: var(--foreground);\n  font: inherit;\n  container: pt-page / inline-size;\n}\n.pt-panel button,\n.pt-panel input,\n.pt-panel select,\n.pt-panel textarea,\n.pt-qp-pop button,\n.pt-qp-pop input,\n.pt-qp-pop select,\n.pt-qp-pop textarea {\n  font: inherit;\n  color: inherit;\n}\n.pt-panel button,\n.pt-qp-pop button { cursor: pointer; }\n.pt-panel button:focus-visible,\n.pt-panel input:focus-visible,\n.pt-panel select:focus-visible,\n.pt-panel textarea:focus-visible,\n.pt-qp-pop button:focus-visible,\n.pt-qp-pop input:focus-visible,\n.pt-qp-pop select:focus-visible {\n  outline: 2px solid var(--primary);\n  outline-offset: -1px;\n}\n.pt-panel button:disabled,\n.pt-panel input:disabled,\n.pt-panel select:disabled,\n.pt-qp-pop button:disabled {\n  opacity: .42;\n  cursor: not-allowed;\n}\n\n.pt-header-wrap {\n  position: relative;\n  z-index: 20;\n  width: 100%;\n  padding: 18px 24px 12px;\n  background: var(--background);\n}\n.pt-header {\n  display: grid;\n  grid-template-columns: max-content minmax(0, 1fr);\n  align-items: center;\n  gap: 12px 20px;\n  width: 100%;\n  max-width: var(--pt-page-width);\n  margin-inline: auto;\n  min-width: 0;\n}\n.pt-header h1 {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  margin: 0;\n  font-size: 20px;\n  font-weight: var(--agy-fw-semibold, 600);\n  letter-spacing: -.025em;\n  line-height: 1.25;\n}\n.pt-heading-icon {\n  display: grid;\n  flex: none;\n  place-items: center;\n  width: 32px;\n  height: 32px;\n  border-radius: 8px;\n  background: color-mix(in srgb, var(--primary) 12%, var(--card));\n  color: var(--primary);\n}\n.pt-heading-icon svg { width: 17px; height: 17px; }\n.pt-toolbar {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 8px;\n  min-width: 0;\n}\n\n/* AGY Rounded Pill Tabs */\n.pt-tabs {\n  display: inline-flex;\n  align-items: center;\n  min-height: 32px;\n  max-width: 100%;\n  padding: 2px;\n  gap: 2px;\n  border: 1px solid var(--border);\n  border-radius: 9999px;\n  corner-shape: round;\n  background: color-mix(in srgb, var(--secondary) 35%, transparent);\n  overflow-x: auto;\n  overflow-y: hidden;\n  scrollbar-width: none;\n  user-select: none;\n}\n.pt-tabs::-webkit-scrollbar { display: none; }\n.pt-seg-mini { min-height: 28px; }\n.pt-seg-mini .pt-tab { min-height: 22px; padding: 0 10px; font-size: 12px; }\n.pt-tab {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  min-height: 26px;\n  padding: 0 11px;\n  border: 0 !important;\n  border-radius: 9999px !important;\n  corner-shape: round !important;\n  background: transparent !important;\n  color: var(--secondary-foreground);\n  font: inherit;\n  font-size: 13px;\n  font-weight: var(--agy-fw-normal, 400);\n  line-height: 1.25;\n  white-space: nowrap;\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n.pt-tab:hover:not([aria-current=page]) {\n  background: color-mix(in srgb, var(--foreground) 5%, transparent) !important;\n  color: var(--foreground);\n}\n.pt-tab[aria-current=page],\n.pt-tab[aria-selected=true] {\n  background: var(--card) !important;\n  color: var(--foreground);\n  font-weight: var(--agy-fw-medium, 500);\n  box-shadow: 0 1px 2.5px rgba(15, 23, 42, .08), 0 0 0 1px color-mix(in srgb, var(--border) 65%, transparent);\n}\nbody[data-ds-dark-theme] .pt-tab[aria-current=page],\nbody[data-ds-dark-theme] .pt-tab[aria-selected=true] {\n  background: color-mix(in srgb, var(--foreground) 12%, var(--card)) !important;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, .28);\n}\n\n/* AGY Content & Settings Shell */\n.pt-content {\n  width: 100%;\n  min-height: 0;\n  padding: 4px 24px 28px;\n  overflow: auto;\n  scrollbar-gutter: stable;\n  background: var(--background);\n}\n.pt-body {\n  width: 100%;\n  max-width: var(--pt-page-width);\n  margin-inline: auto;\n  min-width: 0;\n}\n\n.pt-settings {\n  display: flex;\n  flex-direction: column;\n  flex: 1;\n  min-width: 0;\n  min-height: 0;\n  overflow: hidden;\n  background: var(--background);\n}\n.pt-settings-compact { background: var(--card); }\n.pt-settings-nav {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px 12px;\n  flex-wrap: wrap;\n  flex: none;\n  width: 100%;\n  max-width: calc(var(--pt-page-width) + 48px);\n  margin-inline: auto;\n  padding: 4px 24px 14px;\n}\n.pt-settings-nav-compact {\n  max-width: none;\n  padding: 12px 16px 10px;\n}\n\n/* AGY Pill Search Input */\n.pt-search {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  height: 34px;\n  min-height: 34px;\n  padding: 0 8px 0 12px;\n  border: 1px solid transparent;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: var(--secondary);\n  color: var(--muted-foreground);\n  font-size: 13px;\n  line-height: 1.35;\n  transition: border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;\n}\n.pt-settings-search {\n  flex: 0 1 220px;\n  min-width: 150px;\n  max-width: 230px;\n}\n.pt-search:focus-within {\n  border-color: var(--primary);\n  background: var(--card);\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 16%, transparent);\n}\n.pt-search > svg { width: 14px; height: 14px; flex: none; opacity: .7; }\n.pt-search input {\n  width: 100%;\n  min-width: 0;\n  padding: 0;\n  border: 0;\n  outline: 0;\n  background: transparent;\n  color: var(--foreground);\n  font: inherit;\n}\n.pt-search input::placeholder { color: var(--muted-foreground); }\n.pt-search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }\n.pt-settings-search-clear {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  width: 20px;\n  height: 20px;\n  padding: 0 !important;\n  border: 0 !important;\n  border-radius: 9999px !important;\n  corner-shape: round !important;\n  background: transparent !important;\n  color: var(--muted-foreground);\n  font-size: 14px;\n  line-height: 1;\n}\n.pt-settings-search-clear:hover {\n  background: color-mix(in srgb, var(--foreground) 10%, transparent) !important;\n  color: var(--foreground);\n}\n\n/* AGY Settings Panel & Crisp 1px White Cards */\n.pt-settings-panel {\n  display: flex;\n  flex: 1;\n  flex-direction: column;\n  gap: 18px;\n  min-width: 0;\n  min-height: 0;\n  overflow: auto;\n  scrollbar-gutter: stable;\n  scroll-padding-top: 12px;\n  padding: 0 24px 28px;\n  background: var(--background);\n}\n.pt-settings-panel-compact {\n  padding: 0 16px 16px;\n  gap: 14px;\n  background: var(--card);\n}\n.pt-settings-panel > * {\n  flex: none;\n  width: 100%;\n  max-width: var(--pt-page-width);\n  margin-inline: auto;\n}\n.pt-settings-section { margin-block: 0; }\n.pt-section-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  padding: 0 2px 9px;\n}\n.pt-section-head h2,\n.pt-section-head .pt-section-title {\n  padding: 0;\n}\n.pt-section-pill {\n  display: inline-flex;\n  align-items: center;\n  height: 20px;\n  padding: 0 8px;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: var(--secondary);\n  color: var(--muted-foreground);\n  font-size: 11px;\n  font-weight: var(--agy-fw-medium, 500);\n  font-variant-numeric: tabular-nums;\n  white-space: nowrap;\n}\n.pt-search-summary {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  padding: 2px 2px 0;\n}\n.pt-settings-section h2,\n.pt-section-title {\n  margin: 0;\n  padding: 0 0 10px;\n  color: var(--foreground);\n  font-size: 14px;\n  font-weight: var(--agy-fw-semibold, 600);\n  line-height: 1.35;\n  letter-spacing: -.01em;\n}\n.pt-settings-section-bare h2 { display: none; }\n\n.pt-card {\n  min-width: 0;\n  overflow: hidden;\n  border: 1px solid var(--border);\n  border-radius: 12px;\n  background: var(--card);\n}\n.pt-card-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 14px 18px 10px;\n  flex-wrap: wrap;\n}\n.pt-card-title-group {\n  display: inline-flex;\n  align-items: baseline;\n  gap: 10px;\n  min-width: 0;\n  flex-wrap: wrap;\n}\n.pt-card-head h2 {\n  margin: 0;\n  font-size: 14px;\n  font-weight: var(--agy-fw-medium, 500);\n  line-height: 1.35;\n  color: var(--foreground);\n}\n\n.pt-setting {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  min-height: 60px;\n  padding: 0 20px;\n  transition: background-color 120ms ease, opacity 140ms ease;\n}\n.pt-setting:not(.pt-setting-has-nested):hover {\n  background: color-mix(in srgb, var(--secondary) 38%, transparent);\n}\n.pt-setting[data-paused=true] { opacity: .58; }\n.pt-setting + .pt-setting { border-top: 1px solid var(--border-subtle); }\n.pt-setting-main {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n  min-height: 60px;\n}\n.pt-setting-copy {\n  display: flex;\n  flex: 1;\n  flex-direction: column;\n  gap: 3px;\n  min-width: 0;\n  padding: 12px 0;\n}\n.pt-label {\n  margin: 0;\n  color: var(--foreground);\n  font-size: 14px;\n  font-weight: var(--agy-fw-medium, 500);\n  line-height: 1.4;\n}\n.pt-label-clickable {\n  cursor: pointer;\n  user-select: none;\n}\n.pt-setting-description {\n  margin: 0;\n  color: var(--muted-foreground);\n  font-size: 12px;\n  font-weight: var(--agy-fw-normal, 400);\n  line-height: 1.45;\n}\n.pt-muted {\n  color: var(--muted-foreground);\n  font-size: 12px;\n  font-weight: var(--agy-fw-normal, 400);\n  line-height: 1.45;\n}\n.pt-setting-control {\n  display: flex;\n  flex: none;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 8px;\n  max-width: 54%;\n  min-width: 0;\n}\n.pt-setting-control > .pt-field { max-width: 220px; }\n\n/* AGY About Row */\n.pt-about-card {\n  background: linear-gradient(155deg, color-mix(in srgb, var(--primary) 4.5%, var(--card)), var(--card) 65%);\n}\n.pt-about-lead {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  flex: 1;\n  min-width: 0;\n}\n.pt-about-head {\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n  flex-wrap: wrap;\n}\n.pt-about-link {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  color: var(--muted-foreground);\n  transition: color 120ms ease;\n}\n.pt-about-link:hover { color: var(--primary); }\n.pt-about-ver {\n  display: inline-flex;\n  align-items: center;\n  height: 20px;\n  padding: 0 8px;\n  border-radius: 9999px;\n  corner-shape: round;\n  border: 1px solid color-mix(in srgb, var(--primary) 20%, var(--border));\n  background: color-mix(in srgb, var(--primary) 8%, var(--card));\n  color: var(--primary);\n  font-size: 11px;\n  font-weight: var(--agy-fw-medium, 500);\n  font-variant-numeric: tabular-nums;\n}\n.pt-about-btn,\n.pt-pill-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 5px;\n  min-height: 30px;\n  padding: 0 13px;\n  border: 1px solid var(--border);\n  border-radius: 9999px;\n  corner-shape: round;\n  background: color-mix(in srgb, var(--secondary) 55%, var(--card));\n  color: var(--foreground);\n  font-size: 12.5px;\n  font-weight: var(--agy-fw-medium, 500);\n  line-height: 1;\n  white-space: nowrap;\n  cursor: pointer;\n  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease;\n}\n.pt-pill-btn-sm {\n  min-height: 26px;\n  padding: 0 11px;\n  font-size: 12px;\n}\n.pt-about-btn:hover:not(:disabled),\n.pt-pill-btn:hover:not(:disabled) {\n  background: var(--secondary);\n  border-color: color-mix(in srgb, var(--foreground) 16%, var(--border));\n}\n.pt-pill-btn.pt-primary-button {\n  border-color: var(--primary);\n  background: var(--primary);\n  color: #ffffff;\n}\n.pt-pill-btn.pt-primary-button:hover:not(:disabled) {\n  border-color: color-mix(in srgb, var(--primary) 86%, #000);\n  background: color-mix(in srgb, var(--primary) 88%, #000);\n  color: #ffffff;\n}\n\n/* AGY Ultra-Clean Ghost-Bordered Pill Dropdowns + Modern Floating Select Menu */\n.pt-field {\n  display: inline-flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 7px;\n  min-width: 0;\n  height: 32px;\n  min-height: 32px;\n  max-width: 100%;\n  padding: 0 11px 0 12px;\n  border: 1px solid var(--border);\n  border-radius: 9999px;\n  corner-shape: round;\n  background: color-mix(in srgb, var(--secondary) 45%, var(--card));\n  color: var(--foreground);\n  font-size: 13px;\n  font-weight: var(--agy-fw-normal, 400);\n  line-height: 1.3;\n  cursor: pointer;\n  transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;\n}\n.pt-field-muted { color: var(--muted-foreground); }\n.pt-field:hover:not(:disabled),\n.pt-field[aria-expanded=true] {\n  background: var(--secondary);\n  border-color: color-mix(in srgb, var(--foreground) 16%, var(--border));\n  color: var(--foreground);\n}\n.pt-field[aria-expanded=true] {\n  border-color: color-mix(in srgb, var(--primary) 55%, var(--border));\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 14%, transparent);\n}\n.pt-field > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.pt-field-chevron {\n  flex: none;\n  color: var(--muted-foreground);\n  transition: transform 150ms cubic-bezier(.22, 1, .36, 1), color 120ms ease;\n}\n.pt-field[aria-expanded=true] .pt-select-chevron {\n  transform: rotate(180deg);\n  color: var(--primary);\n}\n.pt-font-trigger { gap: 6px; padding: 0 10px 0 12px; }\n.pt-select-trigger { min-width: 96px; text-align: left; }\n.pt-select-value { flex: 1; min-width: 0; text-align: left; }\n\n@keyframes pt-menu-in {\n  from { opacity: 0; transform: translateY(-4px) scale(.98); }\n  to { opacity: 1; transform: translateY(0) scale(1); }\n}\n@keyframes pt-menu-in-up {\n  from { opacity: 0; transform: translateY(4px) scale(.98); }\n  to { opacity: 1; transform: translateY(0) scale(1); }\n}\n.pt-select-menu {\n  position: fixed;\n  z-index: 10010;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  padding: 5px;\n  overflow-y: auto;\n  max-width: min(320px, calc(100vw - 16px));\n  border-radius: 12px;\n  animation: pt-menu-in 130ms cubic-bezier(.22, 1, .36, 1);\n  transform-origin: top center;\n}\n.pt-select-menu[data-placement=top] {\n  animation-name: pt-menu-in-up;\n  transform-origin: bottom center;\n}\n.pt-select-option {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  width: 100%;\n  min-height: 32px;\n  padding: 6px 10px;\n  border: 0 !important;\n  border-radius: 8px !important;\n  background: transparent !important;\n  color: var(--foreground);\n  font: inherit;\n  font-size: 13px;\n  line-height: 1.35;\n  text-align: left;\n  cursor: pointer;\n  transition: background-color 100ms ease, color 100ms ease;\n}\n.pt-select-option:hover,\n.pt-select-option:focus-visible,\n.pt-select-option[data-highlighted=true] {\n  background: var(--secondary) !important;\n  outline: none;\n}\n.pt-select-option[data-highlighted=true] {\n  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 35%, transparent);\n}\n.pt-select-option[aria-selected=true] {\n  background: color-mix(in srgb, var(--primary) 10%, transparent) !important;\n  color: var(--primary);\n  font-weight: var(--agy-fw-medium, 500);\n}\n.pt-select-option-label {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.pt-select-check {\n  flex: none;\n  color: var(--primary);\n}\n\n/* AGY Toggle Switch */\n.pt-switch {\n  position: relative;\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  width: 40px;\n  height: 22px;\n  padding: 2px !important;\n  border: 0 !important;\n  border-radius: 9999px !important;\n  corner-shape: round !important;\n  background: var(--switch-off) !important;\n  transition: background-color 140ms ease;\n}\n.pt-switch span {\n  width: 18px;\n  height: 18px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: #ffffff;\n  box-shadow: 0 1px 2.5px rgba(0, 0, 0, .18);\n  transition: transform 160ms cubic-bezier(.22, 1, .36, 1);\n}\n.pt-switch[aria-checked=true] { background: var(--primary) !important; }\n.pt-switch[aria-checked=true] span { transform: translateX(18px); }\n\n/* Overview Filter Bar */\n.pt-filter-bar {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n.pt-filter-pill {\n  height: 30px !important;\n  min-height: 30px !important;\n  font-size: 12.5px !important;\n  min-width: 88px !important;\n}\n.pt-filter-chip-action {\n  height: 28px;\n  padding: 0 10px;\n  border: 1px solid var(--border);\n  border-radius: 9999px;\n  corner-shape: round;\n  background: transparent;\n  color: var(--muted-foreground);\n  font-size: 12px;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n.pt-filter-chip-action:hover { background: var(--secondary); color: var(--foreground); }\n.pt-filter-summary {\n  margin-left: 4px;\n  font-variant-numeric: tabular-nums;\n}\n\n/* AGY Overview Dashboard: 3-column KPI cards with Mini Sparklines */\n.pt-dashboard {\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n}\n.pt-metrics {\n  display: grid;\n  grid-template-columns: repeat(3, minmax(0, 1fr));\n  gap: 14px;\n}\n.pt-card.pt-metric {\n  display: flex;\n  flex-direction: column;\n  gap: 7px;\n  padding: 15px 16px 12px;\n}\n.pt-card.pt-metric:first-child {\n  background: linear-gradient(155deg, color-mix(in srgb, var(--primary) 5%, var(--card)), var(--card) 68%);\n}\n.pt-metric-label {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  min-width: 0;\n}\n.pt-metric-icon {\n  display: grid;\n  place-items: center;\n  flex: none;\n  width: 28px;\n  height: 28px;\n  border-radius: 8px;\n  color: var(--primary);\n  background: color-mix(in srgb, var(--primary) 11%, var(--card));\n}\n.pt-value {\n  font-size: 26px;\n  line-height: 1.2;\n  font-weight: var(--agy-fw-semibold, 600);\n  letter-spacing: -.02em;\n  color: var(--foreground);\n  font-variant-numeric: tabular-nums;\n}\n.pt-metric-sub { font-variant-numeric: tabular-nums; min-height: 18px; }\n.pt-spark {\n  width: 100%;\n  height: 32px;\n  margin-top: auto;\n  padding-top: 4px;\n  display: block;\n}\n.pt-metric-counts {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 4px 10px;\n}\n.pt-metric-stack {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n.pt-kpi-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n}\n.pt-kpi-chip i {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  corner-shape: round;\n  background: var(--muted-foreground);\n}\n.pt-kpi-chip[data-tone=running] { color: var(--primary); font-weight: var(--agy-fw-medium, 500); }\n.pt-kpi-chip[data-tone=running] i { background: var(--primary); }\n.pt-kpi-chip[data-tone=warn] { color: var(--warning); font-weight: var(--agy-fw-medium, 500); }\n.pt-kpi-chip[data-tone=warn] i { background: var(--warning); }\n.pt-kpi-chip[data-tone=ok] { color: var(--pt-success-text); font-weight: var(--agy-fw-medium, 500); }\n.pt-kpi-chip[data-tone=ok] i { background: var(--success); }\n.pt-kpi-hit { color: var(--pt-success-text); font-weight: var(--agy-fw-medium, 500); }\n\n/* Model Performance & Usage Comparison */\n.pt-model-list {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  padding: 2px 12px 14px;\n}\n.pt-model-perf-row {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  width: 100%;\n  padding: 8px 10px;\n  border: 0 !important;\n  border-radius: 9px !important;\n  background: transparent !important;\n  text-align: left;\n  cursor: pointer;\n  transition: background-color 120ms ease;\n}\n.pt-model-perf-row:hover { background: var(--secondary) !important; }\n.pt-model-perf-row[data-selected=true] {\n  background: color-mix(in srgb, var(--primary) 9%, transparent) !important;\n  box-shadow: inset 3px 0 0 var(--primary);\n}\n.pt-model-perf-top {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  min-width: 0;\n  flex-wrap: wrap;\n}\n.pt-model-perf-metrics {\n  display: inline-flex;\n  align-items: center;\n  gap: 10px;\n  flex-wrap: wrap;\n  font-size: 12px;\n  font-variant-numeric: tabular-nums;\n}\n.pt-model-pill {\n  display: inline-flex;\n  align-items: center;\n  height: 20px;\n  padding: 0 7px;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: var(--secondary);\n  color: var(--secondary-foreground);\n  font-size: 11px;\n  font-weight: var(--agy-fw-medium, 500);\n}\n.pt-model-pill-speed {\n  background: color-mix(in srgb, var(--primary) 11%, transparent);\n  color: var(--primary);\n}\n.pt-model-tok {\n  min-width: 52px;\n  text-align: right;\n  font-size: 12.5px;\n  font-weight: var(--agy-fw-semibold, 600);\n  color: var(--foreground);\n}\n.pt-model-bar-track {\n  width: 100%;\n  height: 5px;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: color-mix(in srgb, var(--secondary) 92%, var(--border));\n  overflow: hidden;\n}\n.pt-model-bar-fill {\n  height: 100%;\n  border-radius: 9999px;\n  corner-shape: round;\n  transition: width 240ms cubic-bezier(.22, 1, .36, 1);\n}\n\n/* 2-Column Interactive Donut Distribution Cards */\n.pt-grid2 {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 14px;\n}\n.pt-dist-card {\n  display: grid;\n  grid-template-columns: 128px minmax(0, 1fr);\n  align-items: center;\n  gap: 16px;\n  padding: 4px 18px 18px;\n  min-width: 0;\n}\n.pt-donut {\n  position: relative;\n  width: 128px;\n  max-width: 100%;\n  aspect-ratio: 1;\n}\n.pt-donut svg { width: 100%; height: 100%; display: block; }\n.pt-donut-track { stroke: color-mix(in srgb, var(--muted-foreground) 16%, transparent); }\n.pt-donut-segment {\n  stroke: var(--pt-chart);\n  transition: opacity 130ms ease, stroke-width 130ms ease;\n}\n.pt-donut-segment[data-clickable=true] { cursor: pointer; }\n.pt-donut-segment[data-dim=true] { opacity: .26; }\n.pt-donut-total {\n  position: absolute;\n  inset: 0;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: 2px;\n  pointer-events: none;\n}\n.pt-donut-total strong {\n  font-size: 17px;\n  line-height: 1.2;\n  font-weight: var(--agy-fw-semibold, 600);\n  letter-spacing: -.02em;\n  color: var(--foreground);\n  font-variant-numeric: tabular-nums;\n}\n.pt-donut-total .pt-muted { font-size: 11px; }\n.pt-dist-card-legend {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  min-width: 0;\n}\n.pt-dist-card-row {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) max-content 44px;\n  align-items: center;\n  column-gap: 8px;\n  width: 100%;\n  padding: 4px 6px;\n  margin: 0 -6px;\n  border: 0 !important;\n  border-radius: 6px !important;\n  background: transparent !important;\n  font-size: 12px;\n  text-align: left;\n  font-variant-numeric: tabular-nums;\n  transition: background-color 120ms ease, opacity 120ms ease;\n}\n.pt-dist-card-row:hover { background: var(--secondary) !important; }\n.pt-dist-card-row[data-selected=true] { background: color-mix(in srgb, var(--primary) 10%, transparent) !important; }\n.pt-dist-card-row[data-dim=true] { opacity: .4; }\n.pt-distribution-model {\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n}\n.pt-distribution-model .pt-label {\n  font-size: 12px;\n  font-weight: var(--agy-fw-normal, 400);\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.pt-donut-dot {\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  corner-shape: round;\n  flex: none;\n}\n.pt-dist-val {\n  text-align: right;\n  color: var(--foreground);\n  font-weight: var(--agy-fw-medium, 500);\n  white-space: nowrap;\n}\n.pt-dist-card-share {\n  text-align: right;\n  font-size: 11px;\n  color: var(--muted-foreground);\n  white-space: nowrap;\n}\n\n/* Recent & Running Sessions List */\n.pt-recent-list {\n  display: flex;\n  flex-direction: column;\n  padding: 0 8px 8px;\n}\n.pt-recent-row {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  width: 100%;\n  padding: 8px 10px;\n  border: 0 !important;\n  border-radius: 8px !important;\n  background: transparent !important;\n  color: var(--foreground);\n  font: inherit;\n  font-size: 12.5px;\n  text-align: left;\n  cursor: pointer;\n  transition: background-color 120ms ease;\n}\n.pt-recent-row:hover:not(:disabled) { background: var(--secondary) !important; }\n.pt-recent-row[data-archived=true] { opacity: .74; cursor: default; }\n.pt-recent-row[data-current=true] {\n  background: color-mix(in srgb, var(--primary) 8%, transparent) !important;\n}\n.pt-recent-title {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-weight: var(--agy-fw-medium, 500);\n}\n.pt-recent-tag {\n  flex: none;\n  max-width: 124px;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  padding: 2px 7px;\n  border-radius: 6px;\n  background: var(--secondary);\n  color: var(--secondary-foreground);\n  font-size: 11px;\n}\n.pt-recent-model {\n  max-width: 148px;\n  background: color-mix(in srgb, var(--primary) 9%, transparent);\n  color: var(--primary);\n}\n.pt-ctx-pill {\n  flex: none;\n  padding: 1px 6px;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: var(--secondary);\n  color: var(--secondary-foreground);\n  font-size: 10.5px;\n  font-weight: var(--agy-fw-medium, 500);\n  font-variant-numeric: tabular-nums;\n}\n.pt-ctx-pill[data-tone=warn] {\n  background: color-mix(in srgb, var(--warning) 15%, transparent);\n  color: var(--warning);\n}\n.pt-ctx-pill[data-tone=error] {\n  background: color-mix(in srgb, var(--error) 14%, transparent);\n  color: var(--pt-error-text);\n}\n.pt-recent-tok {\n  flex: none;\n  font-size: 11.5px;\n  color: var(--muted-foreground);\n  font-variant-numeric: tabular-nums;\n}\n.pt-recent-time {\n  flex: none;\n  font-size: 11px;\n  color: var(--muted-foreground);\n  white-space: nowrap;\n}\n\n@keyframes pt-pulse {\n  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 45%, transparent); }\n  65% { box-shadow: 0 0 0 4px transparent; }\n}\n.pt-status-dot {\n  width: 6px;\n  height: 6px;\n  flex: none;\n  border-radius: 50%;\n  corner-shape: round;\n  background: var(--switch-off);\n}\n.pt-status-dot[data-state=running] {\n  background: var(--primary);\n  animation: pt-pulse 1.8s ease-in-out infinite;\n}\n.pt-status-dot[data-state=warn] { background: var(--warning); }\n.pt-status-dot[data-state=unread] { background: var(--success); }\n\n.pt-badge {\n  flex: none;\n  padding: 2px 7px;\n  border-radius: 9999px;\n  corner-shape: round;\n  font-size: 10.5px;\n  font-weight: var(--agy-fw-medium, 500);\n  line-height: 1.3;\n  white-space: nowrap;\n}\n.pt-badge[data-tone=running] {\n  background: color-mix(in srgb, var(--primary) 12%, transparent);\n  color: var(--primary);\n}\n.pt-badge[data-tone=warn] {\n  background: color-mix(in srgb, var(--warning) 15%, transparent);\n  color: var(--warning);\n}\n.pt-badge[data-tone=ok] {\n  background: color-mix(in srgb, var(--success) 13%, transparent);\n  color: var(--pt-success-text);\n}\n.pt-badge[data-tone=muted] {\n  background: var(--secondary);\n  color: var(--muted-foreground);\n}\n\n/* Custom CSS Editor */\n.pt-setting[data-setting=customCssEnabled] { align-items: stretch; }\n.pt-setting[data-setting=customCssEnabled] .pt-setting-main { align-items: center; }\n.pt-setting[data-setting=customCssEnabled] .pt-setting-control { max-width: none; }\n.pt-css-actions,\n.pt-css-bar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n.pt-css-path {\n  flex: 1 1 200px;\n  max-width: 100%;\n  overflow: hidden;\n  padding: 4px 10px;\n  border: 1px solid var(--border);\n  border-radius: 9999px;\n  corner-shape: round;\n  background: var(--card);\n  color: var(--muted-foreground);\n  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);\n  font-size: 11.5px;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.pt-css-editor {\n  width: 100%;\n  min-height: 148px;\n  max-height: 360px;\n  resize: vertical;\n  padding: 11px 13px;\n  border: 1px solid var(--border);\n  border-radius: 10px;\n  background: var(--card);\n  color: var(--foreground);\n  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace) !important;\n  font-size: 12px;\n  line-height: 1.55;\n  tab-size: 2;\n  outline: 0;\n  transition: border-color 120ms ease, box-shadow 120ms ease;\n}\n.pt-css-editor:focus {\n  border-color: var(--primary);\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 16%, transparent);\n}\n.pt-css-btns { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }\n.pt-css-hint { color: var(--pt-success-text); font-size: 12px; line-height: 1.5; }\n.pt-proxy-cand-tag {\n  padding: 1px 8px;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: var(--secondary);\n  color: var(--muted-foreground);\n  font-size: 11px;\n  line-height: 18px;\n  font-variant-numeric: tabular-nums;\n}\n\n/* Nested setting rows & AGY Bubble Color Panel */\n.pt-nested {\n  display: flex;\n  flex-direction: column;\n  margin: 0 -20px;\n  padding: 2px 20px 6px;\n  border-top: 1px solid var(--border-subtle);\n  background: color-mix(in srgb, var(--secondary) 32%, var(--card));\n}\n.pt-subrow {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  min-height: 50px;\n  padding: 8px 0;\n}\n.pt-subrow + .pt-subrow { border-top: 1px solid var(--border-subtle); }\n.pt-bubble-meta {\n  display: flex;\n  flex: 1 1 auto;\n  flex-direction: column;\n  gap: 3px;\n  min-width: 0;\n}\n.pt-bubble-title {\n  color: var(--foreground);\n  font-size: 13px;\n  font-weight: var(--agy-fw-medium, 500);\n  line-height: 1.45;\n}\n.pt-bubble-panel {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  margin: 0 -20px;\n  padding: 13px 20px 15px;\n  border-top: 1px solid var(--border-subtle);\n  background: color-mix(in srgb, var(--secondary) 28%, var(--card));\n}\n.pt-bubble-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px 14px;\n  flex-wrap: wrap;\n}\n.pt-bubble-controls {\n  display: inline-flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 6px;\n  flex-wrap: wrap;\n  margin-inline-start: auto;\n}\n.pt-bubble-divider { width: 1px; height: 16px; flex: none; background: var(--border); }\n.pt-bubble-pill {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  gap: 5.5px;\n  height: 26px;\n  padding: 0 9px;\n  border: 1px solid var(--border);\n  border-radius: 9999px;\n  corner-shape: round;\n  background: var(--card);\n  color: var(--secondary-foreground);\n  font-size: 12px;\n  line-height: 1;\n  white-space: nowrap;\n  cursor: pointer;\n  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease, box-shadow 120ms ease;\n}\n.pt-bubble-pill:hover { background: var(--secondary); color: var(--foreground); }\n.pt-bubble-pill[aria-pressed=true] {\n  border-color: color-mix(in srgb, var(--primary) 68%, var(--border));\n  background: color-mix(in srgb, var(--primary) 12%, var(--card));\n  color: var(--foreground);\n  box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 16%, transparent);\n}\n.pt-color-pop {\n  position: fixed;\n  z-index: 10012;\n  display: flex;\n  flex-direction: column;\n  gap: 11px;\n  padding: 12px;\n  border-radius: 12px;\n  animation: pt-menu-in 130ms cubic-bezier(.22, 1, .36, 1);\n  transform-origin: top right;\n}\n.pt-color-pop[data-placement=top] {\n  animation-name: pt-menu-in-up;\n  transform-origin: bottom right;\n}\n.pt-color-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n}\n.pt-color-title {\n  font-size: 12.5px;\n  font-weight: var(--agy-fw-medium, 500);\n  color: var(--foreground);\n}\n.pt-color-badge {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  height: 20px;\n  padding: 0 8px;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: var(--secondary);\n  color: var(--secondary-foreground);\n  font-size: 11px;\n  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;\n  font-variant-numeric: tabular-nums;\n}\n.pt-color-grid {\n  display: grid;\n  grid-template-columns: repeat(6, 1fr);\n  gap: 8px;\n  justify-items: center;\n}\n.pt-color-chip {\n  position: relative;\n  width: 24px;\n  height: 24px;\n  padding: 0 !important;\n  border: 1px solid color-mix(in srgb, var(--foreground) 18%, transparent) !important;\n  border-radius: 9999px !important;\n  corner-shape: round !important;\n  background: var(--pt-swatch) !important;\n  cursor: pointer;\n  transition: transform 120ms ease, box-shadow 120ms ease;\n}\n.pt-color-chip:hover { transform: scale(1.1); }\n.pt-color-chip[aria-pressed=true] {\n  box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--primary);\n}\n.pt-color-sliders {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n.pt-color-slider-row {\n  display: grid;\n  grid-template-columns: 32px minmax(0, 1fr);\n  align-items: center;\n  gap: 8px;\n  font-size: 11.5px;\n  color: var(--muted-foreground);\n}\n.pt-color-hue {\n  background: linear-gradient(to right, #ef4444 0%, #eab308 17%, #22c55e 33%, #06b6d4 50%, #3b82f6 67%, #a855f7 83%, #ef4444 100%) !important;\n}\n.pt-color-hex-row {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n.pt-color-hex-label {\n  font-size: 11px;\n  font-weight: var(--agy-fw-medium, 500);\n  color: var(--muted-foreground);\n  letter-spacing: .04em;\n}\n.pt-color-hex-input {\n  flex: 1;\n  min-width: 0;\n  height: 28px;\n  padding: 0 10px;\n  border: 1px solid var(--border);\n  border-radius: 8px;\n  background: var(--secondary);\n  color: var(--foreground);\n  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;\n  font-size: 12px;\n  outline: none;\n  transition: border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;\n}\n.pt-color-hex-input:focus {\n  border-color: var(--primary);\n  background: var(--card);\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 16%, transparent);\n}\n.pt-color-hex-input[aria-invalid=true] {\n  border-color: var(--error);\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--error) 16%, transparent);\n}\n.pt-color-hex-error {\n  font-size: 11.5px;\n  color: var(--pt-error-text);\n  line-height: 1.35;\n}\n.pt-bubble-dot {\n  width: 10px;\n  height: 10px;\n  flex: none;\n  border-radius: 9999px;\n  corner-shape: round;\n  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 18%, transparent);\n}\n.pt-bubble-swatches { display: inline-flex; align-items: center; gap: 7px; height: 26px; }\n.pt-bubble-swatch {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 20px;\n  height: 20px;\n  padding: 0 !important;\n  border: 1px solid color-mix(in srgb, var(--foreground) 18%, transparent) !important;\n  border-radius: 9999px !important;\n  corner-shape: round !important;\n  background: var(--pt-swatch) !important;\n  color: #ffffff;\n  transition: box-shadow 120ms ease, transform 120ms ease;\n}\n.pt-bubble-swatch:hover { transform: scale(1.1); }\n.pt-bubble-swatch[aria-pressed=true] {\n  box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--primary);\n}\n.pt-bubble-strength-row {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding-top: 2px;\n}\n.pt-bubble-strength-label {\n  color: var(--foreground);\n  font-size: 13px;\n  white-space: nowrap;\n  flex: none;\n}\n.pt-bubble-range {\n  flex: 1;\n  min-width: 120px;\n  height: 6px;\n  appearance: none;\n  -webkit-appearance: none;\n  border-radius: 9999px;\n  corner-shape: round;\n  outline: none;\n  cursor: pointer;\n  background: var(--secondary);\n}\n.pt-bubble-range::-webkit-slider-thumb {\n  -webkit-appearance: none;\n  appearance: none;\n  width: 15px;\n  height: 15px;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: var(--background);\n  border: 2px solid var(--primary);\n  box-shadow: 0 1px 3px rgba(0, 0, 0, .2);\n  cursor: pointer;\n  transition: transform 120ms ease;\n}\n.pt-bubble-range::-webkit-slider-thumb:hover { transform: scale(1.12); }\n.pt-bubble-strength-val {\n  min-width: 56px;\n  text-align: right;\n  font-size: 12px;\n  font-variant-numeric: tabular-nums;\n  color: var(--foreground);\n}\n.pt-bubble-stage {\n  position: relative;\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 12px;\n  padding: 14px 16px;\n  border: 1px solid var(--border);\n  border-radius: 12px;\n  background: var(--card);\n}\n.pt-bubble-stage-tag {\n  margin-right: auto;\n  padding: 2px 8px;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: var(--secondary);\n  color: var(--muted-foreground);\n  font-size: 11px;\n  font-weight: var(--agy-fw-medium, 500);\n  white-space: nowrap;\n}\n.pt-bubble-preview {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  max-width: 100%;\n  padding: 7px 14px;\n  border: 1px solid color-mix(in srgb, var(--pt-preview-tint) var(--pt-preview-border), var(--border));\n  border-radius: 18px;\n  background: color-mix(in srgb, var(--pt-preview-tint) var(--pt-preview-bg), var(--card));\n  color: var(--foreground);\n  font-size: 13px;\n  line-height: 1.4;\n}\n\n/* Font picker & modal dialogs */\n.pt-font-control {\n  position: relative;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  min-width: 0;\n}\n.pt-font-control > .pt-field:first-child {\n  max-width: 168px;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.pt-font-control > .pt-field:last-child { min-width: 96px; }\n\n.pt-popover-card {\n  border: 1px solid var(--border);\n  border-radius: 12px;\n  background: var(--card);\n  color: var(--foreground);\n  box-shadow: 0 12px 32px rgba(0, 0, 0, .12), 0 2px 8px rgba(0, 0, 0, .06);\n}\nbody[data-ds-dark-theme] .pt-popover-card {\n  box-shadow: 0 18px 44px rgba(0, 0, 0, .5), 0 4px 12px rgba(0, 0, 0, .28);\n}\n.pt-font-popup {\n  position: fixed;\n  z-index: 10010;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  width: 340px;\n  max-width: calc(100vw - 16px);\n  max-height: min(400px, calc(100vh - 24px));\n  padding: 12px;\n  animation: pt-menu-in 130ms cubic-bezier(.22, 1, .36, 1);\n  transform-origin: top right;\n}\n.pt-font-popup[data-placement=top] {\n  animation-name: pt-menu-in-up;\n  transform-origin: bottom right;\n}\n.pt-font-search {\n  width: 100%;\n  height: 32px;\n  min-height: 32px;\n}\n.pt-font-options {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  max-height: 240px;\n  min-height: 40px;\n  overflow-y: auto;\n  margin-top: 2px;\n}\n.pt-font-option-main {\n  display: inline-flex;\n  align-items: baseline;\n  gap: 8px;\n  min-width: 0;\n  overflow: hidden;\n}\n.pt-font-option-main > span:first-child {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.pt-font-alias {\n  color: var(--muted-foreground);\n  font-size: 11.5px;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.pt-font-option {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  flex: none;\n  width: 100%;\n  padding: 7px 10px;\n  border: 0 !important;\n  border-radius: 8px !important;\n  background: transparent !important;\n  color: var(--foreground);\n  font-size: 13px;\n  text-align: left;\n  cursor: pointer;\n  transition: background-color 100ms ease, color 100ms ease;\n}\n.pt-font-option:hover,\n.pt-font-option:focus-visible {\n  background: var(--secondary) !important;\n}\n.pt-font-option[aria-selected=true] {\n  background: color-mix(in srgb, var(--primary) 10%, transparent) !important;\n  color: var(--primary);\n  font-weight: var(--agy-fw-medium, 500);\n}\n\n.pt-error {\n  margin: 0 auto 12px;\n  padding: 9px 12px;\n  border: 1px solid color-mix(in srgb, var(--error) 30%, var(--border));\n  border-radius: 8px;\n  background: color-mix(in srgb, var(--error) 8%, var(--card));\n  color: var(--pt-error-text);\n  font-size: 12px;\n}\n.pt-empty {\n  padding: 28px 18px;\n  text-align: center;\n  color: var(--muted-foreground);\n  font-size: 13px;\n}\n.pt-footer {\n  display: flex;\n  flex: none;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 12px;\n  padding: 2px 0 4px;\n}\n@keyframes pt-modal-in {\n  from { opacity: 0; transform: scale(.97); }\n  to { opacity: 1; transform: scale(1); }\n}\n.pt-modal-backdrop {\n  position: fixed;\n  z-index: 10020;\n  inset: 0;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 16px;\n  background: rgba(15, 23, 42, .42);\n  backdrop-filter: blur(4px);\n}\n.pt-modal-card {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  width: min(420px, 100%);\n  padding: 20px;\n  border: 1px solid var(--border);\n  border-radius: 14px;\n  background: var(--card);\n  color: var(--foreground);\n  box-shadow: 0 18px 44px rgba(15, 23, 42, .22), 0 4px 12px rgba(15, 23, 42, .08);\n  animation: pt-modal-in 150ms cubic-bezier(.22, 1, .36, 1);\n}\n.pt-modal-head {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\n.pt-modal-icon { width: 30px; height: 30px; }\n.pt-modal-card h2 { margin: 0; font-size: 15.5px; font-weight: var(--agy-fw-semibold, 600); }\n.pt-modal-card p { margin: 0; line-height: 1.55; }\n.pt-modal-actions {\n  display: flex;\n  justify-content: flex-end;\n  gap: 8px;\n  margin-top: 4px;\n}\n\n/* Header icon button & Sidebar Running Monitor */\n.pt-icon-button {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 28px;\n  height: 28px;\n  padding: 0;\n  border: 0;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n.pt-icon-button:hover,\n.pt-icon-button[aria-expanded=true] {\n  background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, .06));\n  color: var(--dsw-alias-label-primary);\n}\n.pt-icon-button svg { width: 16px; height: 16px; }\n\n.pt-monitor {\n  margin: 4px 8px 10px;\n  padding: 8px;\n  border-radius: 12px;\n  border: 1px solid var(--border);\n  background: linear-gradient(160deg, color-mix(in srgb, var(--primary) 4%, var(--card)), var(--card) 70%);\n  font-size: 12px;\n}\n.pt-monitor-heading {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 1px 6px 7px;\n  color: var(--muted-foreground);\n  font-size: 11px;\n  font-weight: var(--agy-fw-semibold, 600);\n  letter-spacing: .01em;\n}\n.pt-monitor-heading span {\n  padding: 1px 7px;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: color-mix(in srgb, var(--primary) 12%, transparent);\n  color: var(--primary);\n  font-size: 10.5px;\n  font-weight: var(--agy-fw-medium, 500);\n  font-variant-numeric: tabular-nums;\n}\n.pt-monitor-row { display: flex; align-items: center; gap: 3px; }\n.pt-monitor-row button {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n  padding: 6px 8px;\n  border: 0;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--foreground);\n  font: inherit;\n  text-align: left;\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n.pt-monitor-row button:first-child { flex: 1; }\n.pt-monitor-row button:hover { background: var(--secondary); }\n.pt-monitor-dismiss {\n  flex: none;\n  width: 24px;\n  height: 24px;\n  justify-content: center;\n  padding: 0 !important;\n  border-radius: 9999px !important;\n  corner-shape: round !important;\n  color: var(--muted-foreground) !important;\n}\n.pt-monitor-dismiss:hover { color: var(--foreground) !important; }\n.pt-monitor-row small {\n  padding: 1.5px 7px;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: var(--secondary);\n  color: var(--muted-foreground);\n  font-size: 10px;\n  font-weight: var(--agy-fw-medium, 500);\n  white-space: nowrap;\n}\n.pt-monitor-row small[data-tone=running] {\n  background: color-mix(in srgb, var(--primary) 12%, transparent);\n  color: var(--primary);\n}\n.pt-monitor-row small[data-tone=warn] {\n  background: color-mix(in srgb, var(--warning) 15%, transparent);\n  color: var(--warning);\n}\n.pt-monitor-row small[data-tone=ok] {\n  background: color-mix(in srgb, var(--success) 13%, transparent);\n  color: var(--pt-success-text);\n}\n.pt-monitor-row i {\n  width: 6px;\n  height: 6px;\n  flex-shrink: 0;\n  border-radius: 50%;\n  corner-shape: round;\n  background: var(--success);\n}\n.pt-monitor-row i[data-active=true] {\n  background: var(--primary);\n  animation: pt-pulse 1.8s ease-in-out infinite;\n}\n.pt-monitor-row i[data-pending=true] {\n  background: var(--warning);\n  animation: none;\n}\n.pt-ellipsis { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.pt-monitor-host:empty { display: none; }\n\n/* AGY Composer Inline Context & Speed Pills + Pure White Popovers */\n[data-phase=hero] .pt-composer-stats { display: none !important; }\n.pt-composer-stats {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n  flex: none;\n  min-width: 0;\n}\n.pt-composer-trigger {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 5px;\n  height: 28px;\n  padding: 0 9px;\n  border: 0;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: transparent;\n  color: var(--secondary-foreground);\n  font: inherit;\n  font-size: 12.5px;\n  font-weight: var(--agy-fw-medium, 500);\n  line-height: 1;\n  font-variant-numeric: tabular-nums;\n  white-space: nowrap;\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n.pt-composer-trigger-icon {\n  width: 28px;\n  min-width: 28px;\n  padding: 0;\n  gap: 0;\n  border-radius: 8px;\n}\n.pt-composer-trigger:hover,\n.pt-composer-trigger[data-open=true] {\n  background: var(--secondary);\n}\n.pt-composer-stats[data-tone=muted] .pt-composer-trigger:hover,\n.pt-composer-stats[data-tone=muted] .pt-composer-trigger[data-open=true] {\n  color: var(--foreground);\n}\n.pt-composer-stats[data-compact=true] .pt-composer-trigger {\n  width: 28px;\n  min-width: 28px;\n  padding: 0;\n  gap: 0;\n}\n.pt-composer-label {\n  font-size: 13px;\n  line-height: 1;\n  font-variant-numeric: tabular-nums;\n}\n.pt-ring-svg { display: block; flex: none; transform: rotate(-90deg); }\n.pt-dial-svg { display: block; flex: none; }\n\n@keyframes pt-popover-in {\n  from { opacity: .68; transform: translateY(3px) scale(.985); }\n  to { opacity: 1; transform: translateY(0) scale(1); }\n}\n.pt-composer-popover {\n  position: fixed;\n  z-index: 1200;\n  max-width: calc(100vw - 24px);\n  max-height: min(80vh, 560px);\n  overflow-y: auto;\n  padding: 14px 16px;\n  border-radius: 14px;\n  background: var(--card);\n  font-size: 12px;\n  line-height: 1.45;\n  animation: pt-popover-in 110ms cubic-bezier(.22, 1, .36, 1);\n}\n.pt-pop-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  margin-bottom: 10px;\n}\n.pt-pop-title-group {\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n}\n.pt-pop-icon {\n  display: grid;\n  place-items: center;\n  flex: none;\n  width: 22px;\n  height: 22px;\n  border-radius: 6px;\n  background: color-mix(in srgb, var(--primary) 11%, var(--card));\n  color: var(--primary);\n}\n.pt-pop-title {\n  font-size: 13px;\n  font-weight: var(--agy-fw-semibold, 600);\n  color: var(--foreground);\n}\n.pt-pop-kpi-strip {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 8px;\n  margin-bottom: 8px;\n}\n.pt-pop-kpi {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  padding: 8px 10px;\n  border: 1px solid var(--border-subtle);\n  border-radius: 10px;\n  background: color-mix(in srgb, var(--secondary) 45%, var(--card));\n  font-variant-numeric: tabular-nums;\n}\n.pt-pop-kpi:first-child {\n  background: linear-gradient(155deg, color-mix(in srgb, var(--primary) 6%, var(--card)), var(--card) 72%);\n}\n.pt-pop-kpi span { font-size: 11px; color: var(--muted-foreground); }\n.pt-pop-kpi strong { font-size: 14px; font-weight: var(--agy-fw-semibold, 600); color: var(--foreground); }\n.pt-pop-kicker {\n  font-size: 11.5px;\n  font-weight: var(--agy-fw-semibold, 600);\n  color: var(--muted-foreground);\n  margin-bottom: 6px;\n}\n.pt-pop-sep {\n  height: 1px;\n  margin: 8px 0;\n  background: var(--border);\n}\n\n/* Context breakdown card */\n.pt-ctx-body { display: flex; flex-direction: column; }\n.pt-ctx-headline {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  gap: 12px;\n  margin-bottom: 8px;\n  font-variant-numeric: tabular-nums;\n}\n.pt-ctx-used { font-size: 14.5px; font-weight: var(--agy-fw-semibold, 600); color: var(--foreground); }\n.pt-ctx-cap { font-size: 12px; color: var(--muted-foreground); white-space: nowrap; }\n.pt-ctx-bar {\n  display: flex;\n  height: 6px;\n  gap: 1px;\n  border-radius: 9999px;\n  corner-shape: round;\n  overflow: hidden;\n  background: var(--secondary);\n  margin-bottom: 8px;\n}\n.pt-ctx-seg {\n  height: 100%;\n  transition: opacity 140ms ease, filter 140ms ease;\n  cursor: pointer;\n}\n.pt-ctx-seg[data-active=true] { filter: brightness(1.1); }\n.pt-ctx-seg[data-dimmed=true] { opacity: .32; }\n.pt-ctx-rows { display: flex; flex-direction: column; gap: 1px; }\n.pt-ctx-row {\n  display: flex;\n  align-items: center;\n  gap: 9px;\n  padding: 4px 6px;\n  margin-inline: -6px;\n  border-radius: 6px;\n  font-size: 12px;\n  font-variant-numeric: tabular-nums;\n  transition: background-color 120ms ease, opacity 140ms ease;\n}\n.pt-ctx-row:hover,\n.pt-ctx-row[data-active=true] {\n  background: var(--secondary);\n}\n.pt-ctx-row[data-dimmed=true] { opacity: .45; }\n.pt-ctx-swatch {\n  width: 9px;\n  height: 9px;\n  flex: none;\n  border-radius: 2.5px;\n}\n.pt-ctx-dot {\n  width: 7px;\n  height: 7px;\n  flex: none;\n  border-radius: 9999px;\n  corner-shape: round;\n}\n.pt-ctx-label {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  color: var(--secondary-foreground);\n}\n.pt-ctx-tok { color: var(--muted-foreground); text-align: right; white-space: nowrap; }\n.pt-ctx-pct { min-width: 3.4em; color: var(--foreground); font-weight: var(--agy-fw-medium, 500); text-align: right; white-space: nowrap; }\n.pt-ctx-cache {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  margin-top: 8px;\n  padding-top: 10px;\n  border-top: 1px solid var(--border);\n}\n.pt-cache-bar {\n  display: flex;\n  height: 5px;\n  gap: 2px;\n  border-radius: 9999px;\n  corner-shape: round;\n  overflow: hidden;\n  background: var(--secondary);\n  margin-bottom: 6px;\n}\n.pt-cache-bar > span { height: 100%; transition: width 220ms ease; }\n.pt-ctx-subagents {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  margin-top: 8px;\n  padding-top: 10px;\n  border-top: 1px solid var(--border);\n}\n.pt-subagent-line {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  font-size: 12px;\n  font-variant-numeric: tabular-nums;\n}\n.pt-subagent-dot {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  corner-shape: round;\n  flex: none;\n  background: var(--success);\n}\n.pt-subagent-dot[data-running=true] { background: var(--primary); }\n.pt-subagent-meta { color: var(--muted-foreground); font-size: 11px; white-space: nowrap; }\n\n/* Session Stats card */\n.pt-stats-body { display: flex; flex-direction: column; }\n.pt-stat-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 4px 2px;\n  font-size: 12px;\n  font-variant-numeric: tabular-nums;\n}\n.pt-stat-label { color: var(--muted-foreground); white-space: nowrap; }\n.pt-stat-val { color: var(--foreground); font-weight: var(--agy-fw-medium, 500); text-align: right; white-space: nowrap; }\n\n.pt-spark-card {\n  display: flex;\n  flex-direction: column;\n  gap: 5px;\n  margin: 6px 0;\n  padding: 9px 11px 8px;\n  border: 1px solid var(--border);\n  border-radius: 10px;\n  background: color-mix(in srgb, var(--secondary) 55%, var(--card));\n}\n.pt-spark-head {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  gap: 8px;\n  min-height: 15px;\n  font-size: 11px;\n  line-height: 1.35;\n  font-variant-numeric: tabular-nums;\n}\n.pt-spark-val { color: var(--primary); font-weight: var(--agy-fw-semibold, 600); white-space: nowrap; }\n.pt-spark-meta { color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.pt-spark-svg { width: 100%; height: 44px; display: block; overflow: visible; cursor: crosshair; }\n.pt-spark-detail {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding-top: 4px;\n  border-top: 1px solid var(--border);\n  font-size: 10.5px;\n  color: var(--muted-foreground);\n  font-variant-numeric: tabular-nums;\n}\n\n.pt-stats-more-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  width: 100%;\n  padding: 5px 2px;\n  border: 0;\n  border-radius: 6px;\n  background: transparent;\n  color: var(--muted-foreground);\n  font: inherit;\n  font-size: 12px;\n  text-align: left;\n  cursor: pointer;\n}\n.pt-stats-more-btn:hover { color: var(--foreground); }\n.pt-ctx-chevron {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  transition: transform 140ms ease;\n}\n.pt-ctx-chevron[data-open=true] { transform: rotate(90deg); }\n.pt-stats-more-list { display: flex; flex-direction: column; padding-left: 8px; }\n\n/* AGY Right Sidebar Overview — Unified Card System */\n.pt-side-overview {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  height: 100%;\n  overflow: auto;\n  padding: 14px 12px 18px;\n  background: var(--background);\n  color: var(--foreground);\n}\n.pt-ov-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding: 0 2px;\n}\n.pt-ov-title-group {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  min-width: 0;\n}\n.pt-ov-icon {\n  display: grid;\n  place-items: center;\n  flex: none;\n  width: 26px;\n  height: 26px;\n  border-radius: 7px;\n  background: color-mix(in srgb, var(--primary) 12%, var(--card));\n  color: var(--primary);\n}\n.pt-side-overview h2 {\n  margin: 0;\n  font-family: inherit;\n  font-size: 14.5px;\n  font-weight: var(--agy-fw-semibold, 600);\n  letter-spacing: -.015em;\n}\n.pt-ov-card {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  padding: 12px 13px;\n}\n.pt-ov-card-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n}\n.pt-ov-sec-title {\n  font-size: 12.5px;\n  font-weight: var(--agy-fw-semibold, 600);\n  color: var(--foreground);\n}\n.pt-ov-kpi-grid {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 8px;\n}\n.pt-ov-kpi {\n  display: flex;\n  flex-direction: column;\n  gap: 3px;\n  padding: 9px 10px;\n  border: 1px solid var(--border-subtle);\n  border-radius: 10px;\n  background: color-mix(in srgb, var(--secondary) 46%, var(--card));\n  font-variant-numeric: tabular-nums;\n}\n.pt-ov-kpi-accent {\n  background: linear-gradient(155deg, color-mix(in srgb, var(--primary) 7%, var(--card)), var(--card) 72%);\n  border-color: color-mix(in srgb, var(--primary) 18%, var(--border-subtle));\n}\n.pt-ov-kpi span { font-size: 11px; color: var(--muted-foreground); }\n.pt-ov-kpi strong { font-size: 14.5px; font-weight: var(--agy-fw-semibold, 600); color: var(--foreground); letter-spacing: -.01em; }\n.pt-ov-ctx-strip {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  padding: 9px 10px;\n  border: 1px solid var(--border-subtle);\n  border-radius: 10px;\n  background: color-mix(in srgb, var(--secondary) 32%, var(--card));\n}\n.pt-ov-ctx-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  font-size: 11.5px;\n  color: var(--muted-foreground);\n  font-variant-numeric: tabular-nums;\n}\n.pt-ov-ctx-label {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  color: var(--foreground);\n  font-weight: var(--agy-fw-medium, 500);\n}\n.pt-ov-ctx-track {\n  height: 6px;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: color-mix(in srgb, var(--secondary) 92%, var(--border));\n  overflow: hidden;\n}\n.pt-ov-ctx-fill {\n  height: 100%;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: var(--primary);\n  transition: width 240ms cubic-bezier(.22, 1, .36, 1);\n}\n.pt-ov-ctx-fill[data-tone=warn] { background: var(--warning); }\n.pt-ov-ctx-fill[data-tone=error] { background: var(--error); }\n.pt-ov-time-bar {\n  display: flex;\n  height: 6px;\n  gap: 2px;\n  border-radius: 9999px;\n  corner-shape: round;\n  overflow: hidden;\n  background: var(--secondary);\n}\n.pt-ov-time-bar > span { height: 100%; border-radius: 9999px; corner-shape: round; transition: width 240ms ease; }\n.pt-ov-rows { display: flex; flex-direction: column; gap: 2px; }\n.pt-stat-label-dot {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n}\n.pt-stat-label-dot i {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  corner-shape: round;\n  flex: none;\n}\n.pt-ov-sublist {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  margin: 0 -4px;\n}\n\n/* AGY 20-dot Capsule Task Progress Bar */\n.pt-progress {\n  width: 100%;\n  padding: 11px 13px;\n  border: 1px solid var(--border);\n  border-radius: 12px;\n  background: var(--card);\n  color: var(--foreground);\n  font-size: 12.5px;\n}\n.pt-side-overview .pt-progress {\n  padding: 0;\n  border: 0;\n  border-radius: 0;\n  background: transparent;\n}\n.pt-progress-head {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  width: 100%;\n  padding: 0;\n  border: 0;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  text-align: left;\n  cursor: pointer;\n}\n.pt-progress-title {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-weight: var(--agy-fw-medium, 500);\n}\n.pt-progress-badge {\n  display: inline-flex;\n  align-items: center;\n  height: 19px;\n  padding: 0 7px;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: color-mix(in srgb, var(--primary) 12%, transparent);\n  color: var(--primary);\n  font-size: 10.5px;\n  font-weight: var(--agy-fw-medium, 500);\n  font-variant-numeric: tabular-nums;\n}\n.pt-progress-pct {\n  flex: none;\n  font-size: 11.5px;\n  font-variant-numeric: tabular-nums;\n  color: var(--muted-foreground);\n}\n.pt-dot-progress {\n  position: relative;\n  width: 100%;\n  height: 14px;\n  margin-top: 8px;\n  border: 1px solid color-mix(in srgb, var(--border) 90%, transparent);\n  border-radius: 9999px;\n  corner-shape: round;\n  background: color-mix(in srgb, var(--secondary) 75%, var(--card));\n  overflow: hidden;\n}\n.pt-dot-progress-fill {\n  position: absolute;\n  inset: 0 auto 0 0;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: color-mix(in srgb, var(--primary) 18%, transparent);\n  transition: width 260ms cubic-bezier(.22, 1, .36, 1);\n}\n.pt-dot-progress-fill[data-full=true] {\n  background: color-mix(in srgb, var(--success) 18%, transparent);\n}\n.pt-dot-progress-edge {\n  position: absolute;\n  right: 1px;\n  top: 50%;\n  transform: translateY(-50%);\n  width: 2px;\n  height: 60%;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: var(--primary);\n}\n.pt-dot-progress-dots {\n  position: relative;\n  z-index: 2;\n  display: grid;\n  grid-template-columns: repeat(20, 1fr);\n  align-items: center;\n  justify-items: center;\n  width: 100%;\n  height: 100%;\n  pointer-events: none;\n}\n.pt-dot-progress-pip {\n  width: 2.5px;\n  height: 2.5px;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: color-mix(in srgb, var(--foreground) 20%, transparent);\n}\n.pt-dot-progress-pip[data-filled=true] {\n  background: var(--primary);\n}\n.pt-progress-steps {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  margin: 8px 0 0;\n  padding: 0;\n  list-style: none;\n}\n.pt-progress-steps li {\n  display: flex;\n  align-items: baseline;\n  gap: 7px;\n  padding: 4px 7px;\n  border-radius: 6px;\n  font-size: 12px;\n  line-height: 1.45;\n  color: var(--secondary-foreground);\n}\n.pt-progress-steps li[data-status=completed] { color: var(--muted-foreground); }\n.pt-progress-steps li[data-status=in_progress] {\n  background: var(--secondary);\n  color: var(--foreground);\n  font-weight: var(--agy-fw-medium, 500);\n}\n.pt-progress-steps li[data-status=in_progress] .pt-step-mark { color: var(--primary); }\n.pt-progress-steps li[data-status=completed] .pt-step-mark { color: var(--success); }\n.pt-step-mark {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  flex: none;\n  width: 14px;\n  height: 14px;\n  margin-top: 2px;\n}\n\n/* Project-styled Tooltip (hover + keyboard focus-visible) */\n[data-pt-tooltip] {\n  position: relative;\n}\n[data-pt-tooltip]::after {\n  content: attr(data-pt-tooltip);\n  position: absolute;\n  left: 50%;\n  bottom: calc(100% + 7px);\n  transform: translate(-50%, 3px);\n  padding: 4px 8px;\n  border-radius: 7px;\n  background: #181a1f;\n  color: #f8fafc;\n  border: 1px solid rgba(255, 255, 255, .1);\n  font-size: 11.5px;\n  font-weight: var(--agy-fw-medium, 500);\n  line-height: 1.3;\n  white-space: nowrap;\n  pointer-events: none;\n  opacity: 0;\n  z-index: 10040;\n  box-shadow: 0 6px 18px rgba(15, 23, 42, .18);\n  transition: opacity 110ms ease, transform 110ms ease;\n}\nbody[data-ds-dark-theme] [data-pt-tooltip]::after {\n  background: #2b2f38;\n  color: #f8fafc;\n  border-color: rgba(255, 255, 255, .14);\n}\n[data-pt-tooltip-pos=bottom]::after {\n  bottom: auto;\n  top: calc(100% + 7px);\n  transform: translate(-50%, -3px);\n}\n[data-pt-tooltip]:hover::after,\n[data-pt-tooltip]:focus-visible::after {\n  opacity: 1;\n  transform: translate(-50%, 0);\n}\n\n/* Per-turn footer */\n.pt-turn-meta {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 10px;\n  padding: 5px 0;\n  color: var(--muted-foreground);\n  font-size: 11.5px;\n  font-variant-numeric: tabular-nums;\n}\n.pt-turn-time {\n  padding: 2px 8px;\n  margin-left: -8px;\n  border: 0;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n.pt-turn-time:hover,\n.pt-turn-time[aria-expanded=true] {\n  background: var(--secondary);\n  color: var(--foreground);\n}\n.pt-tool-details {\n  display: grid;\n  flex-basis: 100%;\n  gap: 0;\n  margin: 4px 0 0;\n  padding: 4px 10px;\n  border: 1px solid var(--border);\n  border-radius: 10px;\n  background: var(--card);\n  list-style: none;\n}\n.pt-tool-details li {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 5px 0;\n  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);\n  font-size: 11px;\n  color: var(--secondary-foreground);\n}\n.pt-tool-details li + li { border-top: 1px solid var(--border-subtle); }\n.pt-tool-details li > span:last-child {\n  padding: 1px 6px;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: var(--secondary);\n  color: var(--muted-foreground);\n}\n.pt-branch button { border: 0; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 11px; cursor: pointer; }\n.pt-branch [role=alert] { color: var(--error); }\n\n/* AGY Titlebar QuickPopover */\n[data-conversation-header-corner]:has(> .pt-quick-host) {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n}\n.pt-quick-host { display: inline-flex; align-items: center; }\n.pt-qp-pop {\n  position: fixed;\n  z-index: 1200;\n  display: flex;\n  flex-direction: column;\n  width: min(820px, calc(100vw - 24px));\n  height: clamp(440px, 76vh, 680px);\n  max-height: calc(100vh - 80px);\n  padding: 0;\n  overflow: hidden;\n  animation: pt-popover-in 150ms cubic-bezier(.22, 1, .36, 1);\n}\n.pt-qp {\n  display: flex;\n  flex-direction: column;\n  flex: 1;\n  min-width: 0;\n  min-height: 0;\n  width: 100%;\n  height: 100%;\n  container: agy-qp / inline-size;\n  color: var(--foreground);\n  font-size: 13px;\n}\n.pt-qp-head {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px 10px;\n  padding: 10px 14px;\n  border-bottom: 1px solid var(--border);\n  background: color-mix(in srgb, var(--secondary) 24%, var(--card));\n  flex: none;\n  min-width: 0;\n}\n.pt-qp-brand {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  flex: none;\n}\n.pt-qp-icon {\n  display: grid;\n  place-items: center;\n  width: 24px;\n  height: 24px;\n  border-radius: 7px;\n  background: color-mix(in srgb, var(--primary) 12%, var(--card));\n  color: var(--primary);\n}\n.pt-qp-title {\n  font-size: 14px;\n  font-weight: var(--agy-fw-semibold, 600);\n  line-height: 1.3;\n  letter-spacing: -.01em;\n  white-space: nowrap;\n}\n.pt-qp-tabs {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n  padding: 2px;\n  border: 1px solid var(--border);\n  border-radius: 9999px;\n  corner-shape: round;\n  background: color-mix(in srgb, var(--secondary) 48%, var(--card));\n  max-width: 100%;\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n.pt-qp-tabs::-webkit-scrollbar { display: none; }\n.pt-qp-tab {\n  border: 0 !important;\n  border-radius: 9999px !important;\n  corner-shape: round !important;\n  background: transparent !important;\n  color: var(--muted-foreground);\n  font: inherit;\n  font-size: 12px;\n  font-weight: var(--agy-fw-medium, 500);\n  line-height: 1;\n  padding: 6px 12px;\n  cursor: pointer;\n  white-space: nowrap;\n  transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease;\n}\n.pt-qp-tab:hover:not([aria-current=page]) { color: var(--foreground); }\n.pt-qp-tab[aria-current=page] {\n  background: var(--card) !important;\n  color: var(--foreground);\n  box-shadow: 0 1px 2.5px rgba(15, 23, 42, .09);\n}\nbody[data-ds-dark-theme] .pt-qp-tab[aria-current=page] {\n  background: color-mix(in srgb, var(--foreground) 12%, var(--card)) !important;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, .28);\n}\n.pt-qp-actions {\n  display: inline-flex;\n  align-items: center;\n  gap: 3px;\n  flex: none;\n}\n.pt-qp-open {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 28px;\n  height: 28px;\n  padding: 0;\n  border: 0;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: transparent;\n  color: var(--muted-foreground);\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n.pt-qp-open:hover { background: var(--secondary); color: var(--foreground); }\n.pt-qp-scroll {\n  display: flex;\n  flex-direction: column;\n  flex: 1;\n  min-height: 0;\n  overflow-y: auto;\n  overflow-x: hidden;\n  padding: 14px 16px;\n  gap: 14px;\n  background: var(--card);\n  scrollbar-gutter: stable;\n}\n.pt-qp-scroll-settings {\n  padding: 0;\n  overflow: hidden;\n  scrollbar-gutter: auto;\n}\n\n/* Sidebar project session limit extras */\n[data-pt-hidden] { display: none !important; }\n.pt-project-more,\n.pt-project-extra {\n  display: block;\n  width: 100%;\n  padding: 7px 12px;\n  border: 0;\n  border-radius: 6px;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font: inherit;\n  font-size: 12px;\n  text-align: left;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  overflow: hidden;\n  cursor: pointer;\n}\n.pt-project-extra { color: var(--dsw-alias-label-primary); }\n.pt-project-extra:hover,\n.pt-project-more:hover { background: #8881; }\n\n/* Responsive container queries */\n@container agy-qp (max-width: 640px) {\n  .pt-metrics, .pt-grid2 { grid-template-columns: 1fr; }\n  .pt-settings-search { flex: 1 1 100%; max-width: none; }\n}\n@container pt-page (max-width: 720px) {\n  .pt-header-wrap { padding: 14px 16px 10px; }\n  .pt-content { padding: 6px 16px 20px; }\n  .pt-settings-nav { padding: 2px 16px 10px; }\n  .pt-settings-search { flex: 1 1 100%; max-width: none; }\n  .pt-settings-panel { padding: 0 16px 20px; }\n  .pt-setting { padding-inline: 14px; }\n  .pt-setting-control { max-width: 54%; }\n  .pt-font-control { flex-wrap: wrap; justify-content: flex-end; }\n  .pt-bubble-head { align-items: flex-start; flex-direction: column; }\n  .pt-bubble-head .pt-bubble-meta { flex: 0 0 auto; width: 100%; }\n  .pt-bubble-controls { justify-content: flex-start; margin-inline-start: 0; }\n  .pt-grid2 { grid-template-columns: 1fr; }\n}\n@container pt-page (max-width: 560px) {\n  .pt-metrics { grid-template-columns: 1fr; }\n  .pt-dist-card { grid-template-columns: 1fr; justify-items: center; }\n  .pt-dist-card-legend { width: 100%; }\n}\n@container pt-page (max-width: 520px) {\n  .pt-tabs.pt-settings-tabs {\n    display: grid;\n    grid-template-columns: repeat(3, minmax(0, 1fr));\n    width: 100%;\n    gap: 3px;\n    overflow: visible;\n    border-radius: 12px;\n  }\n  .pt-tabs.pt-settings-tabs .pt-tab {\n    min-width: 0;\n    min-height: 32px;\n    padding: 4px 6px;\n    border-radius: 9px !important;\n    white-space: normal;\n  }\n}\n@container pt-page (max-width: 420px) {\n  .pt-header {\n    grid-template-columns: minmax(0, 1fr);\n    gap: 10px;\n  }\n  .pt-toolbar {\n    justify-content: space-between;\n  }\n  .pt-tabs.pt-settings-tabs .pt-tab {\n    font-size: 12px;\n    padding: 4px;\n  }\n}\n@media (max-width: 640px) {\n  .pt-side-overview:not(.pt-overview-pinned) { display: none; }\n  .pt-monitor { max-height: 140px; overflow: auto; }\n}\n@container (max-width: 520px) {\n  .pt-composer-trigger { width: 28px; min-width: 28px; padding: 0; gap: 0; }\n  .pt-composer-label { display: none; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .pt-view-in,\n  .pt-spin,\n  .pt-composer-popover,\n  .pt-select-menu,\n  .pt-font-popup,\n  .pt-color-pop,\n  .pt-qp-pop,\n  [data-pt-tooltip]::after,\n  .pt-modal-card,\n  .pt-dot-progress-fill,\n  .pt-ctx-seg,\n  .pt-ctx-row,\n  .pt-status-dot,\n  .pt-monitor-row i { animation: none; transition: none; }\n}\n";
+const UI_CSS = "/* Authentic AGY Powertools design system mapped onto DSH light + dark themes. */\n.pt-panel,\n.pt-popover-card,\n.pt-composer-stats,\n.pt-side-overview,\n.pt-progress,\n.pt-modal-backdrop,\n.pt-turn-meta,\n.pt-monitor {\n  --background: var(--dsw-alias-bg-base, #ffffff);\n  --card: #ffffff;\n  --secondary: #f3f4f6;\n  --border: #e5e7eb;\n  --border-subtle: #eef0f3;\n  --foreground: var(--dsw-alias-label-primary, #111827);\n  --secondary-foreground: #4b5563;\n  --muted-foreground: #6b7280;\n  --primary: #2563eb;\n  --switch-off: #d6dae1;\n  --success: #16a34a;\n  --warning: #d97706;\n  --error: #dc2626;\n  --pt-success-text: color-mix(in srgb, var(--success) 78%, var(--foreground));\n  --pt-error-text: color-mix(in srgb, var(--error) 78%, var(--foreground));\n  --pt-page-width: 880px;\n}\n\nbody[data-ds-dark-theme] .pt-panel,\nbody[data-ds-dark-theme] .pt-popover-card,\nbody[data-ds-dark-theme] .pt-composer-stats,\nbody[data-ds-dark-theme] .pt-side-overview,\nbody[data-ds-dark-theme] .pt-progress,\nbody[data-ds-dark-theme] .pt-modal-backdrop,\nbody[data-ds-dark-theme] .pt-turn-meta,\nbody[data-ds-dark-theme] .pt-monitor {\n  --background: var(--dsw-alias-bg-base, #141518);\n  --card: #1c1e23;\n  --secondary: rgba(255, 255, 255, .08);\n  --border: rgba(255, 255, 255, .1);\n  --border-subtle: rgba(255, 255, 255, .07);\n  --foreground: var(--dsw-alias-label-primary, #f3f4f6);\n  --secondary-foreground: #c4cbd6;\n  --muted-foreground: #98a0ae;\n  --primary: #3b82f6;\n  --switch-off: #374151;\n}\n\n.pt-panel,\n.pt-panel *,\n.pt-popover-card,\n.pt-popover-card *,\n.pt-composer-stats,\n.pt-composer-stats *,\n.pt-side-overview,\n.pt-side-overview *,\n.pt-progress,\n.pt-progress *,\n.pt-monitor,\n.pt-monitor * {\n  box-sizing: border-box;\n}\n\n@keyframes pt-view-in {\n  from { opacity: .6; transform: translateY(3px); }\n  to { opacity: 1; transform: none; }\n}\n@keyframes pt-spin {\n  from { transform: rotate(0deg); }\n  to { transform: rotate(360deg); }\n}\n.pt-view-in { animation: pt-view-in 160ms cubic-bezier(.22, 1, .36, 1); }\n.pt-spin { animation: pt-spin 420ms linear infinite; }\n\n/* Main AGY Powertools Page */\n.pt-panel {\n  display: grid;\n  grid-template-rows: auto minmax(0, 1fr);\n  width: 100%;\n  height: 100%;\n  min-width: 0;\n  min-height: 0;\n  overflow: clip;\n  background: var(--background);\n  color: var(--foreground);\n  font: inherit;\n  container: pt-page / inline-size;\n}\n.pt-panel button,\n.pt-panel input,\n.pt-panel select,\n.pt-panel textarea,\n.pt-qp-pop button,\n.pt-qp-pop input,\n.pt-qp-pop select,\n.pt-qp-pop textarea {\n  font: inherit;\n  color: inherit;\n}\n.pt-panel button,\n.pt-qp-pop button { cursor: pointer; }\n.pt-panel button:focus-visible,\n.pt-panel input:focus-visible,\n.pt-panel select:focus-visible,\n.pt-panel textarea:focus-visible,\n.pt-qp-pop button:focus-visible,\n.pt-qp-pop input:focus-visible,\n.pt-qp-pop select:focus-visible {\n  outline: 2px solid var(--primary);\n  outline-offset: -1px;\n}\n.pt-panel button:disabled,\n.pt-panel input:disabled,\n.pt-panel select:disabled,\n.pt-qp-pop button:disabled {\n  opacity: .42;\n  cursor: not-allowed;\n}\n\n.pt-header-wrap {\n  position: relative;\n  z-index: 20;\n  width: 100%;\n  padding: 18px 24px 12px;\n  background: var(--background);\n}\n.pt-header {\n  display: grid;\n  grid-template-columns: max-content minmax(0, 1fr);\n  align-items: center;\n  gap: 12px 20px;\n  width: 100%;\n  max-width: var(--pt-page-width);\n  margin-inline: auto;\n  min-width: 0;\n}\n.pt-header h1 {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  margin: 0;\n  font-size: 20px;\n  font-weight: var(--agy-fw-semibold, 600);\n  letter-spacing: -.025em;\n  line-height: 1.25;\n}\n.pt-heading-icon {\n  display: grid;\n  flex: none;\n  place-items: center;\n  width: 32px;\n  height: 32px;\n  border-radius: 8px;\n  background: color-mix(in srgb, var(--primary) 12%, var(--card));\n  color: var(--primary);\n}\n.pt-heading-icon svg { width: 17px; height: 17px; }\n.pt-toolbar {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 8px;\n  min-width: 0;\n}\n\n/* AGY Rounded Pill Tabs */\n.pt-tabs {\n  display: inline-flex;\n  align-items: center;\n  min-height: 32px;\n  max-width: 100%;\n  padding: 2px;\n  gap: 2px;\n  border: 1px solid var(--border);\n  border-radius: 9999px;\n  corner-shape: round;\n  background: color-mix(in srgb, var(--secondary) 35%, transparent);\n  overflow-x: auto;\n  overflow-y: hidden;\n  scrollbar-width: none;\n  user-select: none;\n}\n.pt-tabs::-webkit-scrollbar { display: none; }\n.pt-seg-mini { min-height: 28px; }\n.pt-seg-mini .pt-tab { min-height: 22px; padding: 0 10px; font-size: 12px; }\n.pt-tab {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  min-height: 26px;\n  padding: 0 11px;\n  border: 0 !important;\n  border-radius: 9999px !important;\n  corner-shape: round !important;\n  background: transparent !important;\n  color: var(--secondary-foreground);\n  font: inherit;\n  font-size: 13px;\n  font-weight: var(--agy-fw-normal, 400);\n  line-height: 1.25;\n  white-space: nowrap;\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n.pt-tab:hover:not([aria-current=page]) {\n  background: color-mix(in srgb, var(--foreground) 5%, transparent) !important;\n  color: var(--foreground);\n}\n.pt-tab[aria-current=page],\n.pt-tab[aria-selected=true] {\n  background: var(--card) !important;\n  color: var(--foreground);\n  font-weight: var(--agy-fw-medium, 500);\n  box-shadow: 0 1px 2.5px rgba(15, 23, 42, .08), 0 0 0 1px color-mix(in srgb, var(--border) 65%, transparent);\n}\nbody[data-ds-dark-theme] .pt-tab[aria-current=page],\nbody[data-ds-dark-theme] .pt-tab[aria-selected=true] {\n  background: color-mix(in srgb, var(--foreground) 12%, var(--card)) !important;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, .28);\n}\n\n/* AGY Content & Settings Shell */\n.pt-content {\n  width: 100%;\n  min-height: 0;\n  padding: 4px 24px 28px;\n  overflow: auto;\n  scrollbar-gutter: stable;\n  background: var(--background);\n}\n.pt-body {\n  width: 100%;\n  max-width: var(--pt-page-width);\n  margin-inline: auto;\n  min-width: 0;\n}\n\n.pt-settings {\n  display: flex;\n  flex-direction: column;\n  flex: 1;\n  min-width: 0;\n  min-height: 0;\n  overflow: hidden;\n  background: var(--background);\n}\n.pt-settings-compact { background: var(--card); }\n.pt-settings-nav {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px 12px;\n  flex-wrap: wrap;\n  flex: none;\n  width: 100%;\n  max-width: calc(var(--pt-page-width) + 48px);\n  margin-inline: auto;\n  padding: 4px 24px 14px;\n}\n.pt-settings-nav-compact {\n  max-width: none;\n  padding: 12px 16px 10px;\n}\n\n/* AGY Pill Search Input */\n.pt-search {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  height: 34px;\n  min-height: 34px;\n  padding: 0 8px 0 12px;\n  border: 1px solid transparent;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: var(--secondary);\n  color: var(--muted-foreground);\n  font-size: 13px;\n  line-height: 1.35;\n  transition: border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;\n}\n.pt-settings-search {\n  flex: 0 1 220px;\n  min-width: 150px;\n  max-width: 230px;\n}\n.pt-search:focus-within {\n  border-color: var(--primary);\n  background: var(--card);\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 16%, transparent);\n}\n.pt-search > svg { width: 14px; height: 14px; flex: none; opacity: .7; }\n.pt-search input {\n  width: 100%;\n  min-width: 0;\n  padding: 0;\n  border: 0;\n  outline: 0;\n  background: transparent;\n  color: var(--foreground);\n  font: inherit;\n}\n.pt-search input::placeholder { color: var(--muted-foreground); }\n.pt-search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }\n.pt-settings-search-clear {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  width: 20px;\n  height: 20px;\n  padding: 0 !important;\n  border: 0 !important;\n  border-radius: 9999px !important;\n  corner-shape: round !important;\n  background: transparent !important;\n  color: var(--muted-foreground);\n  font-size: 14px;\n  line-height: 1;\n}\n.pt-settings-search-clear:hover {\n  background: color-mix(in srgb, var(--foreground) 10%, transparent) !important;\n  color: var(--foreground);\n}\n\n/* AGY Settings Panel & Crisp 1px White Cards */\n.pt-settings-panel {\n  display: flex;\n  flex: 1;\n  flex-direction: column;\n  gap: 18px;\n  min-width: 0;\n  min-height: 0;\n  overflow: auto;\n  scrollbar-gutter: stable;\n  scroll-padding-top: 12px;\n  padding: 0 24px 28px;\n  background: var(--background);\n}\n.pt-settings-panel-compact {\n  padding: 0 16px 16px;\n  gap: 14px;\n  background: var(--card);\n}\n.pt-settings-panel > * {\n  flex: none;\n  width: 100%;\n  max-width: var(--pt-page-width);\n  margin-inline: auto;\n}\n.pt-settings-section { margin-block: 0; }\n.pt-section-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  padding: 0 2px 9px;\n}\n.pt-section-head h2,\n.pt-section-head .pt-section-title {\n  padding: 0;\n}\n.pt-section-pill {\n  display: inline-flex;\n  align-items: center;\n  height: 20px;\n  padding: 0 8px;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: var(--secondary);\n  color: var(--muted-foreground);\n  font-size: 11px;\n  font-weight: var(--agy-fw-medium, 500);\n  font-variant-numeric: tabular-nums;\n  white-space: nowrap;\n}\n.pt-search-summary {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  padding: 2px 2px 0;\n}\n.pt-settings-section h2,\n.pt-section-title {\n  margin: 0;\n  padding: 0 0 10px;\n  color: var(--foreground);\n  font-size: 14px;\n  font-weight: var(--agy-fw-semibold, 600);\n  line-height: 1.35;\n  letter-spacing: -.01em;\n}\n.pt-settings-section-bare h2 { display: none; }\n\n.pt-card {\n  min-width: 0;\n  overflow: hidden;\n  border: 1px solid var(--border);\n  border-radius: 12px;\n  background: var(--card);\n}\n.pt-card-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 14px 18px 10px;\n  flex-wrap: wrap;\n}\n.pt-card-title-group {\n  display: inline-flex;\n  align-items: baseline;\n  gap: 10px;\n  min-width: 0;\n  flex-wrap: wrap;\n}\n.pt-card-head h2 {\n  margin: 0;\n  font-size: 14px;\n  font-weight: var(--agy-fw-medium, 500);\n  line-height: 1.35;\n  color: var(--foreground);\n}\n\n.pt-setting {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  min-height: 60px;\n  padding: 0 20px;\n  transition: background-color 120ms ease, opacity 140ms ease;\n}\n.pt-setting:not(.pt-setting-has-nested):hover {\n  background: color-mix(in srgb, var(--secondary) 38%, transparent);\n}\n.pt-setting[data-paused=true] { opacity: .58; }\n.pt-setting + .pt-setting { border-top: 1px solid var(--border-subtle); }\n.pt-setting-main {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n  min-height: 60px;\n}\n.pt-setting-copy {\n  display: flex;\n  flex: 1;\n  flex-direction: column;\n  gap: 3px;\n  min-width: 0;\n  padding: 12px 0;\n}\n.pt-label {\n  margin: 0;\n  color: var(--foreground);\n  font-size: 14px;\n  font-weight: var(--agy-fw-medium, 500);\n  line-height: 1.4;\n}\n.pt-label-clickable {\n  cursor: pointer;\n  user-select: none;\n}\n.pt-setting-description {\n  margin: 0;\n  color: var(--muted-foreground);\n  font-size: 12px;\n  font-weight: var(--agy-fw-normal, 400);\n  line-height: 1.45;\n}\n.pt-muted {\n  color: var(--muted-foreground);\n  font-size: 12px;\n  font-weight: var(--agy-fw-normal, 400);\n  line-height: 1.45;\n}\n.pt-setting-control {\n  display: flex;\n  flex: none;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 8px;\n  max-width: 54%;\n  min-width: 0;\n}\n.pt-setting-control > .pt-field { max-width: 220px; }\n\n/* AGY About Row */\n.pt-about-card {\n  background: linear-gradient(155deg, color-mix(in srgb, var(--primary) 4.5%, var(--card)), var(--card) 65%);\n}\n.pt-about-lead {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  flex: 1;\n  min-width: 0;\n}\n.pt-about-head {\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n  flex-wrap: wrap;\n}\n.pt-about-link {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  color: var(--muted-foreground);\n  transition: color 120ms ease;\n}\n.pt-about-link:hover { color: var(--primary); }\n.pt-about-ver {\n  display: inline-flex;\n  align-items: center;\n  height: 20px;\n  padding: 0 8px;\n  border-radius: 9999px;\n  corner-shape: round;\n  border: 1px solid color-mix(in srgb, var(--primary) 20%, var(--border));\n  background: color-mix(in srgb, var(--primary) 8%, var(--card));\n  color: var(--primary);\n  font-size: 11px;\n  font-weight: var(--agy-fw-medium, 500);\n  font-variant-numeric: tabular-nums;\n}\n.pt-about-btn,\n.pt-pill-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 5px;\n  min-height: 30px;\n  padding: 0 13px;\n  border: 1px solid var(--border);\n  border-radius: 9999px;\n  corner-shape: round;\n  background: color-mix(in srgb, var(--secondary) 55%, var(--card));\n  color: var(--foreground);\n  font-size: 12.5px;\n  font-weight: var(--agy-fw-medium, 500);\n  line-height: 1;\n  white-space: nowrap;\n  cursor: pointer;\n  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease;\n}\n.pt-pill-btn-sm {\n  min-height: 26px;\n  padding: 0 11px;\n  font-size: 12px;\n}\n.pt-about-btn:hover:not(:disabled),\n.pt-pill-btn:hover:not(:disabled) {\n  background: var(--secondary);\n  border-color: color-mix(in srgb, var(--foreground) 16%, var(--border));\n}\n.pt-pill-btn.pt-primary-button {\n  border-color: var(--primary);\n  background: var(--primary);\n  color: #ffffff;\n}\n.pt-pill-btn.pt-primary-button:hover:not(:disabled) {\n  border-color: color-mix(in srgb, var(--primary) 86%, #000);\n  background: color-mix(in srgb, var(--primary) 88%, #000);\n  color: #ffffff;\n}\n\n/* AGY Ultra-Clean Ghost-Bordered Pill Dropdowns + Modern Floating Select Menu */\n.pt-field {\n  display: inline-flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 7px;\n  min-width: 0;\n  height: 32px;\n  min-height: 32px;\n  max-width: 100%;\n  padding: 0 11px 0 12px;\n  border: 1px solid var(--border);\n  border-radius: 9999px;\n  corner-shape: round;\n  background: color-mix(in srgb, var(--secondary) 45%, var(--card));\n  color: var(--foreground);\n  font-size: 13px;\n  font-weight: var(--agy-fw-normal, 400);\n  line-height: 1.3;\n  cursor: pointer;\n  transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;\n}\n.pt-field-muted { color: var(--muted-foreground); }\n.pt-field:hover:not(:disabled),\n.pt-field[aria-expanded=true] {\n  background: var(--secondary);\n  border-color: color-mix(in srgb, var(--foreground) 16%, var(--border));\n  color: var(--foreground);\n}\n.pt-field[aria-expanded=true] {\n  border-color: color-mix(in srgb, var(--primary) 55%, var(--border));\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 14%, transparent);\n}\n.pt-field > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.pt-field-chevron {\n  flex: none;\n  color: var(--muted-foreground);\n  transition: transform 150ms cubic-bezier(.22, 1, .36, 1), color 120ms ease;\n}\n.pt-field[aria-expanded=true] .pt-select-chevron {\n  transform: rotate(180deg);\n  color: var(--primary);\n}\n.pt-font-trigger { gap: 6px; padding: 0 10px 0 12px; }\n.pt-select-trigger { min-width: 96px; text-align: left; }\n.pt-select-value { flex: 1; min-width: 0; text-align: left; }\n\n@keyframes pt-menu-in {\n  from { opacity: 0; transform: translateY(-4px) scale(.98); }\n  to { opacity: 1; transform: translateY(0) scale(1); }\n}\n@keyframes pt-menu-in-up {\n  from { opacity: 0; transform: translateY(4px) scale(.98); }\n  to { opacity: 1; transform: translateY(0) scale(1); }\n}\n.pt-select-menu {\n  position: fixed;\n  z-index: 10010;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  padding: 5px;\n  overflow-y: auto;\n  max-width: min(320px, calc(100vw - 16px));\n  border-radius: 12px;\n  animation: pt-menu-in 130ms cubic-bezier(.22, 1, .36, 1);\n  transform-origin: top center;\n}\n.pt-select-menu[data-placement=top] {\n  animation-name: pt-menu-in-up;\n  transform-origin: bottom center;\n}\n.pt-select-option {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  width: 100%;\n  min-height: 32px;\n  padding: 6px 10px;\n  border: 0 !important;\n  border-radius: 8px !important;\n  background: transparent !important;\n  color: var(--foreground);\n  font: inherit;\n  font-size: 13px;\n  line-height: 1.35;\n  text-align: left;\n  cursor: pointer;\n  transition: background-color 100ms ease, color 100ms ease;\n}\n.pt-select-option:hover,\n.pt-select-option:focus-visible,\n.pt-select-option[data-highlighted=true] {\n  background: var(--secondary) !important;\n  outline: none;\n}\n.pt-select-option[data-highlighted=true] {\n  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 35%, transparent);\n}\n.pt-select-option[aria-selected=true] {\n  background: color-mix(in srgb, var(--primary) 10%, transparent) !important;\n  color: var(--primary);\n  font-weight: var(--agy-fw-medium, 500);\n}\n.pt-select-option-label {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.pt-select-check {\n  flex: none;\n  color: var(--primary);\n}\n\n/* AGY Toggle Switch */\n.pt-switch {\n  position: relative;\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  width: 40px;\n  height: 22px;\n  padding: 2px !important;\n  border: 0 !important;\n  border-radius: 9999px !important;\n  corner-shape: round !important;\n  background: var(--switch-off) !important;\n  transition: background-color 140ms ease;\n}\n.pt-switch span {\n  width: 18px;\n  height: 18px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: #ffffff;\n  box-shadow: 0 1px 2.5px rgba(0, 0, 0, .18);\n  transition: transform 160ms cubic-bezier(.22, 1, .36, 1);\n}\n.pt-switch[aria-checked=true] { background: var(--primary) !important; }\n.pt-switch[aria-checked=true] span { transform: translateX(18px); }\n\n/* Overview Filter Bar */\n.pt-filter-bar {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n.pt-filter-pill {\n  height: 30px !important;\n  min-height: 30px !important;\n  font-size: 12.5px !important;\n  min-width: 88px !important;\n}\n.pt-filter-chip-action {\n  height: 28px;\n  padding: 0 10px;\n  border: 1px solid var(--border);\n  border-radius: 9999px;\n  corner-shape: round;\n  background: transparent;\n  color: var(--muted-foreground);\n  font-size: 12px;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n.pt-filter-chip-action:hover { background: var(--secondary); color: var(--foreground); }\n.pt-filter-summary {\n  margin-left: 4px;\n  font-variant-numeric: tabular-nums;\n}\n\n/* AGY Overview Dashboard: 3-column KPI cards with Mini Sparklines */\n.pt-dashboard {\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n}\n.pt-metrics {\n  display: grid;\n  grid-template-columns: repeat(3, minmax(0, 1fr));\n  gap: 14px;\n}\n.pt-metrics-2 {\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n}\n.pt-card.pt-metric {\n  display: flex;\n  flex-direction: column;\n  gap: 7px;\n  padding: 15px 16px 12px;\n}\n.pt-card.pt-metric:first-child {\n  background: linear-gradient(155deg, color-mix(in srgb, var(--primary) 5%, var(--card)), var(--card) 68%);\n}\n.pt-metric-label {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  min-width: 0;\n}\n.pt-metric-icon {\n  display: grid;\n  place-items: center;\n  flex: none;\n  width: 28px;\n  height: 28px;\n  border-radius: 8px;\n  color: var(--primary);\n  background: color-mix(in srgb, var(--primary) 11%, var(--card));\n}\n.pt-value {\n  font-size: 26px;\n  line-height: 1.2;\n  font-weight: var(--agy-fw-semibold, 600);\n  letter-spacing: -.02em;\n  color: var(--foreground);\n  font-variant-numeric: tabular-nums;\n}\n.pt-metric-sub { font-variant-numeric: tabular-nums; min-height: 18px; }\n.pt-spark {\n  width: 100%;\n  height: 32px;\n  margin-top: auto;\n  padding-top: 4px;\n  display: block;\n}\n.pt-metric-counts {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 4px 10px;\n}\n.pt-metric-stack {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n.pt-kpi-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n}\n.pt-kpi-chip i {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  corner-shape: round;\n  background: var(--muted-foreground);\n}\n.pt-kpi-chip[data-tone=running] { color: var(--primary); font-weight: var(--agy-fw-medium, 500); }\n.pt-kpi-chip[data-tone=running] i { background: var(--primary); }\n.pt-kpi-chip[data-tone=warn] { color: var(--warning); font-weight: var(--agy-fw-medium, 500); }\n.pt-kpi-chip[data-tone=warn] i { background: var(--warning); }\n.pt-kpi-chip[data-tone=ok] { color: var(--pt-success-text); font-weight: var(--agy-fw-medium, 500); }\n.pt-kpi-chip[data-tone=ok] i { background: var(--success); }\n.pt-kpi-chip[data-tone=err] { color: var(--pt-error-text); font-weight: var(--agy-fw-medium, 500); }\n.pt-kpi-chip[data-tone=err] i { background: var(--error); }\n.pt-kpi-hit { color: var(--pt-success-text); font-weight: var(--agy-fw-medium, 500); }\n\n/* AGY Usage Heatmap (7 rows x 36 cols) */\n.pt-heat {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  padding: 2px 18px 16px;\n}\n.pt-heat-readout {\n  font-variant-numeric: tabular-nums;\n}\n.pt-heat-grid {\n  display: grid;\n  grid-template-columns: repeat(36, minmax(0, 1fr));\n  grid-template-rows: repeat(7, 1fr);\n  grid-auto-flow: column;\n  gap: 3px;\n  width: 100%;\n}\n.pt-heat-cell {\n  display: block;\n  width: 100%;\n  aspect-ratio: 1;\n  border-radius: 3px;\n  background: #eef1f5;\n  transition: transform 90ms ease, filter 90ms ease;\n}\n.pt-heat-cell:hover {\n  transform: scale(1.16);\n  filter: brightness(.95);\n}\n.pt-heat-cell[data-level=\"1\"] { background: #bfdbfe; }\n.pt-heat-cell[data-level=\"2\"] { background: #7cb7fa; }\n.pt-heat-cell[data-level=\"3\"] { background: #3b82f6; }\n.pt-heat-cell[data-level=\"4\"] { background: #1d4ed8; }\nbody[data-ds-dark-theme] .pt-heat-cell { background: rgba(255, 255, 255, .06); }\nbody[data-ds-dark-theme] .pt-heat-cell[data-level=\"1\"] { background: rgba(59, 130, 246, .28); }\nbody[data-ds-dark-theme] .pt-heat-cell[data-level=\"2\"] { background: rgba(59, 130, 246, .52); }\nbody[data-ds-dark-theme] .pt-heat-cell[data-level=\"3\"] { background: rgba(59, 130, 246, .78); }\nbody[data-ds-dark-theme] .pt-heat-cell[data-level=\"4\"] { background: #60a5fa; }\n.pt-heat-axis {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  color: var(--muted-foreground);\n  font-size: 11px;\n  font-variant-numeric: tabular-nums;\n  user-select: none;\n}\n\n/* AGY Model Health Timeline */\n.pt-health {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  padding: 2px 14px 14px;\n}\n.pt-health-row {\n  display: grid;\n  grid-template-columns: minmax(96px, 152px) minmax(0, 1fr) 42px;\n  align-items: center;\n  gap: 12px;\n  width: 100%;\n  padding: 5px 6px;\n  border: 0 !important;\n  border-radius: 8px !important;\n  background: transparent !important;\n  color: var(--foreground);\n  text-align: left;\n  cursor: pointer;\n  transition: background-color 120ms ease;\n}\n.pt-health-row:hover { background: var(--secondary) !important; }\n.pt-health-row[data-selected=true] {\n  background: color-mix(in srgb, var(--primary) 9%, transparent) !important;\n}\n.pt-health-name {\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-size: 12.5px;\n  font-weight: var(--agy-fw-normal, 400);\n  color: var(--foreground);\n}\n.pt-health-rail {\n  display: grid;\n  grid-template-columns: repeat(32, minmax(0, 1fr));\n  gap: 3px;\n  width: 100%;\n  min-width: 0;\n}\n.pt-health-cell {\n  display: block;\n  height: 15px;\n  border-radius: 3px;\n  background: #eef1f5;\n}\n.pt-health-cell[data-state=ok] { background: #67b96b; }\n.pt-health-cell[data-state=error] { background: #ef4444; }\nbody[data-ds-dark-theme] .pt-health-cell { background: rgba(255, 255, 255, .07); }\nbody[data-ds-dark-theme] .pt-health-cell[data-state=ok] { background: #34a853; }\nbody[data-ds-dark-theme] .pt-health-cell[data-state=error] { background: #f87171; }\n.pt-health-pct {\n  text-align: right;\n  font-size: 12px;\n  color: var(--muted-foreground);\n  font-variant-numeric: tabular-nums;\n}\n\n/* Model Performance & Usage Comparison */\n.pt-model-list {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  padding: 2px 12px 14px;\n}\n.pt-model-perf-row {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  width: 100%;\n  padding: 8px 10px;\n  border: 0 !important;\n  border-radius: 9px !important;\n  background: transparent !important;\n  text-align: left;\n  cursor: pointer;\n  transition: background-color 120ms ease;\n}\n.pt-model-perf-row:hover { background: var(--secondary) !important; }\n.pt-model-perf-row[data-selected=true] {\n  background: color-mix(in srgb, var(--primary) 9%, transparent) !important;\n  box-shadow: inset 3px 0 0 var(--primary);\n}\n.pt-model-perf-top {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  min-width: 0;\n  flex-wrap: wrap;\n}\n.pt-model-perf-metrics {\n  display: inline-flex;\n  align-items: center;\n  gap: 10px;\n  flex-wrap: wrap;\n  font-size: 12px;\n  font-variant-numeric: tabular-nums;\n}\n.pt-model-pill {\n  display: inline-flex;\n  align-items: center;\n  height: 20px;\n  padding: 0 7px;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: var(--secondary);\n  color: var(--secondary-foreground);\n  font-size: 11px;\n  font-weight: var(--agy-fw-medium, 500);\n}\n.pt-model-pill-speed {\n  background: color-mix(in srgb, var(--primary) 11%, transparent);\n  color: var(--primary);\n}\n.pt-model-tok {\n  min-width: 52px;\n  text-align: right;\n  font-size: 12.5px;\n  font-weight: var(--agy-fw-semibold, 600);\n  color: var(--foreground);\n}\n.pt-model-bar-track {\n  width: 100%;\n  height: 5px;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: color-mix(in srgb, var(--secondary) 92%, var(--border));\n  overflow: hidden;\n}\n.pt-model-bar-fill {\n  height: 100%;\n  border-radius: 9999px;\n  corner-shape: round;\n  transition: width 240ms cubic-bezier(.22, 1, .36, 1);\n}\n\n/* 2-Column Interactive Donut Distribution Cards */\n.pt-grid2 {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 14px;\n}\n.pt-dist-card {\n  display: grid;\n  grid-template-columns: 128px minmax(0, 1fr);\n  align-items: center;\n  gap: 16px;\n  padding: 4px 18px 18px;\n  min-width: 0;\n}\n.pt-donut {\n  position: relative;\n  width: 128px;\n  max-width: 100%;\n  aspect-ratio: 1;\n}\n.pt-donut svg { width: 100%; height: 100%; display: block; }\n.pt-donut-track { stroke: color-mix(in srgb, var(--muted-foreground) 16%, transparent); }\n.pt-donut-segment {\n  stroke: var(--pt-chart);\n  transition: opacity 130ms ease, stroke-width 130ms ease;\n}\n.pt-donut-segment[data-clickable=true] { cursor: pointer; }\n.pt-donut-segment[data-dim=true] { opacity: .26; }\n.pt-donut-total {\n  position: absolute;\n  inset: 0;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: 2px;\n  pointer-events: none;\n}\n.pt-donut-total strong {\n  font-size: 17px;\n  line-height: 1.2;\n  font-weight: var(--agy-fw-semibold, 600);\n  letter-spacing: -.02em;\n  color: var(--foreground);\n  font-variant-numeric: tabular-nums;\n}\n.pt-donut-total .pt-muted { font-size: 11px; }\n.pt-dist-card-legend {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  min-width: 0;\n}\n.pt-dist-card-row {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) max-content 44px;\n  align-items: center;\n  column-gap: 8px;\n  width: 100%;\n  padding: 4px 6px;\n  margin: 0 -6px;\n  border: 0 !important;\n  border-radius: 6px !important;\n  background: transparent !important;\n  font-size: 12px;\n  text-align: left;\n  font-variant-numeric: tabular-nums;\n  transition: background-color 120ms ease, opacity 120ms ease;\n}\n.pt-dist-card-row:hover { background: var(--secondary) !important; }\n.pt-dist-card-row[data-selected=true] { background: color-mix(in srgb, var(--primary) 10%, transparent) !important; }\n.pt-dist-card-row[data-dim=true] { opacity: .4; }\n.pt-distribution-model {\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n}\n.pt-distribution-model .pt-label {\n  font-size: 12px;\n  font-weight: var(--agy-fw-normal, 400);\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.pt-donut-dot {\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  corner-shape: round;\n  flex: none;\n}\n.pt-dist-val {\n  text-align: right;\n  color: var(--foreground);\n  font-weight: var(--agy-fw-medium, 500);\n  white-space: nowrap;\n}\n.pt-dist-card-share {\n  text-align: right;\n  font-size: 11px;\n  color: var(--muted-foreground);\n  white-space: nowrap;\n}\n\n/* Recent & Running Sessions List */\n.pt-recent-list {\n  display: flex;\n  flex-direction: column;\n  padding: 0 8px 8px;\n}\n.pt-recent-row {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  width: 100%;\n  padding: 8px 10px;\n  border: 0 !important;\n  border-radius: 8px !important;\n  background: transparent !important;\n  color: var(--foreground);\n  font: inherit;\n  font-size: 12.5px;\n  text-align: left;\n  cursor: pointer;\n  transition: background-color 120ms ease;\n}\n.pt-recent-row:hover:not(:disabled) { background: var(--secondary) !important; }\n.pt-recent-row[data-archived=true] { opacity: .74; cursor: default; }\n.pt-recent-row[data-current=true] {\n  background: color-mix(in srgb, var(--primary) 8%, transparent) !important;\n}\n.pt-recent-title {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-weight: var(--agy-fw-medium, 500);\n}\n.pt-recent-tag {\n  flex: none;\n  max-width: 124px;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  padding: 2px 7px;\n  border-radius: 6px;\n  background: var(--secondary);\n  color: var(--secondary-foreground);\n  font-size: 11px;\n}\n.pt-recent-model {\n  max-width: 148px;\n  background: color-mix(in srgb, var(--primary) 9%, transparent);\n  color: var(--primary);\n}\n.pt-ctx-pill {\n  flex: none;\n  padding: 1px 6px;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: var(--secondary);\n  color: var(--secondary-foreground);\n  font-size: 10.5px;\n  font-weight: var(--agy-fw-medium, 500);\n  font-variant-numeric: tabular-nums;\n}\n.pt-ctx-pill[data-tone=warn] {\n  background: color-mix(in srgb, var(--warning) 15%, transparent);\n  color: var(--warning);\n}\n.pt-ctx-pill[data-tone=error] {\n  background: color-mix(in srgb, var(--error) 14%, transparent);\n  color: var(--pt-error-text);\n}\n.pt-recent-tok {\n  flex: none;\n  font-size: 11.5px;\n  color: var(--muted-foreground);\n  font-variant-numeric: tabular-nums;\n}\n.pt-recent-time {\n  flex: none;\n  font-size: 11px;\n  color: var(--muted-foreground);\n  white-space: nowrap;\n}\n\n@keyframes pt-pulse {\n  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 45%, transparent); }\n  65% { box-shadow: 0 0 0 4px transparent; }\n}\n.pt-status-dot {\n  width: 6px;\n  height: 6px;\n  flex: none;\n  border-radius: 50%;\n  corner-shape: round;\n  background: var(--switch-off);\n}\n.pt-status-dot[data-state=running] {\n  background: var(--primary);\n  animation: pt-pulse 1.8s ease-in-out infinite;\n}\n.pt-status-dot[data-state=warn] { background: var(--warning); }\n.pt-status-dot[data-state=unread] { background: var(--success); }\n\n.pt-badge {\n  flex: none;\n  padding: 2px 7px;\n  border-radius: 9999px;\n  corner-shape: round;\n  font-size: 10.5px;\n  font-weight: var(--agy-fw-medium, 500);\n  line-height: 1.3;\n  white-space: nowrap;\n}\n.pt-badge[data-tone=running] {\n  background: color-mix(in srgb, var(--primary) 12%, transparent);\n  color: var(--primary);\n}\n.pt-badge[data-tone=warn] {\n  background: color-mix(in srgb, var(--warning) 15%, transparent);\n  color: var(--warning);\n}\n.pt-badge[data-tone=ok] {\n  background: color-mix(in srgb, var(--success) 13%, transparent);\n  color: var(--pt-success-text);\n}\n.pt-badge[data-tone=muted] {\n  background: var(--secondary);\n  color: var(--muted-foreground);\n}\n\n/* Custom CSS Editor */\n.pt-setting[data-setting=customCssEnabled] { align-items: stretch; }\n.pt-setting[data-setting=customCssEnabled] .pt-setting-main { align-items: center; }\n.pt-setting[data-setting=customCssEnabled] .pt-setting-control { max-width: none; }\n.pt-css-actions,\n.pt-css-bar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n.pt-css-path {\n  flex: 1 1 200px;\n  max-width: 100%;\n  overflow: hidden;\n  padding: 4px 10px;\n  border: 1px solid var(--border);\n  border-radius: 9999px;\n  corner-shape: round;\n  background: var(--card);\n  color: var(--muted-foreground);\n  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);\n  font-size: 11.5px;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.pt-css-editor {\n  width: 100%;\n  min-height: 148px;\n  max-height: 360px;\n  resize: vertical;\n  padding: 11px 13px;\n  border: 1px solid var(--border);\n  border-radius: 10px;\n  background: var(--card);\n  color: var(--foreground);\n  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace) !important;\n  font-size: 12px;\n  line-height: 1.55;\n  tab-size: 2;\n  outline: 0;\n  transition: border-color 120ms ease, box-shadow 120ms ease;\n}\n.pt-css-editor:focus {\n  border-color: var(--primary);\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 16%, transparent);\n}\n.pt-css-btns { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }\n.pt-css-hint { color: var(--pt-success-text); font-size: 12px; line-height: 1.5; }\n.pt-proxy-cand-tag {\n  padding: 1px 8px;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: var(--secondary);\n  color: var(--muted-foreground);\n  font-size: 11px;\n  line-height: 18px;\n  font-variant-numeric: tabular-nums;\n}\n\n/* Nested setting rows & AGY Bubble Color Panel */\n.pt-nested {\n  display: flex;\n  flex-direction: column;\n  margin: 0 -20px;\n  padding: 2px 20px 6px;\n  border-top: 1px solid var(--border-subtle);\n  background: color-mix(in srgb, var(--secondary) 32%, var(--card));\n}\n.pt-subrow {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  min-height: 50px;\n  padding: 8px 0;\n}\n.pt-subrow + .pt-subrow { border-top: 1px solid var(--border-subtle); }\n.pt-bubble-meta {\n  display: flex;\n  flex: 1 1 auto;\n  flex-direction: column;\n  gap: 3px;\n  min-width: 0;\n}\n.pt-bubble-title {\n  color: var(--foreground);\n  font-size: 13px;\n  font-weight: var(--agy-fw-medium, 500);\n  line-height: 1.45;\n}\n.pt-bubble-panel {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  margin: 0 -20px;\n  padding: 13px 20px 15px;\n  border-top: 1px solid var(--border-subtle);\n  background: color-mix(in srgb, var(--secondary) 28%, var(--card));\n}\n.pt-bubble-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px 14px;\n  flex-wrap: wrap;\n}\n.pt-bubble-controls {\n  display: inline-flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 6px;\n  flex-wrap: wrap;\n  margin-inline-start: auto;\n}\n.pt-bubble-divider { width: 1px; height: 16px; flex: none; background: var(--border); }\n.pt-bubble-pill {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  gap: 5.5px;\n  height: 26px;\n  padding: 0 9px;\n  border: 1px solid var(--border);\n  border-radius: 9999px;\n  corner-shape: round;\n  background: var(--card);\n  color: var(--secondary-foreground);\n  font-size: 12px;\n  line-height: 1;\n  white-space: nowrap;\n  cursor: pointer;\n  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease, box-shadow 120ms ease;\n}\n.pt-bubble-pill:hover { background: var(--secondary); color: var(--foreground); }\n.pt-bubble-pill[aria-pressed=true] {\n  border-color: color-mix(in srgb, var(--primary) 68%, var(--border));\n  background: color-mix(in srgb, var(--primary) 12%, var(--card));\n  color: var(--foreground);\n  box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 16%, transparent);\n}\n.pt-color-pop {\n  position: fixed;\n  z-index: 10012;\n  display: flex;\n  flex-direction: column;\n  gap: 11px;\n  padding: 12px;\n  border-radius: 12px;\n  animation: pt-menu-in 130ms cubic-bezier(.22, 1, .36, 1);\n  transform-origin: top right;\n}\n.pt-color-pop[data-placement=top] {\n  animation-name: pt-menu-in-up;\n  transform-origin: bottom right;\n}\n.pt-color-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n}\n.pt-color-title {\n  font-size: 12.5px;\n  font-weight: var(--agy-fw-medium, 500);\n  color: var(--foreground);\n}\n.pt-color-badge {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  height: 20px;\n  padding: 0 8px;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: var(--secondary);\n  color: var(--secondary-foreground);\n  font-size: 11px;\n  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;\n  font-variant-numeric: tabular-nums;\n}\n.pt-color-grid {\n  display: grid;\n  grid-template-columns: repeat(6, 1fr);\n  gap: 8px;\n  justify-items: center;\n}\n.pt-color-chip {\n  position: relative;\n  width: 24px;\n  height: 24px;\n  padding: 0 !important;\n  border: 1px solid color-mix(in srgb, var(--foreground) 18%, transparent) !important;\n  border-radius: 9999px !important;\n  corner-shape: round !important;\n  background: var(--pt-swatch) !important;\n  cursor: pointer;\n  transition: transform 120ms ease, box-shadow 120ms ease;\n}\n.pt-color-chip:hover { transform: scale(1.1); }\n.pt-color-chip[aria-pressed=true] {\n  box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--primary);\n}\n.pt-color-sliders {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n.pt-color-slider-row {\n  display: grid;\n  grid-template-columns: 32px minmax(0, 1fr);\n  align-items: center;\n  gap: 8px;\n  font-size: 11.5px;\n  color: var(--muted-foreground);\n}\n.pt-color-hue {\n  background: linear-gradient(to right, #ef4444 0%, #eab308 17%, #22c55e 33%, #06b6d4 50%, #3b82f6 67%, #a855f7 83%, #ef4444 100%) !important;\n}\n.pt-color-hex-row {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n.pt-color-hex-label {\n  font-size: 11px;\n  font-weight: var(--agy-fw-medium, 500);\n  color: var(--muted-foreground);\n  letter-spacing: .04em;\n}\n.pt-color-hex-input {\n  flex: 1;\n  min-width: 0;\n  height: 28px;\n  padding: 0 10px;\n  border: 1px solid var(--border);\n  border-radius: 8px;\n  background: var(--secondary);\n  color: var(--foreground);\n  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;\n  font-size: 12px;\n  outline: none;\n  transition: border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;\n}\n.pt-color-hex-input:focus {\n  border-color: var(--primary);\n  background: var(--card);\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 16%, transparent);\n}\n.pt-color-hex-input[aria-invalid=true] {\n  border-color: var(--error);\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--error) 16%, transparent);\n}\n.pt-color-hex-error {\n  font-size: 11.5px;\n  color: var(--pt-error-text);\n  line-height: 1.35;\n}\n.pt-bubble-dot {\n  width: 10px;\n  height: 10px;\n  flex: none;\n  border-radius: 9999px;\n  corner-shape: round;\n  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 18%, transparent);\n}\n.pt-bubble-swatches { display: inline-flex; align-items: center; gap: 7px; height: 26px; }\n.pt-bubble-swatch {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 20px;\n  height: 20px;\n  padding: 0 !important;\n  border: 1px solid color-mix(in srgb, var(--foreground) 18%, transparent) !important;\n  border-radius: 9999px !important;\n  corner-shape: round !important;\n  background: var(--pt-swatch) !important;\n  color: #ffffff;\n  transition: box-shadow 120ms ease, transform 120ms ease;\n}\n.pt-bubble-swatch:hover { transform: scale(1.1); }\n.pt-bubble-swatch[aria-pressed=true] {\n  box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--primary);\n}\n.pt-bubble-strength-row {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding-top: 2px;\n}\n.pt-bubble-strength-label {\n  color: var(--foreground);\n  font-size: 13px;\n  white-space: nowrap;\n  flex: none;\n}\n.pt-bubble-range {\n  flex: 1;\n  min-width: 120px;\n  height: 6px;\n  appearance: none;\n  -webkit-appearance: none;\n  border-radius: 9999px;\n  corner-shape: round;\n  outline: none;\n  cursor: pointer;\n  background: var(--secondary);\n}\n.pt-bubble-range::-webkit-slider-thumb {\n  -webkit-appearance: none;\n  appearance: none;\n  width: 15px;\n  height: 15px;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: var(--background);\n  border: 2px solid var(--primary);\n  box-shadow: 0 1px 3px rgba(0, 0, 0, .2);\n  cursor: pointer;\n  transition: transform 120ms ease;\n}\n.pt-bubble-range::-webkit-slider-thumb:hover { transform: scale(1.12); }\n.pt-bubble-strength-val {\n  min-width: 56px;\n  text-align: right;\n  font-size: 12px;\n  font-variant-numeric: tabular-nums;\n  color: var(--foreground);\n}\n.pt-bubble-stage {\n  position: relative;\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 12px;\n  padding: 14px 16px;\n  border: 1px solid var(--border);\n  border-radius: 12px;\n  background: var(--card);\n}\n.pt-bubble-stage-tag {\n  margin-right: auto;\n  padding: 2px 8px;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: var(--secondary);\n  color: var(--muted-foreground);\n  font-size: 11px;\n  font-weight: var(--agy-fw-medium, 500);\n  white-space: nowrap;\n}\n.pt-bubble-preview {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  max-width: 100%;\n  padding: 7px 14px;\n  border: 1px solid color-mix(in srgb, var(--pt-preview-tint) var(--pt-preview-border), var(--border));\n  border-radius: 18px;\n  background: color-mix(in srgb, var(--pt-preview-tint) var(--pt-preview-bg), var(--card));\n  color: var(--foreground);\n  font-size: 13px;\n  line-height: 1.4;\n}\n\n/* Font picker & modal dialogs */\n.pt-font-control {\n  position: relative;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  min-width: 0;\n}\n.pt-font-control > .pt-field:first-child {\n  max-width: 168px;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.pt-font-control > .pt-field:last-child { min-width: 96px; }\n\n.pt-popover-card {\n  border: 1px solid var(--border);\n  border-radius: 12px;\n  background: var(--card);\n  color: var(--foreground);\n  box-shadow: 0 12px 32px rgba(0, 0, 0, .12), 0 2px 8px rgba(0, 0, 0, .06);\n}\nbody[data-ds-dark-theme] .pt-popover-card {\n  box-shadow: 0 18px 44px rgba(0, 0, 0, .5), 0 4px 12px rgba(0, 0, 0, .28);\n}\n.pt-font-popup {\n  position: fixed;\n  z-index: 10010;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  width: 340px;\n  max-width: calc(100vw - 16px);\n  max-height: min(400px, calc(100vh - 24px));\n  padding: 12px;\n  animation: pt-menu-in 130ms cubic-bezier(.22, 1, .36, 1);\n  transform-origin: top right;\n}\n.pt-font-popup[data-placement=top] {\n  animation-name: pt-menu-in-up;\n  transform-origin: bottom right;\n}\n.pt-font-search {\n  width: 100%;\n  height: 32px;\n  min-height: 32px;\n}\n.pt-font-options {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  max-height: 240px;\n  min-height: 40px;\n  overflow-y: auto;\n  margin-top: 2px;\n}\n.pt-font-option-main {\n  display: inline-flex;\n  align-items: baseline;\n  gap: 8px;\n  min-width: 0;\n  overflow: hidden;\n}\n.pt-font-option-main > span:first-child {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.pt-font-alias {\n  color: var(--muted-foreground);\n  font-size: 11.5px;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.pt-font-option {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  flex: none;\n  width: 100%;\n  padding: 7px 10px;\n  border: 0 !important;\n  border-radius: 8px !important;\n  background: transparent !important;\n  color: var(--foreground);\n  font-size: 13px;\n  text-align: left;\n  cursor: pointer;\n  transition: background-color 100ms ease, color 100ms ease;\n}\n.pt-font-option:hover,\n.pt-font-option:focus-visible {\n  background: var(--secondary) !important;\n}\n.pt-font-option[aria-selected=true] {\n  background: color-mix(in srgb, var(--primary) 10%, transparent) !important;\n  color: var(--primary);\n  font-weight: var(--agy-fw-medium, 500);\n}\n\n.pt-error {\n  margin: 0 auto 12px;\n  padding: 9px 12px;\n  border: 1px solid color-mix(in srgb, var(--error) 30%, var(--border));\n  border-radius: 8px;\n  background: color-mix(in srgb, var(--error) 8%, var(--card));\n  color: var(--pt-error-text);\n  font-size: 12px;\n}\n.pt-empty {\n  padding: 28px 18px;\n  text-align: center;\n  color: var(--muted-foreground);\n  font-size: 13px;\n}\n.pt-footer {\n  display: flex;\n  flex: none;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 12px;\n  padding: 2px 0 4px;\n}\n@keyframes pt-modal-in {\n  from { opacity: 0; transform: scale(.97); }\n  to { opacity: 1; transform: scale(1); }\n}\n.pt-modal-backdrop {\n  position: fixed;\n  z-index: 10020;\n  inset: 0;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 16px;\n  background: rgba(15, 23, 42, .42);\n  backdrop-filter: blur(4px);\n}\n.pt-modal-card {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  width: min(420px, 100%);\n  padding: 20px;\n  border: 1px solid var(--border);\n  border-radius: 14px;\n  background: var(--card);\n  color: var(--foreground);\n  box-shadow: 0 18px 44px rgba(15, 23, 42, .22), 0 4px 12px rgba(15, 23, 42, .08);\n  animation: pt-modal-in 150ms cubic-bezier(.22, 1, .36, 1);\n}\n.pt-modal-head {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\n.pt-modal-icon { width: 30px; height: 30px; }\n.pt-modal-card h2 { margin: 0; font-size: 15.5px; font-weight: var(--agy-fw-semibold, 600); }\n.pt-modal-card p { margin: 0; line-height: 1.55; }\n.pt-modal-actions {\n  display: flex;\n  justify-content: flex-end;\n  gap: 8px;\n  margin-top: 4px;\n}\n\n/* Header icon button & Sidebar Running Monitor */\n.pt-icon-button {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 28px;\n  height: 28px;\n  padding: 0;\n  border: 0;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n.pt-icon-button:hover,\n.pt-icon-button[aria-expanded=true] {\n  background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, .06));\n  color: var(--dsw-alias-label-primary);\n}\n.pt-icon-button svg { width: 16px; height: 16px; }\n\n.pt-monitor {\n  margin: 4px 8px 10px;\n  padding: 8px;\n  border-radius: 12px;\n  border: 1px solid var(--border);\n  background: linear-gradient(160deg, color-mix(in srgb, var(--primary) 4%, var(--card)), var(--card) 70%);\n  font-size: 12px;\n}\n.pt-monitor-heading {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 1px 6px 7px;\n  color: var(--muted-foreground);\n  font-size: 11px;\n  font-weight: var(--agy-fw-semibold, 600);\n  letter-spacing: .01em;\n}\n.pt-monitor-heading span {\n  padding: 1px 7px;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: color-mix(in srgb, var(--primary) 12%, transparent);\n  color: var(--primary);\n  font-size: 10.5px;\n  font-weight: var(--agy-fw-medium, 500);\n  font-variant-numeric: tabular-nums;\n}\n.pt-monitor-row { display: flex; align-items: center; gap: 3px; }\n.pt-monitor-row button {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n  padding: 6px 8px;\n  border: 0;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--foreground);\n  font: inherit;\n  text-align: left;\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n.pt-monitor-row button:first-child { flex: 1; }\n.pt-monitor-row button:hover { background: var(--secondary); }\n.pt-monitor-dismiss {\n  flex: none;\n  width: 24px;\n  height: 24px;\n  justify-content: center;\n  padding: 0 !important;\n  border-radius: 9999px !important;\n  corner-shape: round !important;\n  color: var(--muted-foreground) !important;\n}\n.pt-monitor-dismiss:hover { color: var(--foreground) !important; }\n.pt-monitor-row small {\n  padding: 1.5px 7px;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: var(--secondary);\n  color: var(--muted-foreground);\n  font-size: 10px;\n  font-weight: var(--agy-fw-medium, 500);\n  white-space: nowrap;\n}\n.pt-monitor-row small[data-tone=running] {\n  background: color-mix(in srgb, var(--primary) 12%, transparent);\n  color: var(--primary);\n}\n.pt-monitor-row small[data-tone=warn] {\n  background: color-mix(in srgb, var(--warning) 15%, transparent);\n  color: var(--warning);\n}\n.pt-monitor-row small[data-tone=ok] {\n  background: color-mix(in srgb, var(--success) 13%, transparent);\n  color: var(--pt-success-text);\n}\n.pt-monitor-row i {\n  width: 6px;\n  height: 6px;\n  flex-shrink: 0;\n  border-radius: 50%;\n  corner-shape: round;\n  background: var(--success);\n}\n.pt-monitor-row i[data-active=true] {\n  background: var(--primary);\n  animation: pt-pulse 1.8s ease-in-out infinite;\n}\n.pt-monitor-row i[data-pending=true] {\n  background: var(--warning);\n  animation: none;\n}\n.pt-ellipsis { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.pt-monitor-host:empty { display: none; }\n\n/* AGY Composer Inline Context & Speed Pills + Pure White Popovers */\n[data-phase=hero] .pt-composer-stats { display: none !important; }\n.pt-composer-stats {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n  flex: none;\n  min-width: 0;\n}\n.pt-composer-trigger {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 4px;\n  height: 28px;\n  padding: 0 7px;\n  border: 0;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: transparent;\n  color: var(--secondary-foreground);\n  font: inherit;\n  font-size: 12.5px;\n  font-weight: var(--agy-fw-medium, 500);\n  line-height: 1;\n  font-variant-numeric: tabular-nums;\n  white-space: nowrap;\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n/* Keep DSH model name visible instead of collapsing to a database icon when Powertools stats share the composer row. */\n@container (min-width: 420px) {\n  [data-composer-card] [data-model-compact] > * {\n    --dsh-composer-model-text-display: block;\n    --dsh-composer-model-icon-display: none;\n  }\n  [data-composer-card] [data-model-compact] > :last-child {\n    flex: 0 1 auto;\n    min-width: 0;\n    max-width: 100%;\n    gap: 8px;\n  }\n  [data-composer-card] [data-model-compact] > :last-child > :first-child,\n  [data-composer-card] [data-model-compact] > :last-child > :first-child > * {\n    min-width: 0;\n    flex: 0 1 auto;\n  }\n  [data-composer-card] [data-model-compact] > :last-child button[aria-haspopup=\"menu\"] {\n    max-width: clamp(96px, 34cqw, 240px);\n  }\n}\n@container (min-width: 420px) and (max-width: 560px) {\n  [data-composer-card] [data-model-compact] > :last-child button[aria-haspopup=\"menu\"] {\n    max-width: clamp(84px, 26cqw, 160px);\n  }\n}\n.pt-composer-trigger-icon {\n  width: 28px;\n  min-width: 28px;\n  padding: 0;\n  gap: 0;\n  border-radius: 8px;\n}\n.pt-composer-trigger:hover,\n.pt-composer-trigger[data-open=true] {\n  background: var(--secondary);\n}\n.pt-composer-stats[data-tone=muted] .pt-composer-trigger:hover,\n.pt-composer-stats[data-tone=muted] .pt-composer-trigger[data-open=true] {\n  color: var(--foreground);\n}\n.pt-composer-stats[data-compact=true] .pt-composer-trigger {\n  width: 28px;\n  min-width: 28px;\n  padding: 0;\n  gap: 0;\n}\n.pt-composer-label {\n  font-size: 13px;\n  line-height: 1;\n  font-variant-numeric: tabular-nums;\n}\n.pt-ring-svg { display: block; flex: none; transform: rotate(-90deg); }\n.pt-dial-svg { display: block; flex: none; }\n\n@keyframes pt-popover-in {\n  from { opacity: .68; transform: translateY(3px) scale(.985); }\n  to { opacity: 1; transform: translateY(0) scale(1); }\n}\n.pt-composer-popover {\n  position: fixed;\n  z-index: 1200;\n  max-width: calc(100vw - 24px);\n  max-height: min(80vh, 560px);\n  overflow-y: auto;\n  padding: 14px 16px;\n  border-radius: 14px;\n  background: var(--card);\n  font-size: 12px;\n  line-height: 1.45;\n  animation: pt-popover-in 110ms cubic-bezier(.22, 1, .36, 1);\n}\n.pt-pop-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  margin-bottom: 10px;\n}\n.pt-pop-title-group {\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n}\n.pt-pop-icon {\n  display: grid;\n  place-items: center;\n  flex: none;\n  width: 22px;\n  height: 22px;\n  border-radius: 6px;\n  background: color-mix(in srgb, var(--primary) 11%, var(--card));\n  color: var(--primary);\n}\n.pt-pop-title {\n  font-size: 13px;\n  font-weight: var(--agy-fw-semibold, 600);\n  color: var(--foreground);\n}\n.pt-pop-kpi-strip {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 8px;\n  margin-bottom: 8px;\n}\n.pt-pop-kpi {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  padding: 8px 10px;\n  border: 1px solid var(--border-subtle);\n  border-radius: 10px;\n  background: color-mix(in srgb, var(--secondary) 45%, var(--card));\n  font-variant-numeric: tabular-nums;\n}\n.pt-pop-kpi:first-child {\n  background: linear-gradient(155deg, color-mix(in srgb, var(--primary) 6%, var(--card)), var(--card) 72%);\n}\n.pt-pop-kpi span { font-size: 11px; color: var(--muted-foreground); }\n.pt-pop-kpi strong { font-size: 14px; font-weight: var(--agy-fw-semibold, 600); color: var(--foreground); }\n.pt-pop-kicker {\n  font-size: 11.5px;\n  font-weight: var(--agy-fw-semibold, 600);\n  color: var(--muted-foreground);\n  margin-bottom: 6px;\n}\n.pt-pop-sep {\n  height: 1px;\n  margin: 8px 0;\n  background: var(--border);\n}\n\n/* Context breakdown card */\n.pt-ctx-body { display: flex; flex-direction: column; }\n.pt-ctx-headline {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  gap: 12px;\n  margin-bottom: 8px;\n  font-variant-numeric: tabular-nums;\n}\n.pt-ctx-used { font-size: 14.5px; font-weight: var(--agy-fw-semibold, 600); color: var(--foreground); }\n.pt-ctx-cap { font-size: 12px; color: var(--muted-foreground); white-space: nowrap; }\n.pt-ctx-bar {\n  display: flex;\n  height: 6px;\n  gap: 1px;\n  border-radius: 9999px;\n  corner-shape: round;\n  overflow: hidden;\n  background: var(--secondary);\n  margin-bottom: 8px;\n}\n.pt-ctx-seg {\n  height: 100%;\n  transition: opacity 140ms ease, filter 140ms ease;\n  cursor: pointer;\n}\n.pt-ctx-seg[data-active=true] { filter: brightness(1.1); }\n.pt-ctx-seg[data-dimmed=true] { opacity: .32; }\n.pt-ctx-rows { display: flex; flex-direction: column; gap: 1px; }\n.pt-ctx-row {\n  display: flex;\n  align-items: center;\n  gap: 9px;\n  padding: 4px 6px;\n  margin-inline: -6px;\n  border-radius: 6px;\n  font-size: 12px;\n  font-variant-numeric: tabular-nums;\n  transition: background-color 120ms ease, opacity 140ms ease;\n}\n.pt-ctx-row:hover,\n.pt-ctx-row[data-active=true] {\n  background: var(--secondary);\n}\n.pt-ctx-row[data-dimmed=true] { opacity: .45; }\n.pt-ctx-swatch {\n  width: 9px;\n  height: 9px;\n  flex: none;\n  border-radius: 2.5px;\n}\n.pt-ctx-dot {\n  width: 7px;\n  height: 7px;\n  flex: none;\n  border-radius: 9999px;\n  corner-shape: round;\n}\n.pt-ctx-label {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  color: var(--secondary-foreground);\n}\n.pt-ctx-tok { color: var(--muted-foreground); text-align: right; white-space: nowrap; }\n.pt-ctx-pct { min-width: 3.4em; color: var(--foreground); font-weight: var(--agy-fw-medium, 500); text-align: right; white-space: nowrap; }\n.pt-ctx-cache {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  margin-top: 8px;\n  padding-top: 10px;\n  border-top: 1px solid var(--border);\n}\n.pt-cache-bar {\n  display: flex;\n  height: 5px;\n  gap: 2px;\n  border-radius: 9999px;\n  corner-shape: round;\n  overflow: hidden;\n  background: var(--secondary);\n  margin-bottom: 6px;\n}\n.pt-cache-bar > span { height: 100%; transition: width 220ms ease; }\n.pt-ctx-subagents {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  margin-top: 8px;\n  padding-top: 10px;\n  border-top: 1px solid var(--border);\n}\n.pt-subagent-line {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  font-size: 12px;\n  font-variant-numeric: tabular-nums;\n}\n.pt-subagent-dot {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  corner-shape: round;\n  flex: none;\n  background: var(--success);\n}\n.pt-subagent-dot[data-running=true] { background: var(--primary); }\n.pt-subagent-meta { color: var(--muted-foreground); font-size: 11px; white-space: nowrap; }\n\n/* Session Stats card */\n.pt-stats-body { display: flex; flex-direction: column; }\n.pt-stat-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 4px 2px;\n  font-size: 12px;\n  font-variant-numeric: tabular-nums;\n}\n.pt-stat-label { color: var(--muted-foreground); white-space: nowrap; }\n.pt-stat-val { color: var(--foreground); font-weight: var(--agy-fw-medium, 500); text-align: right; white-space: nowrap; }\n\n.pt-spark-card {\n  display: flex;\n  flex-direction: column;\n  gap: 5px;\n  margin: 6px 0;\n  padding: 9px 11px 8px;\n  border: 1px solid var(--border);\n  border-radius: 10px;\n  background: color-mix(in srgb, var(--secondary) 55%, var(--card));\n}\n.pt-spark-head {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  gap: 8px;\n  min-height: 15px;\n  font-size: 11px;\n  line-height: 1.35;\n  font-variant-numeric: tabular-nums;\n}\n.pt-spark-val { color: var(--primary); font-weight: var(--agy-fw-semibold, 600); white-space: nowrap; }\n.pt-spark-meta { color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.pt-spark-svg { width: 100%; height: 44px; display: block; overflow: visible; cursor: crosshair; }\n.pt-spark-detail {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding-top: 4px;\n  border-top: 1px solid var(--border);\n  font-size: 10.5px;\n  color: var(--muted-foreground);\n  font-variant-numeric: tabular-nums;\n}\n\n.pt-stats-more-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  width: 100%;\n  padding: 5px 2px;\n  border: 0;\n  border-radius: 6px;\n  background: transparent;\n  color: var(--muted-foreground);\n  font: inherit;\n  font-size: 12px;\n  text-align: left;\n  cursor: pointer;\n}\n.pt-stats-more-btn:hover { color: var(--foreground); }\n.pt-ctx-chevron {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  transition: transform 140ms ease;\n}\n.pt-ctx-chevron[data-open=true] { transform: rotate(90deg); }\n.pt-stats-more-list { display: flex; flex-direction: column; padding-left: 8px; }\n\n/* AGY Right Sidebar Overview — Unified Card System */\n.pt-side-overview {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  height: 100%;\n  overflow: auto;\n  padding: 14px 12px 18px;\n  background: var(--background);\n  color: var(--foreground);\n}\n.pt-ov-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding: 0 2px;\n}\n.pt-ov-title-group {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  min-width: 0;\n}\n.pt-ov-icon {\n  display: grid;\n  place-items: center;\n  flex: none;\n  width: 26px;\n  height: 26px;\n  border-radius: 7px;\n  background: color-mix(in srgb, var(--primary) 12%, var(--card));\n  color: var(--primary);\n}\n.pt-side-overview h2 {\n  margin: 0;\n  font-family: inherit;\n  font-size: 14.5px;\n  font-weight: var(--agy-fw-semibold, 600);\n  letter-spacing: -.015em;\n}\n.pt-ov-card {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  padding: 12px 13px;\n}\n.pt-ov-card-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n}\n.pt-ov-sec-title {\n  font-size: 12.5px;\n  font-weight: var(--agy-fw-semibold, 600);\n  color: var(--foreground);\n}\n.pt-ov-kpi-grid {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 8px;\n}\n.pt-ov-kpi {\n  display: flex;\n  flex-direction: column;\n  gap: 3px;\n  padding: 9px 10px;\n  border: 1px solid var(--border-subtle);\n  border-radius: 10px;\n  background: color-mix(in srgb, var(--secondary) 46%, var(--card));\n  font-variant-numeric: tabular-nums;\n}\n.pt-ov-kpi-accent {\n  background: linear-gradient(155deg, color-mix(in srgb, var(--primary) 7%, var(--card)), var(--card) 72%);\n  border-color: color-mix(in srgb, var(--primary) 18%, var(--border-subtle));\n}\n.pt-ov-kpi span { font-size: 11px; color: var(--muted-foreground); }\n.pt-ov-kpi strong { font-size: 14.5px; font-weight: var(--agy-fw-semibold, 600); color: var(--foreground); letter-spacing: -.01em; }\n.pt-ov-ctx-strip {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  padding: 9px 10px;\n  border: 1px solid var(--border-subtle);\n  border-radius: 10px;\n  background: color-mix(in srgb, var(--secondary) 32%, var(--card));\n}\n.pt-ov-ctx-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  font-size: 11.5px;\n  color: var(--muted-foreground);\n  font-variant-numeric: tabular-nums;\n}\n.pt-ov-ctx-label {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  color: var(--foreground);\n  font-weight: var(--agy-fw-medium, 500);\n}\n.pt-ov-ctx-track {\n  height: 6px;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: color-mix(in srgb, var(--secondary) 92%, var(--border));\n  overflow: hidden;\n}\n.pt-ov-ctx-fill {\n  height: 100%;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: var(--primary);\n  transition: width 240ms cubic-bezier(.22, 1, .36, 1);\n}\n.pt-ov-ctx-fill[data-tone=warn] { background: var(--warning); }\n.pt-ov-ctx-fill[data-tone=error] { background: var(--error); }\n.pt-ov-time-bar {\n  display: flex;\n  height: 6px;\n  gap: 2px;\n  border-radius: 9999px;\n  corner-shape: round;\n  overflow: hidden;\n  background: var(--secondary);\n}\n.pt-ov-time-bar > span { height: 100%; border-radius: 9999px; corner-shape: round; transition: width 240ms ease; }\n.pt-ov-rows { display: flex; flex-direction: column; gap: 2px; }\n.pt-stat-label-dot {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n}\n.pt-stat-label-dot i {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  corner-shape: round;\n  flex: none;\n}\n.pt-ov-sublist {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  margin: 0 -4px;\n}\n\n/* AGY 20-dot Capsule Task Progress Bar */\n.pt-progress {\n  width: 100%;\n  padding: 11px 13px;\n  border: 1px solid var(--border);\n  border-radius: 12px;\n  background: var(--card);\n  color: var(--foreground);\n  font-size: 12.5px;\n}\n.pt-side-overview .pt-progress {\n  padding: 0;\n  border: 0;\n  border-radius: 0;\n  background: transparent;\n}\n.pt-progress-head {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  width: 100%;\n  padding: 0;\n  border: 0;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  text-align: left;\n  cursor: pointer;\n}\n.pt-progress-title {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-weight: var(--agy-fw-medium, 500);\n}\n.pt-progress-badge {\n  display: inline-flex;\n  align-items: center;\n  height: 19px;\n  padding: 0 7px;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: color-mix(in srgb, var(--primary) 12%, transparent);\n  color: var(--primary);\n  font-size: 10.5px;\n  font-weight: var(--agy-fw-medium, 500);\n  font-variant-numeric: tabular-nums;\n}\n.pt-progress-pct {\n  flex: none;\n  font-size: 11.5px;\n  font-variant-numeric: tabular-nums;\n  color: var(--muted-foreground);\n}\n.pt-dot-progress {\n  position: relative;\n  width: 100%;\n  height: 14px;\n  margin-top: 8px;\n  border: 1px solid color-mix(in srgb, var(--border) 90%, transparent);\n  border-radius: 9999px;\n  corner-shape: round;\n  background: color-mix(in srgb, var(--secondary) 75%, var(--card));\n  overflow: hidden;\n}\n.pt-dot-progress-fill {\n  position: absolute;\n  inset: 0 auto 0 0;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: color-mix(in srgb, var(--primary) 18%, transparent);\n  transition: width 260ms cubic-bezier(.22, 1, .36, 1);\n}\n.pt-dot-progress-fill[data-full=true] {\n  background: color-mix(in srgb, var(--success) 18%, transparent);\n}\n.pt-dot-progress-edge {\n  position: absolute;\n  right: 1px;\n  top: 50%;\n  transform: translateY(-50%);\n  width: 2px;\n  height: 60%;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: var(--primary);\n}\n.pt-dot-progress-dots {\n  position: relative;\n  z-index: 2;\n  display: grid;\n  grid-template-columns: repeat(20, 1fr);\n  align-items: center;\n  justify-items: center;\n  width: 100%;\n  height: 100%;\n  pointer-events: none;\n}\n.pt-dot-progress-pip {\n  width: 2.5px;\n  height: 2.5px;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: color-mix(in srgb, var(--foreground) 20%, transparent);\n}\n.pt-dot-progress-pip[data-filled=true] {\n  background: var(--primary);\n}\n.pt-progress-steps {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  margin: 8px 0 0;\n  padding: 0;\n  list-style: none;\n}\n.pt-progress-steps li {\n  display: flex;\n  align-items: baseline;\n  gap: 7px;\n  padding: 4px 7px;\n  border-radius: 6px;\n  font-size: 12px;\n  line-height: 1.45;\n  color: var(--secondary-foreground);\n}\n.pt-progress-steps li[data-status=completed] { color: var(--muted-foreground); }\n.pt-progress-steps li[data-status=in_progress] {\n  background: var(--secondary);\n  color: var(--foreground);\n  font-weight: var(--agy-fw-medium, 500);\n}\n.pt-progress-steps li[data-status=in_progress] .pt-step-mark { color: var(--primary); }\n.pt-progress-steps li[data-status=completed] .pt-step-mark { color: var(--success); }\n.pt-step-mark {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  flex: none;\n  width: 14px;\n  height: 14px;\n  margin-top: 2px;\n}\n\n/* Project-styled Tooltip (hover + keyboard focus-visible) */\n[data-pt-tooltip] {\n  position: relative;\n}\n[data-pt-tooltip]::after {\n  content: attr(data-pt-tooltip);\n  position: absolute;\n  left: 50%;\n  bottom: calc(100% + 7px);\n  transform: translate(-50%, 3px);\n  padding: 4px 8px;\n  border-radius: 7px;\n  background: #181a1f;\n  color: #f8fafc;\n  border: 1px solid rgba(255, 255, 255, .1);\n  font-size: 11.5px;\n  font-weight: var(--agy-fw-medium, 500);\n  line-height: 1.3;\n  white-space: nowrap;\n  pointer-events: none;\n  opacity: 0;\n  z-index: 10040;\n  box-shadow: 0 6px 18px rgba(15, 23, 42, .18);\n  transition: opacity 110ms ease, transform 110ms ease;\n}\nbody[data-ds-dark-theme] [data-pt-tooltip]::after {\n  background: #2b2f38;\n  color: #f8fafc;\n  border-color: rgba(255, 255, 255, .14);\n}\n[data-pt-tooltip-pos=bottom]::after {\n  bottom: auto;\n  top: calc(100% + 7px);\n  transform: translate(-50%, -3px);\n}\n[data-pt-tooltip]:hover::after,\n[data-pt-tooltip]:focus-visible::after {\n  opacity: 1;\n  transform: translate(-50%, 0);\n}\n\n/* Per-turn footer */\n.pt-turn-meta {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 10px;\n  padding: 5px 0;\n  color: var(--muted-foreground);\n  font-size: 11.5px;\n  font-variant-numeric: tabular-nums;\n}\n.pt-turn-time {\n  padding: 2px 8px;\n  margin-left: -8px;\n  border: 0;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n.pt-turn-time:hover,\n.pt-turn-time[aria-expanded=true] {\n  background: var(--secondary);\n  color: var(--foreground);\n}\n.pt-tool-details {\n  display: grid;\n  flex-basis: 100%;\n  gap: 0;\n  margin: 4px 0 0;\n  padding: 4px 10px;\n  border: 1px solid var(--border);\n  border-radius: 10px;\n  background: var(--card);\n  list-style: none;\n}\n.pt-tool-details li {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 5px 0;\n  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);\n  font-size: 11px;\n  color: var(--secondary-foreground);\n}\n.pt-tool-details li + li { border-top: 1px solid var(--border-subtle); }\n.pt-tool-details li > span:last-child {\n  padding: 1px 6px;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: var(--secondary);\n  color: var(--muted-foreground);\n}\n.pt-branch button { border: 0; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 11px; cursor: pointer; }\n.pt-branch [role=alert] { color: var(--error); }\n\n/* AGY Titlebar QuickPopover */\n[data-conversation-header-corner]:has(> .pt-quick-host) {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n}\n.pt-quick-host { display: inline-flex; align-items: center; }\n.pt-qp-pop {\n  position: fixed;\n  z-index: 1200;\n  display: flex;\n  flex-direction: column;\n  width: min(820px, calc(100vw - 24px));\n  height: clamp(440px, 76vh, 680px);\n  max-height: calc(100vh - 80px);\n  padding: 0;\n  overflow: hidden;\n  animation: pt-popover-in 150ms cubic-bezier(.22, 1, .36, 1);\n}\n.pt-qp {\n  display: flex;\n  flex-direction: column;\n  flex: 1;\n  min-width: 0;\n  min-height: 0;\n  width: 100%;\n  height: 100%;\n  container: agy-qp / inline-size;\n  color: var(--foreground);\n  font-size: 13px;\n}\n.pt-qp-head {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px 10px;\n  padding: 10px 14px;\n  border-bottom: 1px solid var(--border);\n  background: color-mix(in srgb, var(--secondary) 24%, var(--card));\n  flex: none;\n  min-width: 0;\n}\n.pt-qp-brand {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  flex: none;\n}\n.pt-qp-icon {\n  display: grid;\n  place-items: center;\n  width: 24px;\n  height: 24px;\n  border-radius: 7px;\n  background: color-mix(in srgb, var(--primary) 12%, var(--card));\n  color: var(--primary);\n}\n.pt-qp-title {\n  font-size: 14px;\n  font-weight: var(--agy-fw-semibold, 600);\n  line-height: 1.3;\n  letter-spacing: -.01em;\n  white-space: nowrap;\n}\n.pt-qp-tabs {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n  padding: 2px;\n  border: 1px solid var(--border);\n  border-radius: 9999px;\n  corner-shape: round;\n  background: color-mix(in srgb, var(--secondary) 48%, var(--card));\n  max-width: 100%;\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n.pt-qp-tabs::-webkit-scrollbar { display: none; }\n.pt-qp-tab {\n  border: 0 !important;\n  border-radius: 9999px !important;\n  corner-shape: round !important;\n  background: transparent !important;\n  color: var(--muted-foreground);\n  font: inherit;\n  font-size: 12px;\n  font-weight: var(--agy-fw-medium, 500);\n  line-height: 1;\n  padding: 6px 12px;\n  cursor: pointer;\n  white-space: nowrap;\n  transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease;\n}\n.pt-qp-tab:hover:not([aria-current=page]) { color: var(--foreground); }\n.pt-qp-tab[aria-current=page] {\n  background: var(--card) !important;\n  color: var(--foreground);\n  box-shadow: 0 1px 2.5px rgba(15, 23, 42, .09);\n}\nbody[data-ds-dark-theme] .pt-qp-tab[aria-current=page] {\n  background: color-mix(in srgb, var(--foreground) 12%, var(--card)) !important;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, .28);\n}\n.pt-qp-actions {\n  display: inline-flex;\n  align-items: center;\n  gap: 3px;\n  flex: none;\n}\n.pt-qp-open {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 28px;\n  height: 28px;\n  padding: 0;\n  border: 0;\n  border-radius: 9999px;\n  corner-shape: round;\n  background: transparent;\n  color: var(--muted-foreground);\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n.pt-qp-open:hover { background: var(--secondary); color: var(--foreground); }\n.pt-qp-scroll {\n  display: flex;\n  flex-direction: column;\n  flex: 1;\n  min-height: 0;\n  overflow-y: auto;\n  overflow-x: hidden;\n  padding: 14px 16px;\n  gap: 14px;\n  background: var(--card);\n  scrollbar-gutter: stable;\n}\n.pt-qp-scroll-settings {\n  padding: 0;\n  overflow: hidden;\n  scrollbar-gutter: auto;\n}\n\n/* Sidebar project session limit extras */\n[data-pt-hidden] { display: none !important; }\n.pt-project-more,\n.pt-project-extra {\n  display: block;\n  width: 100%;\n  padding: 7px 12px;\n  border: 0;\n  border-radius: 6px;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font: inherit;\n  font-size: 12px;\n  text-align: left;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  overflow: hidden;\n  cursor: pointer;\n}\n.pt-project-extra { color: var(--dsw-alias-label-primary); }\n.pt-project-extra:hover,\n.pt-project-more:hover { background: #8881; }\n\n/* Responsive container queries */\n@container agy-qp (max-width: 640px) {\n  .pt-metrics, .pt-grid2 { grid-template-columns: 1fr; }\n  .pt-settings-search { flex: 1 1 100%; max-width: none; }\n}\n@container pt-page (max-width: 720px) {\n  .pt-header-wrap { padding: 14px 16px 10px; }\n  .pt-content { padding: 6px 16px 20px; }\n  .pt-settings-nav { padding: 2px 16px 10px; }\n  .pt-settings-search { flex: 1 1 100%; max-width: none; }\n  .pt-settings-panel { padding: 0 16px 20px; }\n  .pt-setting { padding-inline: 14px; }\n  .pt-setting-control { max-width: 54%; }\n  .pt-font-control { flex-wrap: wrap; justify-content: flex-end; }\n  .pt-bubble-head { align-items: flex-start; flex-direction: column; }\n  .pt-bubble-head .pt-bubble-meta { flex: 0 0 auto; width: 100%; }\n  .pt-bubble-controls { justify-content: flex-start; margin-inline-start: 0; }\n  .pt-grid2 { grid-template-columns: 1fr; }\n}\n@container pt-page (max-width: 560px) {\n  .pt-metrics, .pt-metrics-2 { grid-template-columns: 1fr; }\n  .pt-heat { padding: 2px 14px 14px; }\n  .pt-heat-grid { gap: 2px; }\n  .pt-health-row { grid-template-columns: minmax(76px, 110px) minmax(0, 1fr) 36px; gap: 8px; }\n  .pt-health-rail { gap: 2px; }\n  .pt-dist-card { grid-template-columns: 1fr; justify-items: center; }\n  .pt-dist-card-legend { width: 100%; }\n}\n@container pt-page (max-width: 520px) {\n  .pt-tabs.pt-settings-tabs {\n    display: grid;\n    grid-template-columns: repeat(3, minmax(0, 1fr));\n    width: 100%;\n    gap: 3px;\n    overflow: visible;\n    border-radius: 12px;\n  }\n  .pt-tabs.pt-settings-tabs .pt-tab {\n    min-width: 0;\n    min-height: 32px;\n    padding: 4px 6px;\n    border-radius: 9px !important;\n    white-space: normal;\n  }\n}\n@container pt-page (max-width: 420px) {\n  .pt-header {\n    grid-template-columns: minmax(0, 1fr);\n    gap: 10px;\n  }\n  .pt-toolbar {\n    justify-content: space-between;\n  }\n  .pt-tabs.pt-settings-tabs .pt-tab {\n    font-size: 12px;\n    padding: 4px;\n  }\n}\n@media (max-width: 640px) {\n  .pt-side-overview:not(.pt-overview-pinned) { display: none; }\n  .pt-monitor { max-height: 140px; overflow: auto; }\n}\n@container (max-width: 520px) {\n  .pt-composer-trigger { width: 28px; min-width: 28px; padding: 0; gap: 0; }\n  .pt-composer-label { display: none; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .pt-view-in,\n  .pt-spin,\n  .pt-composer-popover,\n  .pt-select-menu,\n  .pt-font-popup,\n  .pt-color-pop,\n  .pt-qp-pop,\n  [data-pt-tooltip]::after,\n  .pt-modal-card,\n  .pt-dot-progress-fill,\n  .pt-ctx-seg,\n  .pt-ctx-row,\n  .pt-status-dot,\n  .pt-monitor-row i { animation: none; transition: none; }\n}\n";
 // Small, reversible adapters for native UI pieces that do not yet expose slots.
 function nativeClass(moduleName, localName) {
   const tag = [...document.querySelectorAll('style[data-plugin-css]')].find(node => node.dataset.pluginCss.endsWith(`/${moduleName}.module.css`))
@@ -350,7 +350,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
   const store = createSettingsStore(localStorage)
   const useSettings = () => useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot)
   const PANEL = 'dsh-powertools'
-  const VERSION = '2.1.25'
+  const VERSION = '2.1.26'
   let context
   let changePage = () => {}
   const openPanel = (page = 'general') => { changePage(page); context.layout.selectPanel(PANEL) }
@@ -1035,12 +1035,40 @@ function createPowertools(require, archivePlugin, editPlugin) {
     return data
   }
 
-  function GlobalOverview({ sessions, workspaces, statuses, currentSessionId, liveUsage, liveStats, settings, onSelectSession, refreshKey = 0 }) {
+  function pad2(v) {
+    return v < 10 ? `0${v}` : String(v)
+  }
+
+  function formatDateTimeRange(startMs) {
+    if (!Number.isFinite(startMs) || startMs <= 0) return '全部记录 - 现在'
+    const d = new Date(startMs)
+    return `${d.getFullYear()}/${pad2(d.getMonth() + 1)}/${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())} - 现在`
+  }
+
+  function formatAxisTick(ms, showClock) {
+    const d = new Date(ms)
+    if (showClock) return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`
+    return `${pad2(d.getMonth() + 1)}/${pad2(d.getDate())}`
+  }
+
+  function formatBucketLabel(ms, showClock) {
+    const d = new Date(ms)
+    const md = `${pad2(d.getMonth() + 1)}/${pad2(d.getDate())}`
+    return showClock ? `${md} ${pad2(d.getHours())}:${pad2(d.getMinutes())}` : md
+  }
+
+  function formatCount(n) {
+    if (!Number.isFinite(n) || n <= 0) return '0'
+    if (n < 100000) return Math.round(n).toLocaleString()
+    return formatTokens(n, 'auto')
+  }
+
+  function GlobalOverview({ sessions, workspaces, statuses, currentSessionId, liveUsage, liveStats, settings, refreshKey = 0 }) {
     const [range, setRange] = useState('all')
     const [modelFilter, setModelFilter] = useState('all')
     const [wsFilter, setWsFilter] = useState('all')
-    const [wsMetric, setWsMetric] = useState('tokens')
-    const [sessionSort, setSessionSort] = useState('recent')
+    const [heatMetric, setHeatMetric] = useState('tokens')
+    const [heatHover, setHeatHover] = useState(null)
     const hostTelemetry = useHostTelemetry(refreshKey)
 
     const fmt = v => formatTokens(v, settings.tokenUnit)
@@ -1097,15 +1125,6 @@ function createPowertools(require, archivePlugin, editPlugin) {
       const statsSrc = isCurrent && liveStats ? liveStats : null
       const turns = Math.max(statsSrc?.turns ?? 0, host?.turns ?? 0)
       const steps = Math.max(statsSrc?.steps ?? 0, host?.steps ?? 0)
-      const llmMs = Math.max(statsSrc?.llmMs ?? 0, host?.llmMs ?? 0)
-      const toolMs = Math.max(statsSrc?.toolMs ?? 0, host?.toolMs ?? 0)
-      const ttftMs = Math.max(statsSrc?.ttftMs ?? 0, host?.ttftMs ?? 0)
-      const ttftSteps = Math.max(statsSrc?.ttftSteps ?? 0, host?.ttftSteps ?? 0)
-      const decodeMs = Math.max(statsSrc?.decodeMs ?? 0, host?.decodeMs ?? 0)
-      const decodeTokens = Math.max(statsSrc?.decodeTokens ?? 0, host?.decodeTokens ?? 0)
-      const contextUsed = host?.contextUsed ?? 0
-      const contextWindow = host?.contextWindow ?? 0
-      const contextPct = contextWindow > 0 ? Math.min(100, Math.round((contextUsed / contextWindow) * 100)) : null
       const blank = Boolean((live?.blank ?? host?.blank) && totalTokens === 0 && steps === 0 && turns === 0)
       if (blank) continue
 
@@ -1113,7 +1132,12 @@ function createPowertools(require, archivePlugin, editPlugin) {
       if (ws.key !== '__ungrouped__' && !wsOptionsMap.has(ws.key)) wsOptionsMap.set(ws.key, ws)
       const modelRaw = host?.model || ''
       const modelLabel = shortModelName(modelRaw)
+      const createdAt = Math.min(
+        ...[Number(live?.createdAt ?? 0), Number(host?.createdAt ?? 0)].filter(v => Number.isFinite(v) && v > 0),
+      )
+      const safeCreatedAt = Number.isFinite(createdAt) ? createdAt : 0
       const updatedAt = Math.max(Number(live?.updatedAt ?? 0), Number(live?.createdAt ?? 0), Number(host?.updatedAt ?? 0))
+      const hasError = Boolean(host?.hasError || live?.promptError)
       mergedRecords.push({
         id,
         title: live?.title || host?.title || '未命名会话',
@@ -1122,27 +1146,19 @@ function createPowertools(require, archivePlugin, editPlugin) {
         modelRaw,
         isSubagent,
         isArchived,
-        canOpen: Boolean(live && !archived.has(id) && !isSubagent),
         running: Boolean(statuses?.get?.(id)?.running || live?.running),
         pending: Boolean(statuses?.get?.(id)?.pendingInteraction),
         unread: Boolean(statuses?.get?.(id)?.completionUnread),
+        hasError,
+        createdAt: safeCreatedAt,
         updatedAt,
         turns,
         steps,
-        llmMs,
-        toolMs,
-        ttftMs,
-        ttftSteps,
-        decodeMs,
-        decodeTokens,
-        speed: decodeMs > 0 && decodeTokens > 0 ? decodeTokens / (decodeMs / 1000) : null,
+        requests: Math.max(steps, turns, totalTokens > 0 ? 1 : 0),
         inputTokens,
         outputTokens,
         cacheReadTokens,
         totalTokens,
-        contextUsed,
-        contextWindow,
-        contextPct,
       })
     }
 
@@ -1167,110 +1183,156 @@ function createPowertools(require, archivePlugin, editPlugin) {
     const archivedInScope = primaryRecords.filter(r => r.isArchived).length
     const runningCount = activeRecords.filter(r => r.running).length
     const pendingCount = activeRecords.filter(r => r.pending).length
-    const unreadCount = activeRecords.filter(r => r.unread).length
 
-    let totalTurns = 0, totalSteps = 0, totalIn = 0, totalOut = 0, totalCache = 0
-    let totalLlmMs = 0, totalToolMs = 0, totalDecodeMs = 0, totalDecodeTok = 0, totalTtftMs = 0, totalTtftSteps = 0
+    let totalTurns = 0, totalSteps = 0, totalRequests = 0, errorRequests = 0
+    let totalIn = 0, totalOut = 0, totalCache = 0
     for (const r of scopedAll) {
       totalTurns += r.turns
       totalSteps += r.steps
+      totalRequests += r.requests
+      if (r.hasError) errorRequests += 1
       totalIn += r.inputTokens
       totalOut += r.outputTokens
       totalCache += r.cacheReadTokens
-      totalLlmMs += r.llmMs
-      totalToolMs += r.toolMs
-      totalDecodeMs += r.decodeMs
-      totalDecodeTok += r.decodeTokens
-      totalTtftMs += r.ttftMs
-      totalTtftSteps += r.ttftSteps
     }
     if (wsFilter === 'all' && modelFilter === 'all' && liveUsage && (!currentSessionId || !liveById[currentSessionId])) {
       const r = usageReading(liveUsage)
       if (r) { totalIn += r.input; totalOut += r.output; totalCache += Math.max(0, liveUsage.cacheReadTokens ?? 0) }
     }
+    const displayRequests = totalSteps > 0 ? totalSteps : totalRequests
+    const successRequests = Math.max(0, displayRequests - errorRequests)
     const grandTotal = totalIn + totalOut
     const globalCachePct = totalIn > 0 ? (totalCache / totalIn) * 100 : null
-    const avgDecodeSpeed = totalDecodeMs > 0 && totalDecodeTok > 0 ? totalDecodeTok / (totalDecodeMs / 1000) : speedReading(liveStats)
-    const avgTtftMs = totalTtftSteps > 0 ? totalTtftMs / totalTtftSteps : null
-    const totalDurationMs = totalLlmMs + totalToolMs
 
-    const chrono = [...primaryRecords].sort((a, b) => a.updatedAt - b.updatedAt).slice(-16)
-    const stepSeries = chrono.length >= 2 ? chrono.map(r => r.steps || 1) : [0, totalSteps || activeRecords.length]
-    const tokSeries = chrono.length >= 2 ? chrono.map(r => r.totalTokens) : [0, grandTotal]
-    const speedPts = chrono.filter(r => r.speed != null).map(r => r.speed)
-    const speedSeries = speedPts.length >= 2 ? speedPts : [0, avgDecodeSpeed ?? 0]
+    // Time window for heatmap (36 cols x 7 rows = 252 buckets) and health timeline (32 buckets)
+    const validTimestamps = scopedAll
+      .flatMap(r => [r.createdAt, r.updatedAt])
+      .filter(ts => Number.isFinite(ts) && ts > 0 && ts <= now + 60000)
+    const earliestInScope = validTimestamps.length > 0 ? Math.min(...validTimestamps) : now - 86400000
+    const windowEnd = now
+    const windowStart = cutoff > 0
+      ? cutoff
+      : Math.min(earliestInScope, windowEnd - 86400000)
+    const windowSpan = Math.max(3600000, windowEnd - windowStart)
+    const showClockAxis = windowSpan <= 4 * 86400000
 
-    const modelStatsMap = new Map()
-    for (const r of scopedAll) {
-      if (!r.modelKey) continue
-      if (!modelStatsMap.has(r.modelKey)) {
-        modelStatsMap.set(r.modelKey, {
-          id: r.modelKey, label: r.modelKey, sessions: 0, steps: 0, turns: 0,
-          input: 0, output: 0, cache: 0, tokens: 0, decodeMs: 0, decodeTokens: 0, llmMs: 0,
-        })
+    const HEAT_COLS = 36
+    const HEAT_ROWS = 7
+    const HEAT_TOTAL = HEAT_COLS * HEAT_ROWS
+    const heatCells = Array.from({ length: HEAT_TOTAL }, (_, idx) => {
+      const t0 = windowStart + (idx / HEAT_TOTAL) * windowSpan
+      return {
+        idx,
+        time: t0,
+        label: formatBucketLabel(t0, showClockAxis),
+        tokens: 0,
+        requests: 0,
       }
-      const m = modelStatsMap.get(r.modelKey)
-      if (!r.isSubagent) m.sessions += 1
-      m.steps += r.steps; m.turns += r.turns
-      m.input += r.inputTokens; m.output += r.outputTokens; m.cache += r.cacheReadTokens; m.tokens += r.totalTokens
-      m.decodeMs += r.decodeMs; m.decodeTokens += r.decodeTokens; m.llmMs += r.llmMs
-    }
-    const modelStats = [...modelStatsMap.values()].sort((a, b) => b.tokens - a.tokens || b.steps - a.steps)
-    const maxModelTokens = Math.max(1, ...modelStats.map(m => m.tokens || m.steps))
-
-    const wsStatsMap = new Map()
-    for (const r of primaryRecords) {
-      const ws = r.ws
-      if (!wsStatsMap.has(ws.key)) {
-        wsStatsMap.set(ws.key, {
-          id: ws.key,
-          filterKey: ws.key === '__ungrouped__' ? null : ws.key,
-          label: ws.label,
-          sessions: 0,
-          steps: 0,
-          tokens: 0,
-          durationMs: 0,
-        })
-      }
-      const rec = wsStatsMap.get(ws.key)
-      rec.sessions += 1
-      rec.steps += r.steps
-      rec.tokens += r.totalTokens
-      rec.durationMs += r.llmMs + r.toolMs
-    }
-    const wsStats = [...wsStatsMap.values()].sort((a, b) => b.tokens - a.tokens || b.sessions - a.sessions)
-
-    const hasModels = modelStats.length > 0
-    const leftDonutItems = hasModels
-      ? modelStats.slice(0, 5).map(m => ({ id: m.id, filterKey: m.id, label: m.label, value: m.tokens || m.steps, display: m.tokens > 0 ? fmt(m.tokens) : `${m.steps} 次` }))
-      : wsStats.filter(w => w.tokens > 0).slice(0, 5).map(w => ({ id: w.id, filterKey: w.filterKey, label: w.label, value: w.tokens, display: fmt(w.tokens) }))
-
-    const wsMetricKey = wsMetric === 'duration' && totalDurationMs > 0 ? 'duration' : wsMetric === 'sessions' ? 'sessions' : 'tokens'
-    const rightDonutSorted = [...wsStats].sort((a, b) => (wsMetricKey === 'duration' ? b.durationMs - a.durationMs : wsMetricKey === 'sessions' ? b.sessions - a.sessions : b.tokens - a.tokens))
-    const rightDonutItems = rightDonutSorted
-      .filter(w => (wsMetricKey === 'duration' ? w.durationMs > 0 : wsMetricKey === 'sessions' ? w.sessions > 0 : w.tokens > 0))
-      .slice(0, 5)
-      .map(w => ({
-        id: w.id,
-        filterKey: w.filterKey,
-        label: w.label,
-        value: wsMetricKey === 'duration' ? w.durationMs : wsMetricKey === 'sessions' ? w.sessions : w.tokens,
-        display: wsMetricKey === 'duration' ? formatDurationLong(w.durationMs) : wsMetricKey === 'sessions' ? `${w.sessions}` : fmt(w.tokens),
-      }))
-
-    const listCandidates = [...primaryRecords].filter(r => r.canOpen || r.totalTokens > 0 || r.steps > 0)
-    listCandidates.sort((a, b) => {
-      if (sessionSort === 'tokens') return b.totalTokens - a.totalTokens || b.updatedAt - a.updatedAt
-      if (sessionSort === 'context') return (b.contextPct ?? -1) - (a.contextPct ?? -1) || b.totalTokens - a.totalTokens
-      const pa = (a.pending ? 3 : a.running ? 2 : a.unread ? 1 : 0)
-      const pb = (b.pending ? 3 : b.running ? 2 : b.unread ? 1 : 0)
-      if (pa !== pb) return pb - pa
-      return b.updatedAt - a.updatedAt
     })
-    const visibleSessions = listCandidates.slice(0, 8)
 
-    const toggleWorkspaceFilter = key => setWsFilter(prev => (prev === key ? 'all' : key))
-    const toggleModelFilter = key => setModelFilter(prev => (prev === key ? 'all' : key))
+    const TIMELINE_SLOTS = 32
+    const sparkReqBuckets = new Array(16).fill(0)
+    const sparkTokBuckets = new Array(16).fill(0)
+
+    const entityMode = modelOptions.length > 0 ? 'model' : 'workspace'
+    const entityMap = new Map()
+    const ensureEntity = (key, label, filterKey) => {
+      if (!entityMap.has(key)) {
+        entityMap.set(key, {
+          id: key,
+          label,
+          filterKey,
+          tokens: 0,
+          requests: 0,
+          errors: 0,
+          slots: new Array(TIMELINE_SLOTS).fill(0), // 0 = idle, 1 = ok, 2 = error
+        })
+      }
+      return entityMap.get(key)
+    }
+
+    for (const r of scopedAll) {
+      const tEnd = Math.min(windowEnd, Math.max(windowStart, r.updatedAt || windowEnd))
+      const tStart = r.createdAt > 0 && r.createdAt <= tEnd
+        ? Math.max(windowStart, r.createdAt)
+        : tEnd
+      const reqWeight = r.steps > 0 ? r.steps : (r.requests || 1)
+      const tokWeight = r.totalTokens
+
+      const h0 = Math.min(HEAT_TOTAL - 1, Math.max(0, Math.floor(((tStart - windowStart) / windowSpan) * HEAT_TOTAL)))
+      const h1 = Math.min(HEAT_TOTAL - 1, Math.max(h0, Math.floor(((tEnd - windowStart) / windowSpan) * HEAT_TOTAL)))
+      const spreadCount = Math.min(h1 - h0 + 1, Math.max(1, Math.min(reqWeight, 14)))
+      for (let s = 0; s < spreadCount; s += 1) {
+        const bi = spreadCount === 1 ? h1 : Math.round(h0 + (s / (spreadCount - 1)) * (h1 - h0))
+        heatCells[bi].tokens += tokWeight / spreadCount
+        heatCells[bi].requests += reqWeight / spreadCount
+      }
+
+      const sp0 = Math.min(15, Math.max(0, Math.floor(((tStart - windowStart) / windowSpan) * 16)))
+      const sp1 = Math.min(15, Math.max(sp0, Math.floor(((tEnd - windowStart) / windowSpan) * 16)))
+      const spSpan = sp1 - sp0 + 1
+      for (let k = sp0; k <= sp1; k += 1) {
+        sparkReqBuckets[k] += reqWeight / spSpan
+        sparkTokBuckets[k] += tokWeight / spSpan
+      }
+
+      if (entityMode === 'model' && !r.modelKey) continue
+      const eKey = entityMode === 'model' ? r.modelKey : r.ws.key
+      const eLabel = entityMode === 'model' ? r.modelKey : r.ws.label
+      const eFilter = entityMode === 'model' ? r.modelKey : (r.ws.key === '__ungrouped__' ? null : r.ws.key)
+      const ent = ensureEntity(eKey, eLabel, eFilter)
+      ent.tokens += tokWeight
+      ent.requests += reqWeight
+      if (r.hasError) ent.errors += 1
+
+      const m0 = Math.min(TIMELINE_SLOTS - 1, Math.max(0, Math.floor(((tStart - windowStart) / windowSpan) * TIMELINE_SLOTS)))
+      const m1 = Math.min(TIMELINE_SLOTS - 1, Math.max(m0, Math.floor(((tEnd - windowStart) / windowSpan) * TIMELINE_SLOTS)))
+      const mSpread = Math.min(m1 - m0 + 1, Math.max(1, Math.min(reqWeight, 8)))
+      for (let s = 0; s < mSpread; s += 1) {
+        const mi = mSpread === 1 ? m1 : Math.round(m0 + (s / (mSpread - 1)) * (m1 - m0))
+        if (r.hasError && s === mSpread - 1) ent.slots[mi] = 2
+        else if (ent.slots[mi] === 0) ent.slots[mi] = 1
+      }
+    }
+
+    const maxHeatVal = Math.max(0, ...heatCells.map(c => (heatMetric === 'tokens' ? c.tokens : c.requests)))
+    const heatLevel = val => {
+      if (val <= 0 || maxHeatVal <= 0) return 0
+      const ratio = val / maxHeatVal
+      if (ratio >= 0.72) return 4
+      if (ratio >= 0.42) return 3
+      if (ratio >= 0.16) return 2
+      return 1
+    }
+    const heatAxisLabels = Array.from({ length: 5 }, (_, i) => {
+      const ts = windowStart + (i / 4) * windowSpan
+      return formatAxisTick(ts, showClockAxis)
+    })
+
+    const entityList = [...entityMap.values()].sort((a, b) => b.tokens - a.tokens || b.requests - a.requests)
+    const overallHealthPct = displayRequests > 0
+      ? (errorRequests > 0 ? Math.min(99, Math.max(0, Math.round((successRequests / displayRequests) * 100))) : 100)
+      : 100
+
+    const tokenDonutItems = entityList
+      .filter(e => e.tokens > 0)
+      .slice(0, 5)
+      .map(e => ({ id: e.id, filterKey: e.filterKey, label: e.label, value: e.tokens, display: fmt(e.tokens) }))
+
+    const reqDonutItems = [...entityList]
+      .sort((a, b) => b.requests - a.requests || b.tokens - a.tokens)
+      .filter(e => e.requests > 0)
+      .slice(0, 5)
+      .map(e => ({ id: e.id, filterKey: e.filterKey, label: e.label, value: e.requests, display: formatCount(e.requests) }))
+
+    const toggleEntityFilter = key => {
+      if (!key) return
+      if (entityMode === 'model') setModelFilter(prev => (prev === key ? 'all' : key))
+      else setWsFilter(prev => (prev === key ? 'all' : key))
+    }
+    const activeEntityFilter = entityMode === 'model'
+      ? (modelFilter !== 'all' ? modelFilter : null)
+      : (wsFilter !== 'all' ? wsFilter : null)
     const hasFilter = range !== 'all' || modelFilter !== 'all' || wsFilter !== 'all'
 
     const metricCard = (title, value, sub, iconNode, series) => h('section', { className: 'pt-card pt-metric' },
@@ -1281,9 +1343,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
       h('div', { className: 'pt-muted pt-metric-sub' }, sub),
       h(MetricMiniSpark, { values: series }))
 
-    const summaryText = totalSteps > 0
-      ? `${totalTurns} 轮对话 · ${fmt(totalSteps)} 次请求${modelOptions.length ? ` · ${modelOptions.length} 个模型` : ''}`
-      : `共 ${activeRecords.length} 个活跃会话 · ${wsStats.length || wsOptions.length} 个工作区`
+    const dateRangeText = formatDateTimeRange(windowStart)
 
     return h('div', { className: 'pt-dashboard pt-view-in', 'data-testid': 'agy-global-overview' },
       h('div', { className: 'pt-filter-bar', 'data-testid': 'agy-overview-filters' },
@@ -1291,21 +1351,21 @@ function createPowertools(require, archivePlugin, editPlugin) {
         modelOptions.length > 0 && valueSelect('模型筛选', modelFilter, [['all', '全部模型'], ...modelOptions.map(m => [m, m])], setModelFilter, 'pt-field pt-filter-pill'),
         wsOptions.length > 0 && valueSelect('工作区筛选', wsFilter, [['all', '全部工作区'], ...wsOptions.map(w => [w.key, w.label])], setWsFilter, 'pt-field pt-filter-pill'),
         hasFilter && button('清除筛选', () => { setRange('all'); setModelFilter('all'); setWsFilter('all') }, { className: 'pt-filter-chip-action' }),
-        h('span', { className: 'pt-muted pt-filter-summary' }, summaryText)),
-      h('div', { className: 'pt-metrics' },
+        h('span', { className: 'pt-muted pt-filter-summary' }, dateRangeText)),
+      h('div', { className: 'pt-metrics pt-metrics-2', 'data-testid': 'agy-kpi-row' },
         metricCard(
-          totalSteps > 0 ? '请求次数' : '活跃会话',
-          totalSteps > 0 ? fmt(totalSteps) : String(activeRecords.length),
+          '请求次数',
+          formatCount(displayRequests),
           h('span', { className: 'pt-metric-stack' },
-            totalSteps > 0 && h('span', null, `${totalTurns} 轮对话 · ${activeRecords.length} 活跃 / ${archivedInScope} 归档`),
             h('span', { className: 'pt-metric-counts' },
+              h('span', { className: 'pt-kpi-chip', 'data-tone': 'ok' }, h('i'), `${formatCount(successRequests)} 成功`),
+              errorRequests > 0 && h('span', { className: 'pt-kpi-chip', 'data-tone': 'err' }, h('i'), `${errorRequests} 错误`),
               runningCount > 0 && h('span', { className: 'pt-kpi-chip', 'data-tone': 'running' }, h('i'), `${runningCount} 运行中`),
-              pendingCount > 0 && h('span', { className: 'pt-kpi-chip', 'data-tone': 'warn' }, h('i'), `${pendingCount} 待处理`),
-              unreadCount > 0 && h('span', { className: 'pt-kpi-chip', 'data-tone': 'ok' }, h('i'), `${unreadCount} 未读`),
-              totalSteps === 0 && h('span', { className: 'pt-kpi-chip' }, `${archivedInScope} 已归档`))),
+              pendingCount > 0 && h('span', { className: 'pt-kpi-chip', 'data-tone': 'warn' }, h('i'), `${pendingCount} 待处理`)),
+            h('span', null, `${totalTurns} 轮对话 · ${activeRecords.length} 活跃 / ${archivedInScope} 归档`)),
           h('svg', { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.9, strokeLinecap: 'round', strokeLinejoin: 'round' },
-            h('polyline', { points: '22 12 18 12 15 21 9 3 6 12 2 12' })),
-          stepSeries),
+            h('path', { d: 'M17 4l4 4-4 4' }), h('path', { d: 'M3 8h18' }), h('path', { d: 'M7 20l-4-4 4-4' }), h('path', { d: 'M21 16H3' })),
+          sparkReqBuckets),
         metricCard(
           '累计 Token',
           grandTotal > 0 ? fmt(grandTotal) : '—',
@@ -1318,116 +1378,74 @@ function createPowertools(require, archivePlugin, editPlugin) {
             h('polygon', { points: '12 2 2 7 12 12 22 7 12 2' }),
             h('polyline', { points: '2 17 12 22 22 17' }),
             h('polyline', { points: '2 12 12 17 22 12' })),
-          tokSeries),
-        metricCard(
-          '生成效率与耗时',
-          avgDecodeSpeed != null ? `${avgDecodeSpeed.toFixed(1)} tok/s` : (totalDurationMs > 0 ? formatDurationLong(totalDurationMs) : `${wsOptions.length} 工作区`),
-          h('span', { className: 'pt-metric-stack' },
-            avgTtftMs != null
-              ? h('span', null, `平均首字 ${duration(avgTtftMs)}`)
-              : h('span', null, `${wsOptions.length} 个工作区 · ${activeRecords.length} 活跃会话`),
-            totalDurationMs > 0 && h('span', null, `模型 ${formatDurationLong(totalLlmMs)} / 工具 ${formatDurationLong(totalToolMs)}`)),
-          h('svg', { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.9, strokeLinecap: 'round', strokeLinejoin: 'round' },
-            h('path', { d: 'M4.8 16.5a8.5 8.5 0 1 1 14.4 0' }), h('line', { x1: 12, y1: 13.5, x2: 16, y2: 8.5 })),
-          speedSeries)),
-      hasModels && h('section', { className: 'pt-card', 'data-testid': 'agy-model-performance' },
+          sparkTokBuckets)),
+      h('section', { className: 'pt-card', 'data-testid': 'agy-usage-heatmap' },
         h('div', { className: 'pt-card-head' },
           h('div', { className: 'pt-card-title-group' },
-            h('h2', null, '模型性能与用量'),
-            h('span', { className: 'pt-muted' }, '点击模型可联动筛选')),
-          h('span', { className: 'pt-muted' }, `${modelStats.length} 个模型`)),
-        h('div', { className: 'pt-model-list' },
-          modelStats.slice(0, 6).map((m, idx) => {
-            const pct = Math.max(2, Math.round(((m.tokens || m.steps) / maxModelTokens) * 100))
-            const speed = m.decodeMs > 0 && m.decodeTokens > 0 ? m.decodeTokens / (m.decodeMs / 1000) : null
-            const cachePct = m.input > 0 ? (m.cache / m.input) * 100 : null
-            const color = CHART_COLORS[idx % CHART_COLORS.length]
-            return h('button', {
-              key: m.id,
-              type: 'button',
-              className: 'pt-model-perf-row',
-              'data-selected': modelFilter === m.id ? 'true' : undefined,
-              onClick: () => toggleModelFilter(m.id),
-            },
-              h('div', { className: 'pt-model-perf-top' },
-                h('span', { className: 'pt-distribution-model' },
-                  h('span', { className: 'pt-donut-dot', style: { background: color } }),
-                  h('span', { className: 'pt-label', title: m.label }, m.label)),
-                h('span', { className: 'pt-model-perf-metrics' },
-                  speed != null && h('span', { className: 'pt-model-pill pt-model-pill-speed' }, `${speed.toFixed(1)} tok/s`),
-                  m.steps > 0 && h('span', { className: 'pt-muted' }, `${fmt(m.steps)} 请求`),
-                  cachePct != null && h('span', { className: 'pt-kpi-hit' }, `缓存 ${cachePct.toFixed(0)}%`),
-                  h('strong', { className: 'pt-model-tok' }, m.tokens > 0 ? fmt(m.tokens) : `${m.sessions} 会话`))),
-              h('div', { className: 'pt-model-bar-track', 'aria-hidden': true },
-                h('div', { className: 'pt-model-bar-fill', style: { width: `${pct}%`, background: color } })))
-          }))),
+            h('h2', null, '用量热力图'),
+            heatHover && h('span', { className: 'pt-muted pt-heat-readout' },
+              `${heatHover.label} · ${heatMetric === 'tokens' ? `${fmt(Math.round(heatHover.tokens))} Token` : `${Math.max(1, Math.round(heatHover.requests))} 次请求`}`)),
+          h('div', { className: 'pt-tabs pt-seg-mini', role: 'tablist', 'aria-label': '热力图指标' },
+            button('Token', () => setHeatMetric('tokens'), { className: 'pt-tab', role: 'tab', 'aria-selected': heatMetric === 'tokens', 'aria-current': heatMetric === 'tokens' ? 'page' : undefined }),
+            button('请求', () => setHeatMetric('requests'), { className: 'pt-tab', role: 'tab', 'aria-selected': heatMetric === 'requests', 'aria-current': heatMetric === 'requests' ? 'page' : undefined }))),
+        h('div', { className: 'pt-heat' },
+          h('div', { className: 'pt-heat-grid', onMouseLeave: () => setHeatHover(null) },
+            heatCells.map(cell => {
+              const val = heatMetric === 'tokens' ? cell.tokens : cell.requests
+              const lvl = heatLevel(val)
+              return h('span', {
+                key: cell.idx,
+                className: 'pt-heat-cell',
+                'data-level': lvl,
+                onMouseEnter: () => setHeatHover(val > 0 ? cell : null),
+              })
+            })),
+          h('div', { className: 'pt-heat-axis' }, heatAxisLabels.map((lbl, i) => h('span', { key: i }, lbl))))),
+      h('section', { className: 'pt-card', 'data-testid': 'agy-model-health-timeline' },
+        h('div', { className: 'pt-card-head' },
+          h('h2', null, entityMode === 'model' ? '模型健康时间线' : '工作区健康时间线'),
+          h('span', { className: 'pt-muted' }, `${overallHealthPct}% 成功`)),
+        entityList.length > 0
+          ? h('div', { className: 'pt-health' },
+              entityList.slice(0, 6).map(ent => {
+                const ok = Math.max(0, ent.requests - ent.errors)
+                const pct = ent.requests > 0 ? Math.round((ok / ent.requests) * 100) : 100
+                return h('button', {
+                  key: ent.id,
+                  type: 'button',
+                  className: 'pt-health-row',
+                  'data-selected': activeEntityFilter === ent.filterKey ? 'true' : undefined,
+                  onClick: () => toggleEntityFilter(ent.filterKey),
+                },
+                  h('span', { className: 'pt-health-name', title: ent.label }, ent.label),
+                  h('span', { className: 'pt-health-rail', 'aria-hidden': true },
+                    ent.slots.map((state, idx) => h('span', {
+                      key: idx,
+                      className: 'pt-health-cell',
+                      'data-state': state === 2 ? 'error' : state === 1 ? 'ok' : 'idle',
+                    }))),
+                  h('span', { className: 'pt-health-pct' }, `${pct}%`))
+              }))
+          : h('div', { className: 'pt-empty' }, '暂无模型请求记录')),
       h('div', { className: 'pt-grid2', 'data-testid': 'agy-distribution-donuts' },
         h(DonutCard, {
-          title: hasModels ? '模型 Token 分布' : '工作区 Token 分布',
+          title: 'Token 分布',
           totalText: grandTotal > 0 ? fmt(grandTotal) : '0',
           unitText: 'Token',
-          items: leftDonutItems,
+          items: tokenDonutItems,
           emptyText: '暂无 Token 分布数据',
-          onPick: hasModels ? toggleModelFilter : toggleWorkspaceFilter,
-          activeId: hasModels ? (modelFilter !== 'all' ? modelFilter : null) : (wsFilter !== 'all' ? wsFilter : null),
+          onPick: toggleEntityFilter,
+          activeId: activeEntityFilter,
         }),
-        h('section', { className: 'pt-card' },
-          h('div', { className: 'pt-card-head' },
-            h('h2', null, '工作区分布'),
-            h('div', { className: 'pt-tabs pt-seg-mini', role: 'tablist', 'aria-label': '工作区维度' },
-              button('Token', () => setWsMetric('tokens'), { className: 'pt-tab', role: 'tab', 'aria-selected': wsMetricKey === 'tokens', 'aria-current': wsMetricKey === 'tokens' ? 'page' : undefined }),
-              totalDurationMs > 0 && button('耗时', () => setWsMetric('duration'), { className: 'pt-tab', role: 'tab', 'aria-selected': wsMetricKey === 'duration', 'aria-current': wsMetricKey === 'duration' ? 'page' : undefined }),
-              button('会话', () => setWsMetric('sessions'), { className: 'pt-tab', role: 'tab', 'aria-selected': wsMetricKey === 'sessions', 'aria-current': wsMetricKey === 'sessions' ? 'page' : undefined }))),
-          h(DonutBody, {
-            totalText: wsMetricKey === 'duration' ? formatDurationLong(totalDurationMs) : wsMetricKey === 'sessions' ? String(primaryRecords.length) : (grandTotal > 0 ? fmt(grandTotal) : '0'),
-            unitText: wsMetricKey === 'duration' ? '总耗时' : wsMetricKey === 'sessions' ? '会话' : 'Token',
-            title: '工作区分布',
-            items: rightDonutItems,
-            emptyText: '暂无工作区分布数据',
-            onPick: toggleWorkspaceFilter,
-            activeId: wsFilter !== 'all' ? wsFilter : null,
-          }))),
-      h('section', { className: 'pt-card', 'data-testid': 'agy-session-insights' },
-        h('div', { className: 'pt-card-head' },
-          h('div', { className: 'pt-card-title-group' },
-            h('h2', null, '会话监控与排行'),
-            h('span', { className: 'pt-muted' }, '点击活跃会话可快速跳转')),
-          h('div', { className: 'pt-tabs pt-seg-mini', role: 'tablist', 'aria-label': '会话排序' },
-            button('最近活跃', () => setSessionSort('recent'), { className: 'pt-tab', role: 'tab', 'aria-selected': sessionSort === 'recent', 'aria-current': sessionSort === 'recent' ? 'page' : undefined }),
-            button('Token 最高', () => setSessionSort('tokens'), { className: 'pt-tab', role: 'tab', 'aria-selected': sessionSort === 'tokens', 'aria-current': sessionSort === 'tokens' ? 'page' : undefined }),
-            button('上下文水位', () => setSessionSort('context'), { className: 'pt-tab', role: 'tab', 'aria-selected': sessionSort === 'context', 'aria-current': sessionSort === 'context' ? 'page' : undefined }))),
-        visibleSessions.length > 0
-          ? h('div', { className: 'pt-recent-list' },
-              visibleSessions.map(s => {
-                const isCurrent = s.id === currentSessionId
-                const timeText = relativeTime(s.updatedAt)
-                const ctxTone = s.contextPct != null ? (s.contextPct >= 95 ? 'error' : s.contextPct >= 80 ? 'warn' : 'ok') : undefined
-                return h('button', {
-                  key: s.id,
-                  type: 'button',
-                  className: 'pt-recent-row',
-                  disabled: !s.canOpen,
-                  'data-current': isCurrent ? 'true' : undefined,
-                  'data-archived': s.isArchived ? 'true' : undefined,
-                  onClick: () => { if (s.canOpen) onSelectSession?.(s.id) },
-                },
-                  h('i', { className: 'pt-status-dot', 'data-state': s.pending ? 'warn' : s.running ? 'running' : s.unread ? 'unread' : 'idle' }),
-                  h('span', { className: 'pt-recent-title', title: s.title }, s.title),
-                  s.modelKey && h('span', { className: 'pt-recent-tag pt-recent-model', title: s.modelRaw || s.modelKey }, s.modelKey),
-                  s.ws.key !== '__ungrouped__' && h('span', { className: 'pt-recent-tag' }, s.ws.label),
-                  s.contextPct != null && h('span', { className: 'pt-ctx-pill', 'data-tone': ctxTone, title: `上下文 ${fmt(s.contextUsed)} / ${fmt(s.contextWindow)}` }, `${s.contextPct}%`),
-                  s.totalTokens > 0 && h('span', { className: 'pt-recent-tok' }, fmt(s.totalTokens)),
-                  s.pending
-                    ? h('span', { className: 'pt-badge', 'data-tone': 'warn' }, '待处理')
-                    : s.running
-                      ? h('span', { className: 'pt-badge', 'data-tone': 'running' }, '运行中')
-                      : s.unread
-                        ? h('span', { className: 'pt-badge', 'data-tone': 'ok' }, '未读')
-                        : s.isArchived
-                          ? h('span', { className: 'pt-badge', 'data-tone': 'muted' }, '已归档')
-                          : (timeText && h('span', { className: 'pt-recent-time' }, timeText)))
-              }))
-          : h('div', { className: 'pt-empty' }, '暂无匹配会话，调整筛选条件或开始新对话后将在此展示')))
+        h(DonutCard, {
+          title: '请求分布',
+          totalText: formatCount(displayRequests),
+          unitText: '请求',
+          items: reqDonutItems,
+          emptyText: '暂无请求分布数据',
+          onPick: toggleEntityFilter,
+          activeId: activeEntityFilter,
+        })))
   }
 
   function ResetConfirmModal({ open, onCancel, onConfirm }) {
@@ -3224,12 +3242,14 @@ const editPlugin = (function(require) {
     /** Simplified Chinese dictionary (key-set source of truth). */
     const zh = {
       'action.edit': '编辑消息',
+      'action.revert': '撤回消息',
       'action.copy': '复制',
       'action.copied': '已复制',
       'editor.banner': '正在编辑此条消息（发送后将从此处重新生成）',
       'editor.sendingBanner': '正在重新发送并从此处重新生成…',
       'editor.placeholder': '编辑消息…',
       'editor.cancel': '取消',
+      'editor.revert': '撤回',
       'editor.send': '发送',
       'editor.sending': '发送中…',
       'editor.failed': '重发失败，请重试',
@@ -3241,18 +3261,25 @@ const editPlugin = (function(require) {
       'editor.timeout': '发送超时，原消息未更改，请重试',
       'editor.resume': '会话恢复失败，原消息未更改，请重试',
       'editor.recovery': '回退失败，原消息已保留，请重启 Harness 后重试',
+      'revert.confirmBanner': '撤回此条消息及之后的对话？（原消息内容将放回输入框）',
+      'revert.confirm': '确认撤回',
+      'revert.reverting': '撤回中…',
+      'revert.failed': '撤回失败，请重试',
+      'revert.busyTurn': '请等待当前轮次结束后再撤回消息。',
       'clock.md': '{m}月{d}日',
       'clock.ymd': '{y}年{m}月{d}日',
     }
     /** English dictionary, checked complete against the zh key set. */
     const en = {
       'action.edit': 'Edit message',
+      'action.revert': 'Withdraw message',
       'action.copy': 'Copy',
       'action.copied': 'Copied',
       'editor.banner': 'Editing message (sending will regenerate from this turn)',
       'editor.sendingBanner': 'Resending and regenerating from this turn…',
       'editor.placeholder': 'Edit message…',
       'editor.cancel': 'Cancel',
+      'editor.revert': 'Withdraw',
       'editor.send': 'Send',
       'editor.sending': 'Sending…',
       'editor.failed': 'Could not resend. Try again.',
@@ -3264,6 +3291,11 @@ const editPlugin = (function(require) {
       'editor.timeout': 'Sending timed out. The original message was not changed. Try again.',
       'editor.resume': 'The conversation could not be resumed. The original message was not changed.',
       'editor.recovery': 'The rewind failed and the original message was kept. Restart Harness and try again.',
+      'revert.confirmBanner': 'Withdraw this message and later replies? (Text will return to the composer)',
+      'revert.confirm': 'Confirm',
+      'revert.reverting': 'Withdrawing…',
+      'revert.failed': 'Could not withdraw. Try again.',
+      'revert.busyTurn': 'Wait for the current turn to finish before withdrawing.',
       'clock.md': '{m}/{d}',
       'clock.ymd': '{y}/{m}/{d}',
     }
@@ -3277,15 +3309,35 @@ const editPlugin = (function(require) {
 .dshem-banner{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:10px;border:1px solid var(--dsw-alias-border-l1,rgba(15,23,42,.1));background:var(--dsw-alias-interactive-bg-hover,rgba(15,23,42,.04));color:var(--dsw-alias-label-secondary,#525866);font-size:13px;line-height:1.4;user-select:none}
 body[data-ds-dark-theme] .dshem-banner{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:var(--dsw-alias-label-secondary,#cbd5e1)}
 .dshem-banner-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dshem-banner-cancel{flex-shrink:0;height:26px;padding:0 10px;border-radius:7px;border:1px solid var(--dsw-alias-border-l1,rgba(15,23,42,.12));background:var(--dsw-alias-bg-base,#ffffff);color:var(--dsw-alias-label-primary,#0f172a);font-family:inherit;font-size:12.5px;font-weight:var(--agy-fw-medium,500);line-height:1;cursor:pointer;transition:background-color .12s,border-color .12s,opacity .12s}
-.dshem-banner-cancel:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover,#f3f4f6)}
-.dshem-banner-cancel:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
-.dshem-banner-cancel:disabled{opacity:.48;cursor:not-allowed}
-body[data-ds-dark-theme] .dshem-banner-cancel{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.08);color:var(--dsw-alias-label-primary,#f8fafc)}
+.dshem-banner-actions{display:inline-flex;align-items:center;gap:6px;flex-shrink:0}
+.dshem-banner-cancel,.dshem-banner-revert,.dshem-banner-danger{flex-shrink:0;height:26px;padding:0 10px;border-radius:7px;border:1px solid var(--dsw-alias-border-l1,rgba(15,23,42,.12));background:var(--dsw-alias-bg-base,#ffffff);color:var(--dsw-alias-label-primary,#0f172a);font-family:inherit;font-size:12.5px;font-weight:var(--agy-fw-medium,500);line-height:1;cursor:pointer;transition:background-color .12s,border-color .12s,color .12s,opacity .12s}
+.dshem-banner-cancel:hover:not(:disabled),.dshem-banner-revert:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover,#f3f4f6)}
+.dshem-banner-revert{color:var(--dsw-alias-label-secondary,#4b5563)}
+.dshem-banner-revert:hover:not(:disabled){color:var(--dsw-alias-state-error-primary,#dc2626);border-color:rgba(220,38,38,.28);background:rgba(220,38,38,.06)}
+.dshem-banner-danger{border-color:#dc2626;background:#dc2626;color:#ffffff}
+.dshem-banner-danger:hover:not(:disabled){border-color:#b91c1c;background:#b91c1c}
+.dshem-banner-cancel:focus-visible,.dshem-banner-revert:focus-visible,.dshem-banner-danger:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.dshem-banner-cancel:disabled,.dshem-banner-revert:disabled,.dshem-banner-danger:disabled{opacity:.48;cursor:not-allowed}
+body[data-ds-dark-theme] .dshem-banner-cancel,body[data-ds-dark-theme] .dshem-banner-revert{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.08);color:var(--dsw-alias-label-primary,#f8fafc)}
 body[data-ds-dark-theme] .dshem-banner-cancel:hover:not(:disabled){background:rgba(255,255,255,.14)}
+body[data-ds-dark-theme] .dshem-banner-revert:hover:not(:disabled){border-color:rgba(248,113,113,.38);background:rgba(239,68,68,.16);color:#fca5a5}
+body[data-ds-dark-theme] .dshem-banner-danger{border-color:#ef4444;background:#ef4444;color:#ffffff}
+body[data-ds-dark-theme] .dshem-banner-danger:hover:not(:disabled){border-color:#dc2626;background:#dc2626}
+.dshem-revert-bar{box-sizing:border-box;width:100%;display:flex;flex-direction:column;gap:6px}
+.dshem-revert-banner{border-color:rgba(220,38,38,.22);background:rgba(220,38,38,.05);color:var(--dsw-alias-label-primary,#111827)}
+body[data-ds-dark-theme] .dshem-revert-banner{border-color:rgba(248,113,113,.28);background:rgba(239,68,68,.11);color:var(--dsw-alias-label-primary,#f3f4f6)}
 .dshem-composer-mount{width:100%}
 .dshem-composer-mount [data-composer-card]{width:100%!important;max-width:100%!important;margin:0!important}
 .dshem-composer-mount[data-dshem-sending]{opacity:.76;pointer-events:none}
+@container (min-width: 420px){
+  [data-composer-card] [data-model-compact] > *{--dsh-composer-model-text-display:block;--dsh-composer-model-icon-display:none}
+  [data-composer-card] [data-model-compact] > :last-child{flex:0 1 auto;min-width:0;max-width:100%;gap:8px}
+  [data-composer-card] [data-model-compact] > :last-child > :first-child,[data-composer-card] [data-model-compact] > :last-child > :first-child > *{min-width:0;flex:0 1 auto}
+  [data-composer-card] [data-model-compact] > :last-child button[aria-haspopup="menu"]{max-width:clamp(96px,34cqw,240px)}
+}
+@container (min-width: 420px) and (max-width: 560px){
+  [data-composer-card] [data-model-compact] > :last-child button[aria-haspopup="menu"]{max-width:clamp(84px,26cqw,160px)}
+}
 .dshem-actions{display:flex;align-items:center;gap:4px;height:calc(28px + var(--dsh-content-font-delta,0px))}
 .dshem-time{color:var(--dsw-alias-label-tertiary);font-size:var(--dsh-content-font-size-secondary,12.5px);line-height:calc(24px + var(--dsh-content-font-delta,0px));white-space:nowrap;padding-right:8px;font-variant-numeric:tabular-nums}
 .dshem-action{position:relative;width:calc(28px + var(--dsh-content-font-delta,0px));height:calc(28px + var(--dsh-content-font-delta,0px));border-radius:8px;border:none;background:transparent;color:var(--dsw-alias-label-tertiary);display:inline-flex;align-items:center;justify-content:center;padding:6px;cursor:pointer;transition:background-color .12s,color .12s}
@@ -3383,6 +3435,23 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
       )
     }
 
+    function UndoIcon() {
+      return h(
+        'svg',
+        {
+          viewBox: '0 0 16 16',
+          fill: 'none',
+          stroke: 'currentColor',
+          strokeWidth: 1.25,
+          strokeLinecap: 'round',
+          strokeLinejoin: 'round',
+          'aria-hidden': true,
+        },
+        h('path', { d: 'M5.5 3.6L2.6 6.5l2.9 2.9' }),
+        h('path', { d: 'M3 6.5h6.1a3.6 3.6 0 1 1 0 7.2H6.5' }),
+      )
+    }
+
     /** Split message content the way the shipped user-message row does. */
     function prepareContent(data) {
       const blocks = Array.isArray(data.content) ? data.content : []
@@ -3445,7 +3514,7 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
       }
     }
 
-    function rewriteErrorText(error, t) {
+    function rewriteErrorText(error, t, fallbackKey = 'editor.failed') {
       const code = typeof error?.code === 'string' ? error.code : undefined
       if (code === 'BUSY') return t('editor.busy')
       if (code === 'STALE' || code === 'BAD_SEQ') return t('editor.stale')
@@ -3454,7 +3523,7 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
       if (code === 'ACCEPT_TIMEOUT') return t('editor.timeout')
       if (code === 'RESUME_FAILED') return t('editor.resume')
       if (code === 'RECOVERY') return t('editor.recovery')
-      return t('editor.failed')
+      return t(fallbackKey)
     }
 
     function clientTimeZone() {
@@ -3717,6 +3786,7 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
       inputActions,
       coordinator,
       onCancel,
+      onRequestRevert,
       onSubmitText,
       onBusyFeedback,
       onFallback,
@@ -3820,7 +3890,7 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
         }
 
         const onClickCapture = (event) => {
-          if (event.target?.closest?.('[data-testid="agy-edit-cancel"]')) return
+          if (event.target?.closest?.('[data-testid="agy-edit-cancel"],[data-testid="agy-edit-revert"]')) return
           const btn = event.target?.closest?.('button')
           if (btn && !btn.disabled && isNativeSendButton(btn, record.card)) {
             submitFromNative(event)
@@ -3852,18 +3922,38 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
           { className: 'dshem-banner', 'data-testid': 'agy-edit-banner' },
           h('span', { className: 'dshem-banner-title' }, sending ? t('editor.sendingBanner') : t('editor.banner')),
           h(
-            'button',
-            {
-              type: 'button',
-              className: 'dshem-banner-cancel',
-              'data-testid': 'agy-edit-cancel',
-              disabled: sending,
-              onClick: (event) => {
-                event.stopPropagation()
-                onCancel()
+            'div',
+            { className: 'dshem-banner-actions' },
+            typeof onRequestRevert === 'function'
+              ? h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'dshem-banner-revert',
+                    'data-testid': 'agy-edit-revert',
+                    disabled: sending,
+                    onClick: (event) => {
+                      event.stopPropagation()
+                      onRequestRevert()
+                    },
+                  },
+                  t('editor.revert'),
+                )
+              : null,
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'dshem-banner-cancel',
+                'data-testid': 'agy-edit-cancel',
+                disabled: sending,
+                onClick: (event) => {
+                  event.stopPropagation()
+                  onCancel()
+                },
               },
-            },
-            t('editor.cancel'),
+              t('editor.cancel'),
+            ),
           ),
         ),
         error === null ? null : h('div', { className: 'dshem-error', role: 'alert' }, error),
@@ -3891,6 +3981,7 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
       useInput,
       inputActions,
       rewriteMessage,
+      revertMessage,
       coordinator,
       t,
     }) {
@@ -3916,6 +4007,8 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
         (snapshot) => turn !== undefined && snapshot.timeline.turns.get(turn)?.end !== undefined,
       )
       const selectSession = typeof useSession === 'function' ? useSession : NOOP_SELECTOR
+      const selectInput = typeof useInput === 'function' ? useInput : NOOP_SELECTOR
+      const liveComposerDraft = selectInput((s) => s?.draft)
       const sessionBusy =
         selectSession((s) => Boolean(s?.running || (Array.isArray(s?.pendingSubmissions) && s.pendingSubmissions.length > 0))) === true
       const anchorSeq = typeof node.anchorSeq === 'number' ? node.anchorSeq : node.seq
@@ -3934,12 +4027,16 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
       const [value, setValue] = React.useState('')
       const [sending, setSending] = React.useState(false)
       const [error, setError] = React.useState(null)
+      const [confirmRevert, setConfirmRevert] = React.useState(false)
+      const [reverting, setReverting] = React.useState(false)
+      const [revertError, setRevertError] = React.useState(null)
       const [busyNotice, setBusyNotice] = React.useState(null)
       const rowRef = React.useRef(null)
       const copiedTimer = React.useRef(null)
       const busyTimer = React.useRef(null)
       const copyPending = React.useRef(false)
       const sendPending = React.useRef(false)
+      const revertPending = React.useRef(false)
       const inputRef = React.useRef(null)
 
       React.useEffect(
@@ -3954,8 +4051,25 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
         setEditing(false)
         setSending(false)
         setError(null)
+        setConfirmRevert(false)
+        setReverting(false)
+        setRevertError(null)
         setBusyNotice(null)
       }, [sessionId])
+
+      React.useEffect(() => {
+        if (!confirmRevert || reverting) return undefined
+        const onKeyDown = (event) => {
+          if (event.key === 'Escape') {
+            event.preventDefault()
+            event.stopPropagation()
+            setConfirmRevert(false)
+            setRevertError(null)
+          }
+        }
+        window.addEventListener('keydown', onKeyDown, true)
+        return () => window.removeEventListener('keydown', onKeyDown, true)
+      }, [confirmRevert, reverting])
 
       React.useLayoutEffect(() => {
         if (!editing || editMode !== 'fallback') return
@@ -3975,14 +4089,17 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
         el.style.height = `${el.scrollHeight}px`
       }, [editing, editMode, value])
 
-      const showBusyNotice = React.useCallback(() => {
-        setBusyNotice(t('editor.busyTurn'))
-        if (busyTimer.current !== null) clearTimeout(busyTimer.current)
-        busyTimer.current = setTimeout(() => {
-          busyTimer.current = null
-          setBusyNotice(null)
-        }, 3500)
-      }, [t])
+      const showBusyNotice = React.useCallback(
+        (key = 'editor.busyTurn') => {
+          setBusyNotice(t(key))
+          if (busyTimer.current !== null) clearTimeout(busyTimer.current)
+          busyTimer.current = setTimeout(() => {
+            busyTimer.current = null
+            setBusyNotice(null)
+          }, 3500)
+        },
+        [t],
+      )
 
       const onCopy = React.useCallback(() => {
         if (copyPending.current) return
@@ -4003,10 +4120,12 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
         (event) => {
           event?.stopPropagation?.()
           if (sessionBusy) {
-            showBusyNotice()
+            showBusyNotice('editor.busyTurn')
             return
           }
           setBusyNotice(null)
+          setConfirmRevert(false)
+          setRevertError(null)
           setError(null)
           setSending(false)
           setValue(text)
@@ -4018,6 +4137,68 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
         },
         [coordinator, sessionBusy, showBusyNotice, text],
       )
+
+      const onRequestRevert = React.useCallback(
+        (event) => {
+          event?.stopPropagation?.()
+          if (sessionBusy) {
+            showBusyNotice('revert.busyTurn')
+            return
+          }
+          setBusyNotice(null)
+          setError(null)
+          setRevertError(null)
+          setEditing(false)
+          setSending(false)
+          coordinator.cancelActive()
+          setConfirmRevert(true)
+        },
+        [coordinator, sessionBusy, showBusyNotice],
+      )
+
+      const onCancelRevert = React.useCallback(() => {
+        if (revertPending.current) return
+        setConfirmRevert(false)
+        setRevertError(null)
+      }, [])
+
+      const onConfirmRevert = React.useCallback(async () => {
+        if (revertPending.current || typeof revertMessage !== 'function') return
+        if (sessionBusy) {
+          setRevertError(t('revert.busyTurn'))
+          return
+        }
+        revertPending.current = true
+        setReverting(true)
+        setRevertError(null)
+        try {
+          const ok = await revertMessage({
+            sessionId,
+            seq: anchorSeq,
+            messageId: data.id,
+            messageRpcId: data.source?.rpcId,
+          })
+          if (ok) {
+            setConfirmRevert(false)
+            setReverting(false)
+            const card = findNativeComposer(rowRef.current)
+            const existingDraft = readComposerText(card, liveComposerDraft)
+            if (text.trim() !== '' && existingDraft.trim() === '') {
+              writeComposerText(card, text, inputActions)
+              focusComposerAtEnd(card)
+            }
+            return
+          }
+          setReverting(false)
+          setRevertError(t('revert.failed'))
+        } catch (failure) {
+          console.error('[edit-message] revert failed:', failure)
+          setReverting(false)
+          setRevertError(rewriteErrorText(failure, t, 'revert.failed'))
+        } finally {
+          revertPending.current = false
+        }
+      }, [anchorSeq, data.id, data.source?.rpcId, inputActions, liveComposerDraft, revertMessage, sessionBusy, sessionId, t, text])
 
       const onCancel = React.useCallback(({ external = false } = {}) => {
         if (!external && sendPending.current) return
@@ -4125,6 +4306,19 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
             },
             h(PencilIcon),
           ),
+          h(
+            'button',
+            {
+              key: 'revert',
+              type: 'button',
+              className: 'dshem-action',
+              'data-testid': 'agy-revert-message',
+              'data-dshem-tooltip': t('action.revert'),
+              'aria-label': t('action.revert'),
+              onClick: onRequestRevert,
+            },
+            h(UndoIcon),
+          ),
         )
       }
 
@@ -4142,6 +4336,7 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
               inputActions,
               coordinator,
               onCancel,
+              onRequestRevert,
               onSubmitText: submitText,
               onBusyFeedback: onNativeBusyFeedback,
               onFallback: onSwitchToFallback,
@@ -4159,15 +4354,30 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
                 { className: 'dshem-banner', 'data-testid': 'agy-edit-banner' },
                 h('span', { className: 'dshem-banner-title' }, sending ? t('editor.sendingBanner') : t('editor.banner')),
                 h(
-                  'button',
-                  {
-                    type: 'button',
-                    className: 'dshem-banner-cancel',
-                    'data-testid': 'agy-edit-cancel',
-                    disabled: sending,
-                    onClick: () => onCancel(),
-                  },
-                  t('editor.cancel'),
+                  'div',
+                  { className: 'dshem-banner-actions' },
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'dshem-banner-revert',
+                      'data-testid': 'agy-edit-revert',
+                      disabled: sending,
+                      onClick: onRequestRevert,
+                    },
+                    t('editor.revert'),
+                  ),
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'dshem-banner-cancel',
+                      'data-testid': 'agy-edit-cancel',
+                      disabled: sending,
+                      onClick: () => onCancel(),
+                    },
+                    t('editor.cancel'),
+                  ),
                 ),
               ),
               error === null ? null : h('div', { className: 'dshem-error', role: 'alert' }, error),
@@ -4202,6 +4412,47 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
               ),
             )
 
+      const revertConfirmSlot = !confirmRevert
+        ? null
+        : h(
+            'div',
+            { className: 'dshem-revert-bar', 'data-testid': 'agy-revert-banner', role: 'region', 'aria-label': t('action.revert') },
+            h(
+              'div',
+              { className: 'dshem-banner dshem-revert-banner' },
+              h('span', { className: 'dshem-banner-title' }, t('revert.confirmBanner')),
+              h(
+                'div',
+                { className: 'dshem-banner-actions' },
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'dshem-banner-cancel',
+                    'data-testid': 'agy-revert-cancel',
+                    disabled: reverting,
+                    onClick: onCancelRevert,
+                  },
+                  t('editor.cancel'),
+                ),
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'dshem-banner-danger',
+                    'data-testid': 'agy-revert-confirm',
+                    disabled: reverting,
+                    onClick: () => {
+                      void onConfirmRevert()
+                    },
+                  },
+                  reverting ? t('revert.reverting') : t('revert.confirm'),
+                ),
+              ),
+            ),
+            revertError === null ? null : h('div', { className: 'dshem-error', role: 'alert' }, revertError),
+          )
+
       return h(
         'div',
         {
@@ -4219,6 +4470,7 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
           interactive: true,
         }),
         h('div', { className: 'dshem-actions', 'data-clock': 'start' }, actions),
+        revertConfirmSlot,
         busyNotice === null ? null : h('div', { className: 'dshem-notice', role: 'status' }, busyNotice),
       )
     }
@@ -4333,6 +4585,36 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
           return true
         }
 
+        async function revertMessage({ sessionId, seq, messageId, messageRpcId }) {
+          if (typeof sessionId !== 'string') return false
+          if (typeof seq !== 'number' || !Number.isSafeInteger(seq) || seq < 0) return false
+          const response = await fetch('/edit-message/revert', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+              'content-type': 'application/json',
+              'x-dsh-edit-message': '1',
+            },
+            body: JSON.stringify({
+              sessionId,
+              userSeq: seq,
+              messageId,
+              messageRpcId,
+            }),
+          })
+          const result = await response.json().catch(() => null)
+          if (!response.ok || result?.ok !== true) {
+            const error = new Error(result?.code ?? `HTTP ${response.status}`)
+            error.code = result?.code
+            throw error
+          }
+          void refreshSession(sessionId).catch((error) => {
+            console.warn('[edit-message] revert succeeded; falling back to a page reload:', error)
+            globalThis.location?.reload()
+          })
+          return true
+        }
+
         ctx.slots.inject('conversation.chat.node', () =>
           ctx.slots.register(
             {
@@ -4340,7 +4622,7 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
               key: 'user',
               priority: -1,
               locale: NS,
-              inject: () => ({ rewriteMessage, coordinator }),
+              inject: () => ({ rewriteMessage, revertMessage, coordinator }),
             },
             EditMessageRowGuard,
           ),

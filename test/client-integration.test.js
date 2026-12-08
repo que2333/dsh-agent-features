@@ -96,8 +96,14 @@ test('settings render, archive mounts, and disabling restores native slots and s
     await act(async () => Promise.resolve())
     const click = async label => { const target = [...document.querySelectorAll('button')].find(e => e.textContent === label || e.getAttribute('aria-label') === label); assert.ok(target, label); await act(async () => target.click()) }
     assert.ok(document.querySelector('[data-testid="agy-global-overview"]'), 'Powertools panel defaults to the redesigned Overview dashboard like AGY')
-    assert.ok(document.querySelector('[data-testid="agy-model-performance"]'), 'Overview renders the per-model performance comparison card from host telemetry')
-    assert.ok(document.querySelector('[data-testid="agy-session-insights"]'), 'Overview renders the sortable session insights list')
+    assert.ok(document.querySelector('[data-testid="agy-kpi-row"]'), 'Overview renders 2-column KPI cards without fee/cost')
+    assert.equal(document.querySelectorAll('[data-testid="agy-kpi-row"] .pt-metric').length, 2, 'Overview omits the cost KPI card')
+    assert.ok(document.querySelector('[data-testid="agy-usage-heatmap"]'), 'Overview renders the AGY Usage Heatmap card')
+    assert.ok(document.querySelector('[data-testid="agy-model-health-timeline"]'), 'Overview renders the AGY Model Health Timeline card')
+    assert.ok(document.querySelector('[data-testid="agy-distribution-donuts"]'), 'Overview renders Token and Request distribution donuts')
+    assert.match(document.body.textContent, /Token 分布/)
+    assert.match(document.body.textContent, /请求分布/)
+    assert.doesNotMatch(document.body.textContent, /费用/, 'Overview removes all fee/cost metrics as requested')
     assert.equal(document.querySelectorAll('select').length, 0, 'Overview uses custom modern popover dropdowns with zero native <select> elements')
     assert.ok(document.querySelector('[role="combobox"][aria-label="时间范围"]'), 'time range filter uses CustomSelect combobox')
     await click('设置')
@@ -202,6 +208,8 @@ test('settings render, archive mounts, and disabling restores native slots and s
     const featureStyleCss = document.querySelector('style[data-dsh-powertools-features]').textContent
     assert.doesNotMatch(featureStyleCss, /\[data-step-process\]\{margin-block/, 'compact mode does not force vertical margins on hidden collapsed step-process groups')
     assert.doesNotMatch(uiCss, /--dsw-specific-menu/, 'popovers use opaque surface colors rather than translucent menu glass')
+    assert.match(uiCss, /--dsh-composer-model-text-display:\s*block/, 'composer CSS keeps the model name visible instead of collapsing to a database icon')
+    assert.match(uiCss, /--dsh-composer-model-icon-display:\s*none/)
     assert.doesNotMatch(uiCss, /\.pt-settings-section\s*\{\s*margin:\s*0/, 'settings cards preserve horizontal centering')
     assert.match(uiCss, /--primary:\s*#2563eb/, 'settings accent matches AGY blue instead of DSH black brand primary')
     assert.equal(document.querySelector('.pt-mac-sidebar'), null, 'uses AGY clean single-column layout without a second sidebar')
@@ -250,10 +258,12 @@ test('settings render, archive mounts, and disabling restores native slots and s
     await act(async () => Promise.resolve())
     assert.ok(document.querySelector('[data-testid="agy-global-overview"]'), 'QuickPopover overview shows the global dashboard instead of repeating composer context window')
     assert.ok(document.querySelector('[data-testid="agy-overview-filters"]'), 'overview exposes time range, model and workspace filters')
-    assert.ok(document.querySelector('[data-testid="agy-model-performance"]'), 'overview renders the per-model performance comparison card')
+    assert.ok(document.querySelector('[data-testid="agy-usage-heatmap"]'), 'overview renders the usage heatmap card')
+    assert.ok(document.querySelector('[data-testid="agy-model-health-timeline"]'), 'overview renders the model health timeline card')
     assert.ok(document.querySelector('[data-testid="agy-distribution-donuts"]'), 'overview renders the 2-column donut distribution cards')
     assert.match(document.body.textContent, /请求次数/)
     assert.match(document.body.textContent, /累计 Token/)
+    assert.doesNotMatch(document.body.textContent, /费用/)
     const qpSettingsTab = [...document.querySelectorAll('.pt-qp-tab')].find(el => el.textContent === '设置')
     assert.ok(qpSettingsTab)
     await act(async () => qpSettingsTab.click())
@@ -357,7 +367,7 @@ test('edit-message relocates the native DSH composer in place like AGY, preserve
   }
   globalThis.IS_REACT_ACT_ENVIRONMENT = true
   let editClient
-  const entries = [], effects = [], dictionaries = new Map(), rewrites = []
+  const entries = [], effects = [], dictionaries = new Map(), rewrites = [], reverts = []
   let failNextRewrite = false
   let resynced = 0
   dom.window.fetch = async (url, options = {}) => {
@@ -369,6 +379,11 @@ test('edit-message relocates the native DSH composer in place like AGY, preserve
         return { ok: false, status: 409, json: async () => ({ ok: false, code: 'BUSY' }) }
       }
       return { ok: true, status: 200, json: async () => ({ ok: true, sessionId: payload.sessionId }) }
+    }
+    if (url === '/edit-message/revert') {
+      const payload = JSON.parse(options.body)
+      reverts.push(payload)
+      return { ok: true, status: 200, json: async () => ({ ok: true, sessionId: payload.sessionId, reverted: true }) }
     }
     return { ok: true, status: 200, json: async () => ({ ok: true }) }
   }
@@ -548,14 +563,42 @@ test('edit-message relocates the native DSH composer in place like AGY, preserve
     assert.equal(inputState.draft, '未发送的底部草稿', 'bottom draft is restored after successful rewrite')
     assert.equal(resynced, 1)
 
-    // 6. Busy session refuses starting inline edit with AGY-style notice
+    // 6. Busy session refuses starting inline edit or revert with AGY-style notice
     sessionState.running = true
     await act(async () => { for (const fn of sessionListeners) fn() })
     await act(async () => editButtons[0].click())
     assert.equal(document.querySelector('[data-testid="agy-inline-edit-host"]'), null)
     assert.match(document.body.textContent, /请等待当前轮次结束后再编辑消息/)
+    const revertButtons = [...document.querySelectorAll('[data-testid="agy-revert-message"]')]
+    assert.equal(revertButtons.length, 2, 'each editable user message exposes a withdraw button')
+    await act(async () => revertButtons[0].click())
+    assert.equal(document.querySelector('[data-testid="agy-revert-banner"]'), null)
+    assert.match(document.body.textContent, /请等待当前轮次结束后再撤回消息/)
     sessionState.running = false
     await act(async () => { for (const fn of sessionListeners) fn() })
+
+    // 7. Clicking withdraw from inline edit closes edit (restoring composer home) and shows inline confirmation; Escape cancels
+    await act(async () => editButtons[1].click())
+    assert.ok(document.querySelector('[data-testid="agy-inline-edit-host"]'))
+    await act(async () => document.querySelector('[data-testid="agy-edit-revert"]').click())
+    assert.equal(document.querySelector('[data-testid="agy-inline-edit-host"]'), null)
+    assert.equal(card.parentNode, home, 'switching from edit to withdraw returns composer home')
+    assert.ok(document.querySelector('[data-testid="agy-revert-banner"]'), 'withdraw shows inline confirmation banner without window.confirm')
+    await act(async () => {
+      dom.window.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    })
+    assert.equal(document.querySelector('[data-testid="agy-revert-banner"]'), null, 'Escape dismisses withdraw confirmation')
+
+    // 8. Confirming withdraw calls /edit-message/revert, restores withdrawn text when composer is empty, and resyncs
+    await act(async () => setDraft(''))
+    await act(async () => revertButtons[1].click())
+    await act(async () => document.querySelector('[data-testid="agy-revert-confirm"]').click())
+    await act(async () => Promise.resolve())
+    assert.equal(reverts.length, 1)
+    assert.equal(reverts[0].userSeq, 4)
+    assert.equal(reverts[0].messageId, 'm2')
+    assert.equal(inputState.draft, '第二条原始消息', 'withdrawn message text returns to empty composer')
+    assert.equal(resynced, 2)
 
     await act(async () => root.unmount())
     effects.reverse().forEach(fn => fn())
