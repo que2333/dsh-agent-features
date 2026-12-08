@@ -350,7 +350,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
   const store = createSettingsStore(localStorage)
   const useSettings = () => useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot)
   const PANEL = 'dsh-powertools'
-  const VERSION = '2.1.26'
+  const VERSION = '2.1.27'
   let context
   let changePage = () => {}
   const openPanel = (page = 'general') => { changePage(page); context.layout.selectPanel(PANEL) }
@@ -3236,6 +3236,13 @@ body[data-ds-dark-theme] .dsdel-filter-menu{box-shadow:0 18px 42px rgba(0,0,0,.5
 })(require);
 const editPlugin = (function(require) {
     const React = require('react')
+    const ReactDOM = (() => {
+      try {
+        return require('react-dom')
+      } catch {
+        return null
+      }
+    })()
     const h = React.createElement
     const NS = 'edit-message'
 
@@ -3261,7 +3268,17 @@ const editPlugin = (function(require) {
       'editor.timeout': '发送超时，原消息未更改，请重试',
       'editor.resume': '会话恢复失败，原消息未更改，请重试',
       'editor.recovery': '回退失败，原消息已保留，请重启 Harness 后重试',
-      'revert.confirmBanner': '撤回此条消息及之后的对话？（原消息内容将放回输入框）',
+      'revert.title': '确认撤回',
+      'revert.loading': '正在检查此轮及之后的文件更改…',
+      'revert.noChanges': '此次撤回不会更改任何文件。',
+      'revert.noCheckpoint': '此次撤回不会更改任何文件（该轮次未记录文件快照）。',
+      'revert.willRestore': '将撤回对话记录，并还原以下 {count} 个文件的更改：',
+      'revert.keepFiles': '将仅撤回对话记录，保留当前工作区的 {count} 个文件更改。',
+      'revert.restoreLabel': '还原文件更改',
+      'revert.action.restore': '恢复',
+      'revert.action.delete': '删除',
+      'revert.action.recreate': '重建',
+      'revert.action.oversized': '过大跳过',
       'revert.confirm': '确认撤回',
       'revert.reverting': '撤回中…',
       'revert.failed': '撤回失败，请重试',
@@ -3291,9 +3308,19 @@ const editPlugin = (function(require) {
       'editor.timeout': 'Sending timed out. The original message was not changed. Try again.',
       'editor.resume': 'The conversation could not be resumed. The original message was not changed.',
       'editor.recovery': 'The rewind failed and the original message was kept. Restart Harness and try again.',
-      'revert.confirmBanner': 'Withdraw this message and later replies? (Text will return to the composer)',
+      'revert.title': 'Confirm Undo',
+      'revert.loading': 'Checking file changes since this turn…',
+      'revert.noChanges': 'This undo action will not make any code changes.',
+      'revert.noCheckpoint': 'This undo action will not make any code changes (no snapshot recorded for this turn).',
+      'revert.willRestore': 'Conversation will rewind and revert changes to {count} file(s):',
+      'revert.keepFiles': 'Conversation will rewind while keeping changes to {count} file(s).',
+      'revert.restoreLabel': 'Revert file changes',
+      'revert.action.restore': 'Restore',
+      'revert.action.delete': 'Delete',
+      'revert.action.recreate': 'Recreate',
+      'revert.action.oversized': 'Skipped (>10MB)',
       'revert.confirm': 'Confirm',
-      'revert.reverting': 'Withdrawing…',
+      'revert.reverting': 'Undoing…',
       'revert.failed': 'Could not withdraw. Try again.',
       'revert.busyTurn': 'Wait for the current turn to finish before withdrawing.',
       'clock.md': '{m}/{d}',
@@ -3323,9 +3350,55 @@ body[data-ds-dark-theme] .dshem-banner-cancel:hover:not(:disabled){background:rg
 body[data-ds-dark-theme] .dshem-banner-revert:hover:not(:disabled){border-color:rgba(248,113,113,.38);background:rgba(239,68,68,.16);color:#fca5a5}
 body[data-ds-dark-theme] .dshem-banner-danger{border-color:#ef4444;background:#ef4444;color:#ffffff}
 body[data-ds-dark-theme] .dshem-banner-danger:hover:not(:disabled){border-color:#dc2626;background:#dc2626}
-.dshem-revert-bar{box-sizing:border-box;width:100%;display:flex;flex-direction:column;gap:6px}
-.dshem-revert-banner{border-color:rgba(220,38,38,.22);background:rgba(220,38,38,.05);color:var(--dsw-alias-label-primary,#111827)}
-body[data-ds-dark-theme] .dshem-revert-banner{border-color:rgba(248,113,113,.28);background:rgba(239,68,68,.11);color:var(--dsw-alias-label-primary,#f3f4f6)}
+.dshem-modal-backdrop{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(15,23,42,.26);backdrop-filter:blur(2px)}
+body[data-ds-dark-theme] .dshem-modal-backdrop{background:rgba(0,0,0,.56)}
+.dshem-modal{box-sizing:border-box;width:min(460px,100%);padding:18px 20px;border-radius:16px;border:1px solid var(--dsw-alias-border-l1,rgba(15,23,42,.1));background:var(--dsw-alias-bg-base,#ffffff);color:var(--dsw-alias-label-primary,#111827);box-shadow:0 20px 56px rgba(15,23,42,.18),0 4px 14px rgba(15,23,42,.08);display:flex;flex-direction:column;gap:14px;font-family:inherit}
+body[data-ds-dark-theme] .dshem-modal{border-color:rgba(255,255,255,.12);background:#1f2229;color:#f3f4f6;box-shadow:0 24px 64px rgba(0,0,0,.56)}
+.dshem-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dshem-modal-title{margin:0;font-size:16px;font-weight:600;line-height:1.35;color:var(--dsw-alias-label-primary,#111827)}
+body[data-ds-dark-theme] .dshem-modal-title{color:#f8fafc}
+.dshem-modal-close{width:28px;height:28px;border:none;border-radius:8px;background:transparent;color:var(--dsw-alias-label-tertiary,#6b7280);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color .12s,color .12s}
+.dshem-modal-close:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover,rgba(15,23,42,.06));color:var(--dsw-alias-label-primary,#111827)}
+.dshem-modal-close:focus-visible{outline:2px solid #0066cc;outline-offset:1px}
+.dshem-modal-close:disabled{opacity:.42;cursor:not-allowed}
+body[data-ds-dark-theme] .dshem-modal-close{color:#9ca3af}
+body[data-ds-dark-theme] .dshem-modal-close:hover:not(:disabled){background:rgba(255,255,255,.08);color:#f8fafc}
+.dshem-modal-desc{margin:0;font-size:13.5px;line-height:1.5;color:var(--dsw-alias-label-secondary,#6b7280)}
+body[data-ds-dark-theme] .dshem-modal-desc{color:#9ca3af}
+.dshem-modal-files{max-height:148px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;padding:8px 10px;border-radius:10px;border:1px solid var(--dsw-alias-border-l1,rgba(15,23,42,.08));background:var(--dsw-alias-interactive-bg-hover,rgba(15,23,42,.03))}
+body[data-ds-dark-theme] .dshem-modal-files{border-color:rgba(255,255,255,.09);background:rgba(255,255,255,.04)}
+.dshem-modal-file{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;line-height:1.4;color:var(--dsw-alias-label-primary,#1f2937)}
+body[data-ds-dark-theme] .dshem-modal-file{color:#e5e7eb}
+.dshem-modal-file-path{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+.dshem-modal-file-tag{flex-shrink:0;padding:1px 6px;border-radius:5px;font-size:11px;font-weight:500;background:rgba(0,102,204,.1);color:#0066cc}
+.dshem-modal-file-tag[data-action="delete"]{background:rgba(220,38,38,.1);color:#dc2626}
+.dshem-modal-file-tag[data-action="recreate"]{background:rgba(22,163,74,.1);color:#15803d}
+.dshem-modal-file-tag[data-action="oversized"]{background:rgba(107,114,128,.14);color:#6b7280}
+body[data-ds-dark-theme] .dshem-modal-file-tag{background:rgba(59,130,246,.2);color:#93c5fd}
+body[data-ds-dark-theme] .dshem-modal-file-tag[data-action="delete"]{background:rgba(239,68,68,.2);color:#fca5a5}
+body[data-ds-dark-theme] .dshem-modal-file-tag[data-action="recreate"]{background:rgba(34,197,94,.2);color:#86efac}
+.dshem-modal-check{display:inline-flex;align-items:center;gap:9px;width:fit-content;font-size:14px;line-height:1.4;color:var(--dsw-alias-label-primary,#111827);cursor:pointer;user-select:none}
+body[data-ds-dark-theme] .dshem-modal-check{color:#f3f4f6}
+.dshem-modal-check[data-disabled]{opacity:.55;cursor:not-allowed}
+.dshem-check-input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.dshem-check-box{position:relative;width:18px;height:18px;border-radius:5px;border:1.5px solid var(--dsw-alias-border-l2,rgba(15,23,42,.26));background:var(--dsw-alias-bg-base,#ffffff);display:inline-flex;align-items:center;justify-content:center;color:#ffffff;transition:background-color .12s,border-color .12s,box-shadow .12s;flex-shrink:0}
+body[data-ds-dark-theme] .dshem-check-box{border-color:rgba(255,255,255,.26);background:rgba(255,255,255,.04)}
+.dshem-check-input:checked + .dshem-check-box{border-color:#0066cc;background:#0066cc}
+.dshem-check-input:focus-visible + .dshem-check-box{box-shadow:0 0 0 2px rgba(0,102,204,.28)}
+.dshem-modal-foot{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding-top:4px}
+.dshem-modal-cancel{height:34px;padding:0 12px;border:none;border-radius:9999px;corner-shape:round;background:transparent;color:var(--dsw-alias-label-secondary,#6b7280);font-family:inherit;font-size:13.5px;font-weight:500;cursor:pointer;transition:background-color .12s,color .12s}
+.dshem-modal-cancel:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover,rgba(15,23,42,.05));color:var(--dsw-alias-label-primary,#111827)}
+.dshem-modal-cancel:focus-visible{outline:2px solid #0066cc;outline-offset:2px}
+.dshem-modal-cancel:disabled{opacity:.42;cursor:not-allowed}
+body[data-ds-dark-theme] .dshem-modal-cancel{color:#9ca3af}
+body[data-ds-dark-theme] .dshem-modal-cancel:hover:not(:disabled){background:rgba(255,255,255,.08);color:#f8fafc}
+.dshem-modal-confirm{height:36px;padding:0 18px;border:none;border-radius:9999px;corner-shape:round;background:#0066cc;color:#ffffff;font-family:inherit;font-size:13.5px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:background-color .12s,opacity .12s}
+.dshem-modal-confirm:hover:not(:disabled){background:#0052a3}
+.dshem-modal-confirm:focus-visible{outline:2px solid #0066cc;outline-offset:2px}
+.dshem-modal-confirm:disabled{opacity:.5;cursor:not-allowed}
+body[data-ds-dark-theme] .dshem-modal-confirm{background:#2563eb}
+body[data-ds-dark-theme] .dshem-modal-confirm:hover:not(:disabled){background:#1d4ed8}
+.dshem-enter-glyph{font-size:12px;opacity:.9}
 .dshem-composer-mount{width:100%}
 .dshem-composer-mount [data-composer-card]{width:100%!important;max-width:100%!important;margin:0!important}
 .dshem-composer-mount[data-dshem-sending]{opacity:.76;pointer-events:none}
@@ -3449,6 +3522,41 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
         },
         h('path', { d: 'M5.5 3.6L2.6 6.5l2.9 2.9' }),
         h('path', { d: 'M3 6.5h6.1a3.6 3.6 0 1 1 0 7.2H6.5' }),
+      )
+    }
+
+    function CloseIcon() {
+      return h(
+        'svg',
+        {
+          viewBox: '0 0 16 16',
+          width: 15,
+          height: 15,
+          fill: 'none',
+          stroke: 'currentColor',
+          strokeWidth: 1.4,
+          strokeLinecap: 'round',
+          'aria-hidden': true,
+        },
+        h('path', { d: 'M4 4l8 8M12 4l-8 8' }),
+      )
+    }
+
+    function CheckboxCheckIcon() {
+      return h(
+        'svg',
+        {
+          viewBox: '0 0 12 12',
+          width: 11,
+          height: 11,
+          fill: 'none',
+          stroke: 'currentColor',
+          strokeWidth: 1.9,
+          strokeLinecap: 'round',
+          strokeLinejoin: 'round',
+          'aria-hidden': true,
+        },
+        h('path', { d: 'M2.3 6.2l2.4 2.5 5-5.3' }),
       )
     }
 
@@ -3982,6 +4090,7 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
       inputActions,
       rewriteMessage,
       revertMessage,
+      previewRevert,
       coordinator,
       t,
     }) {
@@ -4028,6 +4137,9 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
       const [sending, setSending] = React.useState(false)
       const [error, setError] = React.useState(null)
       const [confirmRevert, setConfirmRevert] = React.useState(false)
+      const [restoreFiles, setRestoreFiles] = React.useState(true)
+      const [revertPreview, setRevertPreview] = React.useState(null)
+      const [revertPreviewLoading, setRevertPreviewLoading] = React.useState(false)
       const [reverting, setReverting] = React.useState(false)
       const [revertError, setRevertError] = React.useState(null)
       const [busyNotice, setBusyNotice] = React.useState(null)
@@ -4037,6 +4149,7 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
       const copyPending = React.useRef(false)
       const sendPending = React.useRef(false)
       const revertPending = React.useRef(false)
+      const previewTokenRef = React.useRef(0)
       const inputRef = React.useRef(null)
 
       React.useEffect(
@@ -4052,24 +4165,13 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
         setSending(false)
         setError(null)
         setConfirmRevert(false)
+        setRestoreFiles(true)
+        setRevertPreview(null)
+        setRevertPreviewLoading(false)
         setReverting(false)
         setRevertError(null)
         setBusyNotice(null)
       }, [sessionId])
-
-      React.useEffect(() => {
-        if (!confirmRevert || reverting) return undefined
-        const onKeyDown = (event) => {
-          if (event.key === 'Escape') {
-            event.preventDefault()
-            event.stopPropagation()
-            setConfirmRevert(false)
-            setRevertError(null)
-          }
-        }
-        window.addEventListener('keydown', onKeyDown, true)
-        return () => window.removeEventListener('keydown', onKeyDown, true)
-      }, [confirmRevert, reverting])
 
       React.useLayoutEffect(() => {
         if (!editing || editMode !== 'fallback') return
@@ -4150,15 +4252,43 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
           setRevertError(null)
           setEditing(false)
           setSending(false)
+          setRestoreFiles(true)
+          setRevertPreview(null)
           coordinator.cancelActive()
           setConfirmRevert(true)
+          if (typeof previewRevert === 'function') {
+            const token = previewTokenRef.current + 1
+            previewTokenRef.current = token
+            setRevertPreviewLoading(true)
+            previewRevert({
+              sessionId,
+              seq: anchorSeq,
+              messageId: data.id,
+              messageRpcId: data.source?.rpcId,
+            })
+              .then((result) => {
+                if (previewTokenRef.current !== token) return
+                setRevertPreview(result)
+                setRevertPreviewLoading(false)
+              })
+              .catch(() => {
+                if (previewTokenRef.current !== token) return
+                setRevertPreview({ hasCheckpoint: false, changes: [] })
+                setRevertPreviewLoading(false)
+              })
+          } else {
+            setRevertPreview({ hasCheckpoint: false, changes: [] })
+            setRevertPreviewLoading(false)
+          }
         },
-        [coordinator, sessionBusy, showBusyNotice],
+        [anchorSeq, coordinator, data.id, data.source?.rpcId, previewRevert, sessionBusy, sessionId, showBusyNotice],
       )
 
       const onCancelRevert = React.useCallback(() => {
         if (revertPending.current) return
+        previewTokenRef.current += 1
         setConfirmRevert(false)
+        setRevertPreviewLoading(false)
         setRevertError(null)
       }, [])
 
@@ -4177,6 +4307,7 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
             seq: anchorSeq,
             messageId: data.id,
             messageRpcId: data.source?.rpcId,
+            restoreFiles,
           })
           if (ok) {
             setConfirmRevert(false)
@@ -4198,7 +4329,41 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
         } finally {
           revertPending.current = false
         }
-      }, [anchorSeq, data.id, data.source?.rpcId, inputActions, liveComposerDraft, revertMessage, sessionBusy, sessionId, t, text])
+      }, [
+        anchorSeq,
+        data.id,
+        data.source?.rpcId,
+        inputActions,
+        liveComposerDraft,
+        restoreFiles,
+        revertMessage,
+        sessionBusy,
+        sessionId,
+        t,
+        text,
+      ])
+
+      React.useEffect(() => {
+        if (!confirmRevert || reverting) return undefined
+        const onKeyDown = (event) => {
+          if (event.key === 'Escape') {
+            event.preventDefault()
+            event.stopPropagation()
+            onCancelRevert()
+            return
+          }
+          if (event.key === 'Enter' && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey) {
+            const active = document.activeElement
+            if (active && active.getAttribute?.('data-testid') === 'agy-revert-cancel') return
+            if (active && active.classList?.contains?.('dshem-modal-close')) return
+            event.preventDefault()
+            event.stopPropagation()
+            void onConfirmRevert()
+          }
+        }
+        window.addEventListener('keydown', onKeyDown, true)
+        return () => window.removeEventListener('keydown', onKeyDown, true)
+      }, [confirmRevert, onCancelRevert, onConfirmRevert, reverting])
 
       const onCancel = React.useCallback(({ external = false } = {}) => {
         if (!external && sendPending.current) return
@@ -4296,19 +4461,6 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
           h(
             'button',
             {
-              key: 'edit',
-              type: 'button',
-              className: 'dshem-action',
-              'data-testid': 'agy-edit-message',
-              'data-dshem-tooltip': t('action.edit'),
-              'aria-label': t('action.edit'),
-              onClick: onEdit,
-            },
-            h(PencilIcon),
-          ),
-          h(
-            'button',
-            {
               key: 'revert',
               type: 'button',
               className: 'dshem-action',
@@ -4318,6 +4470,19 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
               onClick: onRequestRevert,
             },
             h(UndoIcon),
+          ),
+          h(
+            'button',
+            {
+              key: 'edit',
+              type: 'button',
+              className: 'dshem-action',
+              'data-testid': 'agy-edit-message',
+              'data-dshem-tooltip': t('action.edit'),
+              'aria-label': t('action.edit'),
+              onClick: onEdit,
+            },
+            h(PencilIcon),
           ),
         )
       }
@@ -4412,23 +4577,103 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
               ),
             )
 
-      const revertConfirmSlot = !confirmRevert
+      const previewChanges = Array.isArray(revertPreview?.changes) ? revertPreview.changes : []
+      const previewDescription = revertPreviewLoading
+        ? t('revert.loading')
+        : previewChanges.length > 0
+          ? restoreFiles
+            ? t('revert.willRestore', { count: previewChanges.length })
+            : t('revert.keepFiles', { count: previewChanges.length })
+          : revertPreview?.hasCheckpoint === false
+            ? t('revert.noCheckpoint')
+            : t('revert.noChanges')
+
+      const revertModalNode = !confirmRevert
         ? null
         : h(
             'div',
-            { className: 'dshem-revert-bar', 'data-testid': 'agy-revert-banner', role: 'region', 'aria-label': t('action.revert') },
+            {
+              className: 'dshem-modal-backdrop',
+              'data-testid': 'agy-revert-backdrop',
+              onMouseDown: (event) => {
+                if (event.target === event.currentTarget && !reverting) onCancelRevert()
+              },
+            },
             h(
-              'div',
-              { className: 'dshem-banner dshem-revert-banner' },
-              h('span', { className: 'dshem-banner-title' }, t('revert.confirmBanner')),
+              'section',
+              {
+                className: 'dshem-modal',
+                role: 'dialog',
+                'aria-modal': true,
+                'aria-label': t('revert.title'),
+                'data-testid': 'agy-revert-dialog',
+              },
               h(
                 'div',
-                { className: 'dshem-banner-actions' },
+                { className: 'dshem-modal-head' },
+                h('h3', { className: 'dshem-modal-title' }, t('revert.title')),
                 h(
                   'button',
                   {
                     type: 'button',
-                    className: 'dshem-banner-cancel',
+                    className: 'dshem-modal-close',
+                    'aria-label': t('editor.cancel'),
+                    disabled: reverting,
+                    onClick: onCancelRevert,
+                  },
+                  h(CloseIcon),
+                ),
+              ),
+              h('p', { className: 'dshem-modal-desc', 'data-testid': 'agy-revert-desc' }, previewDescription),
+              !revertPreviewLoading && previewChanges.length > 0 && restoreFiles
+                ? h(
+                    'div',
+                    { className: 'dshem-modal-files', 'data-testid': 'agy-revert-file-list' },
+                    previewChanges.map((item, idx) => {
+                      const tagAction = item.oversized ? 'oversized' : item.action || 'restore'
+                      const tagKey =
+                        tagAction === 'delete'
+                          ? 'revert.action.delete'
+                          : tagAction === 'recreate'
+                            ? 'revert.action.recreate'
+                            : tagAction === 'oversized'
+                              ? 'revert.action.oversized'
+                              : 'revert.action.restore'
+                      return h(
+                        'div',
+                        { key: `${item.display}-${idx}`, className: 'dshem-modal-file' },
+                        h('span', { className: 'dshem-modal-file-path', title: item.display }, item.display),
+                        h('span', { className: 'dshem-modal-file-tag', 'data-action': tagAction }, t(tagKey)),
+                      )
+                    }),
+                  )
+                : null,
+              h(
+                'label',
+                {
+                  className: 'dshem-modal-check',
+                  'data-disabled': reverting ? '' : undefined,
+                },
+                h('input', {
+                  type: 'checkbox',
+                  className: 'dshem-check-input',
+                  'data-testid': 'agy-revert-restore-files',
+                  checked: restoreFiles,
+                  disabled: reverting,
+                  onChange: (event) => setRestoreFiles(event.target.checked),
+                }),
+                h('span', { className: 'dshem-check-box', 'aria-hidden': true }, restoreFiles ? h(CheckboxCheckIcon) : null),
+                h('span', null, t('revert.restoreLabel')),
+              ),
+              revertError === null ? null : h('div', { className: 'dshem-error', role: 'alert' }, revertError),
+              h(
+                'div',
+                { className: 'dshem-modal-foot' },
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'dshem-modal-cancel',
                     'data-testid': 'agy-revert-cancel',
                     disabled: reverting,
                     onClick: onCancelRevert,
@@ -4439,19 +4684,25 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
                   'button',
                   {
                     type: 'button',
-                    className: 'dshem-banner-danger',
+                    className: 'dshem-modal-confirm',
                     'data-testid': 'agy-revert-confirm',
                     disabled: reverting,
                     onClick: () => {
                       void onConfirmRevert()
                     },
                   },
-                  reverting ? t('revert.reverting') : t('revert.confirm'),
+                  reverting ? t('revert.reverting') : h(React.Fragment, null, t('revert.confirm'), h('span', { className: 'dshem-enter-glyph', 'aria-hidden': true }, '↵')),
                 ),
               ),
             ),
-            revertError === null ? null : h('div', { className: 'dshem-error', role: 'alert' }, revertError),
           )
+
+      const revertConfirmSlot =
+        revertModalNode === null
+          ? null
+          : typeof ReactDOM?.createPortal === 'function' && typeof document !== 'undefined' && document.body
+            ? ReactDOM.createPortal(revertModalNode, document.body)
+            : revertModalNode
 
       return h(
         'div',
@@ -4585,7 +4836,36 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
           return true
         }
 
-        async function revertMessage({ sessionId, seq, messageId, messageRpcId }) {
+        async function previewRevert({ sessionId, seq, messageId, messageRpcId }) {
+          if (typeof sessionId !== 'string') return { hasCheckpoint: false, changes: [] }
+          if (typeof seq !== 'number' || !Number.isSafeInteger(seq) || seq < 0) {
+            return { hasCheckpoint: false, changes: [] }
+          }
+          const response = await fetch('/edit-message/revert-preview', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+              'content-type': 'application/json',
+              'x-dsh-edit-message': '1',
+            },
+            body: JSON.stringify({
+              sessionId,
+              userSeq: seq,
+              messageId,
+              messageRpcId,
+            }),
+          })
+          const result = await response.json().catch(() => null)
+          if (!response.ok || result?.ok !== true) {
+            return { hasCheckpoint: false, changes: [] }
+          }
+          return {
+            hasCheckpoint: result.hasCheckpoint === true,
+            changes: Array.isArray(result.changes) ? result.changes : [],
+          }
+        }
+
+        async function revertMessage({ sessionId, seq, messageId, messageRpcId, restoreFiles = false }) {
           if (typeof sessionId !== 'string') return false
           if (typeof seq !== 'number' || !Number.isSafeInteger(seq) || seq < 0) return false
           const response = await fetch('/edit-message/revert', {
@@ -4600,6 +4880,7 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
               userSeq: seq,
               messageId,
               messageRpcId,
+              restoreFiles: restoreFiles === true,
             }),
           })
           const result = await response.json().catch(() => null)
@@ -4622,7 +4903,7 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
               key: 'user',
               priority: -1,
               locale: NS,
-              inject: () => ({ rewriteMessage, revertMessage, coordinator }),
+              inject: () => ({ rewriteMessage, revertMessage, previewRevert, coordinator }),
             },
             EditMessageRowGuard,
           ),

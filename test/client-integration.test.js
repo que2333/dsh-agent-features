@@ -380,14 +380,30 @@ test('edit-message relocates the native DSH composer in place like AGY, preserve
       }
       return { ok: true, status: 200, json: async () => ({ ok: true, sessionId: payload.sessionId }) }
     }
+    if (url === '/edit-message/revert-preview') {
+      const payload = JSON.parse(options.body)
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          ok: true,
+          sessionId: payload.sessionId,
+          hasCheckpoint: true,
+          changes: [
+            { display: 'src/app.js', action: 'restore' },
+            { display: 'src/new.js', action: 'delete' },
+          ],
+        }),
+      }
+    }
     if (url === '/edit-message/revert') {
       const payload = JSON.parse(options.body)
       reverts.push(payload)
-      return { ok: true, status: 200, json: async () => ({ ok: true, sessionId: payload.sessionId, reverted: true }) }
+      return { ok: true, status: 200, json: async () => ({ ok: true, sessionId: payload.sessionId, reverted: true, restoredCount: payload.restoreFiles ? 2 : 0, restoredFiles: [] }) }
     }
     return { ok: true, status: 200, json: async () => ({ ok: true }) }
   }
-  dom.window.__ModuleLoader__ = { load(mod) { editClient = mod.factory(id => id === 'react' ? React : {}) } }
+  dom.window.__ModuleLoader__ = { load(mod) { editClient = mod.factory(id => id === 'react' ? React : id === 'react-dom' ? ReactDOM : {}) } }
   vm.runInContext(readFileSync(new URL('../edit-message/client.js', import.meta.url), 'utf8'), dom.getInternalVMContext())
   const ctx = {
     sessions: {
@@ -503,6 +519,11 @@ test('edit-message relocates the native DSH composer in place like AGY, preserve
     assert.equal(card.parentNode, home, 'native composer starts in home container')
     const editButtons = [...document.querySelectorAll('[data-testid="agy-edit-message"]')]
     assert.equal(editButtons.length, 2)
+    // Verify action bar order: [copy] -> [revert] -> [edit] (edit on the right)
+    const firstActionButtons = [...document.querySelectorAll('.dshem-actions')[0].querySelectorAll('button')]
+    assert.equal(firstActionButtons.length, 3)
+    assert.equal(firstActionButtons[1].getAttribute('data-testid'), 'agy-revert-message', 'withdraw icon sits left of edit')
+    assert.equal(firstActionButtons[2].getAttribute('data-testid'), 'agy-edit-message', 'edit icon sits on the right')
 
     // 1. Clicking edit moves native composer in place, hides bubble via attribute, shows AGY banner, loads message text
     await act(async () => editButtons[0].click())
@@ -572,31 +593,40 @@ test('edit-message relocates the native DSH composer in place like AGY, preserve
     const revertButtons = [...document.querySelectorAll('[data-testid="agy-revert-message"]')]
     assert.equal(revertButtons.length, 2, 'each editable user message exposes a withdraw button')
     await act(async () => revertButtons[0].click())
-    assert.equal(document.querySelector('[data-testid="agy-revert-banner"]'), null)
+    assert.equal(document.querySelector('[data-testid="agy-revert-dialog"]'), null)
     assert.match(document.body.textContent, /请等待当前轮次结束后再撤回消息/)
     sessionState.running = false
     await act(async () => { for (const fn of sessionListeners) fn() })
 
-    // 7. Clicking withdraw from inline edit closes edit (restoring composer home) and shows inline confirmation; Escape cancels
+    // 7. Clicking withdraw from inline edit closes edit (restoring composer home) and shows AGY-style confirm dialog with file preview; Escape cancels
     await act(async () => editButtons[1].click())
     assert.ok(document.querySelector('[data-testid="agy-inline-edit-host"]'))
     await act(async () => document.querySelector('[data-testid="agy-edit-revert"]').click())
+    await act(async () => Promise.resolve())
     assert.equal(document.querySelector('[data-testid="agy-inline-edit-host"]'), null)
     assert.equal(card.parentNode, home, 'switching from edit to withdraw returns composer home')
-    assert.ok(document.querySelector('[data-testid="agy-revert-banner"]'), 'withdraw shows inline confirmation banner without window.confirm')
+    const dialog = document.querySelector('[data-testid="agy-revert-dialog"]')
+    assert.ok(dialog, 'withdraw shows AGY-style confirm modal without window.confirm')
+    assert.match(dialog.textContent, /确认撤回/)
+    assert.match(dialog.textContent, /还原文件更改/)
+    assert.match(dialog.textContent, /src\/app\.js/)
+    const checkbox = dialog.querySelector('[data-testid="agy-revert-restore-files"]')
+    assert.equal(checkbox.checked, true, 'restore file changes is checked by default')
     await act(async () => {
       dom.window.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
     })
-    assert.equal(document.querySelector('[data-testid="agy-revert-banner"]'), null, 'Escape dismisses withdraw confirmation')
+    assert.equal(document.querySelector('[data-testid="agy-revert-dialog"]'), null, 'Escape dismisses withdraw modal')
 
-    // 8. Confirming withdraw calls /edit-message/revert, restores withdrawn text when composer is empty, and resyncs
+    // 8. Confirming withdraw calls /edit-message/revert with restoreFiles: true, restores withdrawn text when composer is empty, and resyncs
     await act(async () => setDraft(''))
     await act(async () => revertButtons[1].click())
+    await act(async () => Promise.resolve())
     await act(async () => document.querySelector('[data-testid="agy-revert-confirm"]').click())
     await act(async () => Promise.resolve())
     assert.equal(reverts.length, 1)
     assert.equal(reverts[0].userSeq, 4)
     assert.equal(reverts[0].messageId, 'm2')
+    assert.equal(reverts[0].restoreFiles, true)
     assert.equal(inputState.draft, '第二条原始消息', 'withdrawn message text returns to empty composer')
     assert.equal(resynced, 2)
 

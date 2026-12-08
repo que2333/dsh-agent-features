@@ -1,5 +1,6 @@
+import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { Readable } from 'node:stream'
@@ -107,14 +108,18 @@ async function makeHarness({
   sessionQueryError = null,
   sessionQueryMode = 'observe',
 } = {}) {
+  const prevDshHome = process.env.DSH_HOME
   const home = await mkdtemp(path.join(tmpdir(), 'edit-message-test-'))
+  process.env.DSH_HOME = home
+  const projectDir = path.join(home, 'project')
+  await mkdir(projectDir, { recursive: true })
   const sessionsRoot = path.join(home, 'sessions')
   const sessionDir = path.join(sessionsRoot, PROJECT_DIR, SESSION_ID)
   const logPath = path.join(sessionDir, 'session.v4.jsonl.zstd')
   await mkdir(sessionDir, { recursive: true })
   await writeFile(logPath, 'original-log')
 
-  const listeners = new Set()
+  const listenersByEvent = new Map()
   const agents = new Map()
   let createdHeader
   let followed
@@ -140,15 +145,15 @@ async function makeHarness({
     async flush() {},
   }
 
-  const session = { id: SESSION_ID }
   const meta = {
     type: 'session',
     version: 4,
     id: SESSION_ID,
     createdAt: 1,
-    cwd: path.join(home, 'project'),
+    cwd: projectDir,
     isSeeded: false,
   }
+  const session = { id: SESSION_ID, header: meta }
   const inspect = async () => ({
     meta,
     inheritedEventCount: 0,
@@ -197,7 +202,7 @@ async function makeHarness({
           followed = message
           if (followupFails) throw new Error('followup failed')
           const emit = () => {
-            for (const listener of listeners) {
+            for (const listener of listenersByEvent.get('session/event') ?? []) {
               listener(session, {
                 ...(followupSync
                   ? {
@@ -253,6 +258,9 @@ async function makeHarness({
       if (name === 'sessionPersistence') return persistence
       if (name === 'agents') return agents
       if (name === 'sessionQuery') return sessionQueryAvailable ? sessionQuery : undefined
+      if (name === 'fs') {
+        return { processPath: (target) => (typeof target === 'string' ? target : target?.path) }
+      }
       if (name === 'sessionProjectionCache') {
         return {
           table: {
@@ -265,13 +273,50 @@ async function makeHarness({
       }
       return undefined
     },
-    on(_name, listener) {
-      listeners.add(listener)
-      return () => listeners.delete(listener)
+    on(name, listener) {
+      let bucket = listenersByEvent.get(name)
+      if (!bucket) {
+        bucket = new Set()
+        listenersByEvent.set(name, bucket)
+      }
+      bucket.add(listener)
+      return () => bucket.delete(listener)
     },
   }
 
   apply(ctx)
+
+  async function emit(name, ...args) {
+    for (const listener of listenersByEvent.get(name) ?? []) {
+      await listener(...args)
+    }
+  }
+
+  async function runToolHook(exec, fn) {
+    const pre = [...(listenersByEvent.get('tools/pre-execute') ?? [])]
+    let index = 0
+    const next = async () => {
+      if (index < pre.length) {
+        const hook = pre[index++]
+        return hook(exec, next)
+      }
+      return fn()
+    }
+    return next()
+  }
+
+  async function runFsIntent(kind, target, actor) {
+    const hooks = [...(listenersByEvent.get(kind) ?? [])]
+    let index = 0
+    const next = async () => {
+      if (index < hooks.length) {
+        const hook = hooks[index++]
+        return hook(target, actor, next)
+      }
+      return { ok: true }
+    }
+    return next()
+  }
 
   async function request(body, headers = {}, routePath = '/edit-message/rewrite') {
     const req = Readable.from([Buffer.from(JSON.stringify(body))])
@@ -302,10 +347,20 @@ async function makeHarness({
     return request(body, headers, '/edit-message/revert')
   }
 
+  function previewRevert(body, headers = {}) {
+    return request(body, headers, '/edit-message/revert-preview')
+  }
+
   return {
     request,
     revert,
+    previewRevert,
+    emit,
+    runToolHook,
+    runFsIntent,
+    session,
     home,
+    projectDir,
     sessionDir,
     logPath,
     get createdHeader() {
@@ -324,6 +379,8 @@ async function makeHarness({
       return sessionReads
     },
     async cleanup() {
+      if (prevDshHome === undefined) delete process.env.DSH_HOME
+      else process.env.DSH_HOME = prevDshHome
       await rm(home, { recursive: true, force: true })
     },
   }
@@ -656,7 +713,7 @@ test('revert rewinds turn 2 without resending a followup and preserves latest mo
       messageRpcId: 'rpc-2',
     })
     assert.equal(response.status, 200)
-    assert.deepEqual(response.body, { ok: true, sessionId: SESSION_ID, reverted: true })
+    assert.deepEqual(response.body, { ok: true, sessionId: SESSION_ID, reverted: true, restoredCount: 0, restoredFiles: [] })
     assert.equal(harness.followed, undefined, 'revert must not enqueue a followup message')
     assert.equal(harness.appendedEvents.length, 4)
     assert.deepEqual(harness.appendedEvents.slice(0, 3), events.slice(0, 3))
@@ -678,9 +735,110 @@ test('revert on turn 1 clears prior turns cleanly and rejects stale message iden
 
     const ok = await harness.revert({ sessionId: SESSION_ID, userSeq: 1, messageId: 'old-1', messageRpcId: 'rpc-1' })
     assert.equal(ok.status, 200)
-    assert.deepEqual(ok.body, { ok: true, sessionId: SESSION_ID, reverted: true })
+    assert.deepEqual(ok.body, { ok: true, sessionId: SESSION_ID, reverted: true, restoredCount: 0, restoredFiles: [] })
     assert.equal(harness.followed, undefined)
     assert.equal(harness.appendedEvents, undefined, 'empty prefix writes zero appended events')
+  } finally {
+    await harness.cleanup()
+  }
+})
+
+test('revert-preview and revert restore modified, created, and deleted files captured via fs intents', async () => {
+  const harness = await makeHarness()
+  try {
+    const editedFile = path.join(harness.projectDir, 'notes.txt')
+    const createdFile = path.join(harness.projectDir, 'created.txt')
+    const deletedFile = path.join(harness.projectDir, 'removed.txt')
+    await writeFile(editedFile, 'original-v0', 'utf8')
+    await writeFile(deletedFile, 'to-be-deleted', 'utf8')
+
+    // Turn 1 (seq 0) modifies notes.txt v0 -> v1
+    await harness.emit('session/event', harness.session, { type: 'turn/start', seq: 0, data: { turn: 1 } })
+    const exec1 = { agent: { session: harness.session } }
+    await harness.runToolHook(exec1, async () => {
+      await harness.runFsIntent('fs/edit-intent', editedFile, exec1)
+      await writeFile(editedFile, 'turn1-v1', 'utf8')
+    })
+
+    // Turn 2 (seq 3) modifies notes.txt again v1 -> v2, creates created.txt, deletes removed.txt
+    await harness.emit('session/event', harness.session, { type: 'turn/start', seq: 3, data: { turn: 2 } })
+    const exec2 = { agent: { session: harness.session } }
+    await harness.runToolHook(exec2, async () => {
+      await harness.runFsIntent('fs/edit-intent', editedFile, exec2)
+      await writeFile(editedFile, 'turn2-v2', 'utf8')
+      await harness.runFsIntent('fs/write-intent', createdFile, exec2)
+      await writeFile(createdFile, 'brand-new', 'utf8')
+      await harness.runFsIntent('fs/delete-intent', deletedFile, exec2)
+      await rm(deletedFile)
+    })
+
+    const preview = await harness.previewRevert({ sessionId: SESSION_ID, userSeq: 1, messageId: 'old-1', messageRpcId: 'rpc-1' })
+    assert.equal(preview.status, 200)
+    assert.equal(preview.body.ok, true)
+    assert.equal(preview.body.hasCheckpoint, true)
+    assert.deepEqual(preview.body.changes, [
+      { display: 'created.txt', action: 'delete' },
+      { display: 'notes.txt', action: 'restore' },
+      { display: 'removed.txt', action: 'recreate' },
+    ])
+
+    const res = await harness.revert({
+      sessionId: SESSION_ID,
+      userSeq: 1,
+      messageId: 'old-1',
+      messageRpcId: 'rpc-1',
+      restoreFiles: true,
+    })
+    assert.equal(res.status, 200)
+    assert.equal(res.body.ok, true)
+    assert.equal(res.body.reverted, true)
+    assert.equal(res.body.restoredCount, 3)
+    assert.equal(await readFile(editedFile, 'utf8'), 'original-v0')
+    assert.equal(await stat(createdFile).catch(() => null), null, 'created file is deleted on restore')
+    assert.equal(await readFile(deletedFile, 'utf8'), 'to-be-deleted', 'deleted file is recreated on restore')
+  } finally {
+    await harness.cleanup()
+  }
+})
+
+test('revert restores shell-created and modified files in a git workspace without touching git index', async () => {
+  const harness = await makeHarness()
+  try {
+    const trackedFile = path.join(harness.projectDir, 'app.js')
+    const untrackedNew = path.join(harness.projectDir, 'shell-new.txt')
+    await writeFile(trackedFile, 'console.log("v0")\n', 'utf8')
+    execFileSync('git', ['init'], { cwd: harness.projectDir, windowsHide: true })
+    execFileSync('git', ['config', 'user.email', 'test@example.com'], { cwd: harness.projectDir, windowsHide: true })
+    execFileSync('git', ['config', 'user.name', 'Test'], { cwd: harness.projectDir, windowsHide: true })
+    execFileSync('git', ['add', 'app.js'], { cwd: harness.projectDir, windowsHide: true })
+    execFileSync('git', ['commit', '-m', 'init'], { cwd: harness.projectDir, windowsHide: true })
+
+    await harness.emit('session/event', harness.session, { type: 'turn/start', seq: 3, data: { turn: 2 } })
+    const execShell = { agent: { session: harness.session } }
+    await harness.runToolHook(execShell, async () => {
+      await writeFile(trackedFile, 'console.log("mutated-by-shell")\n', 'utf8')
+      await writeFile(untrackedNew, 'generated by shell\n', 'utf8')
+    })
+
+    const preview = await harness.previewRevert({ sessionId: SESSION_ID, userSeq: 4, messageId: 'old-2', messageRpcId: 'rpc-2' })
+    assert.equal(preview.status, 200)
+    assert.equal(preview.body.hasCheckpoint, true)
+    assert.deepEqual(preview.body.changes, [
+      { display: 'app.js', action: 'restore' },
+      { display: 'shell-new.txt', action: 'delete' },
+    ])
+
+    const res = await harness.revert({
+      sessionId: SESSION_ID,
+      userSeq: 4,
+      messageId: 'old-2',
+      messageRpcId: 'rpc-2',
+      restoreFiles: true,
+    })
+    assert.equal(res.status, 200)
+    assert.equal(res.body.restoredCount, 2)
+    assert.equal(await readFile(trackedFile, 'utf8'), 'console.log("v0")\n')
+    assert.equal(await stat(untrackedNew).catch(() => null), null)
   } finally {
     await harness.cleanup()
   }

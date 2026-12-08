@@ -1,14 +1,18 @@
-import { randomUUID } from 'node:crypto'
-import { readdir, rename, rm, stat } from 'node:fs/promises'
-import { homedir } from 'node:os'
+import { execFile } from 'node:child_process'
+import { createHash, randomUUID } from 'node:crypto'
+import { copyFile, mkdir, mkdtemp, open, readdir, readFile, realpath, rename, rm, stat, writeFile } from 'node:fs/promises'
+import { homedir, tmpdir } from 'node:os'
 import path from 'node:path'
 
 const ROUTE = '/edit-message/rewrite'
 const REVERT_ROUTE = '/edit-message/revert'
+const REVERT_PREVIEW_ROUTE = '/edit-message/revert-preview'
 const ID_PATTERN = /^[A-Za-z0-9._-]{1,160}$/
 const SESSION_FILE = /^session(\..+)?\.jsonl(\.zstd)?$/
 const EFFECT_META = Symbol.for('cordis.effect')
 const MAX_BODY_BYTES = 2 * 1024 * 1024
+const MAX_CHECKPOINT_FILE_BYTES = 10 * 1024 * 1024
+const GIT_TIMEOUT_MS = 15000
 const MESSAGE_TIMEOUT_MS = 10000
 
 class RewriteFailure extends Error {
@@ -39,7 +43,589 @@ export function apply(ctx) {
       ? persistence.root
       : path.join(dshHome, 'sessions')
   const cacheRoot = path.join(dshHome, 'storages', 'session_projcache', 'sessions')
+  const checkpointsRoot = path.join(dshHome, 'storages', 'edit-message-checkpoints')
   const rewrites = new Map()
+  const turnRecorders = new Map()
+  const toolMutations = new WeakMap()
+
+  function toPosix(filePath) {
+    return filePath.split(path.sep).join('/')
+  }
+
+  function isInsideDir(rootDir, targetPath) {
+    const rel = path.relative(rootDir, targetPath)
+    return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel))
+  }
+
+  function normPathKey(absPath) {
+    const resolved = path.resolve(absPath)
+    return process.platform === 'win32' ? resolved.toLowerCase() : resolved
+  }
+
+  function formatDisplayPath(absPath, baseCwd) {
+    const resolved = path.resolve(absPath)
+    if (typeof baseCwd === 'string' && baseCwd.length > 0) {
+      const base = path.resolve(baseCwd)
+      if (isInsideDir(base, resolved)) {
+        return toPosix(path.relative(base, resolved)) || path.basename(resolved)
+      }
+    }
+    return toPosix(resolved)
+  }
+
+  async function canonicalizePath(targetPath) {
+    const missing = []
+    let head = path.resolve(targetPath)
+    while (true) {
+      try {
+        return path.join(await realpath(head), ...missing)
+      } catch {
+        const parent = path.dirname(head)
+        if (parent === head || path.dirname(parent) === parent) return path.resolve(targetPath)
+        missing.unshift(path.basename(head))
+        head = parent
+      }
+    }
+  }
+
+  let cachedTempRoots
+  async function getTempRoots() {
+    if (cachedTempRoots !== undefined) return cachedTempRoots
+    const roots = new Set([path.resolve(tmpdir())])
+    roots.add(await canonicalizePath(tmpdir()))
+    if (process.platform !== 'win32') {
+      roots.add('/tmp')
+      roots.add(await canonicalizePath('/tmp'))
+    }
+    cachedTempRoots = [...roots]
+    return cachedTempRoots
+  }
+
+  function runGit(args, { cwd, env, maxBuffer = 16 * 1024 * 1024 } = {}) {
+    return new Promise((resolvePromise, rejectPromise) => {
+      execFile(
+        'git',
+        args,
+        {
+          cwd,
+          encoding: 'buffer',
+          maxBuffer,
+          timeout: GIT_TIMEOUT_MS,
+          windowsHide: true,
+          env: {
+            ...process.env,
+            GIT_CONFIG_COUNT: '0',
+            GIT_TERMINAL_PROMPT: '0',
+            GIT_OPTIONAL_LOCKS: '0',
+            LC_ALL: 'C',
+            ...env,
+          },
+        },
+        (error, stdout, stderr) => {
+          const outBuf = Buffer.isBuffer(stdout) ? stdout : Buffer.from(stdout ?? '')
+          const errText = Buffer.isBuffer(stderr) ? stderr.toString('utf8') : String(stderr ?? '')
+          if (error) {
+            if (error.code === 'ENOENT') {
+              resolvePromise({ exitCode: -1, stdout: outBuf, stderr: errText, missing: true })
+              return
+            }
+            const exitCode = typeof error.code === 'number' ? error.code : 1
+            resolvePromise({ exitCode, stdout: outBuf, stderr: errText || error.message })
+            return
+          }
+          resolvePromise({ exitCode: 0, stdout: outBuf, stderr: errText })
+        },
+      )
+    })
+  }
+
+  function checkpointDirFor(sessionId) {
+    if (typeof sessionId !== 'string' || !ID_PATTERN.test(sessionId) || sessionId === '.' || sessionId === '..') {
+      return null
+    }
+    return path.join(checkpointsRoot, sessionId)
+  }
+
+  async function readCheckpointStore(sessionId) {
+    const dir = checkpointDirFor(sessionId)
+    if (dir === null) return null
+    try {
+      const raw = await readFile(path.join(dir, 'turns.json'), 'utf8')
+      const parsed = JSON.parse(raw)
+      if (parsed && typeof parsed === 'object' && Array.isArray(parsed.turns)) return parsed
+    } catch {}
+    return null
+  }
+
+  async function writeCheckpointStore(sessionId, store) {
+    const dir = checkpointDirFor(sessionId)
+    if (dir === null) return
+    await mkdir(dir, { recursive: true })
+    const file = path.join(dir, 'turns.json')
+    const tmp = `${file}.${randomUUID()}.tmp`
+    await writeFile(tmp, JSON.stringify(store), 'utf8')
+    await rename(tmp, file)
+  }
+
+  async function locateGitRepo(cwd, sessionDir) {
+    const res = await runGit(['rev-parse', '--show-toplevel', '--absolute-git-dir', '--git-path', 'objects'], { cwd })
+    if (res.exitCode !== 0) return null
+    const lines = res.stdout.toString('utf8').replace(/\r/g, '').trim().split('\n')
+    if (lines.length < 3) return null
+    const root = path.resolve(cwd, lines[0])
+    const gitDir = path.resolve(cwd, lines[1])
+    const repoObjects = path.resolve(cwd, lines[2])
+    const objectsDir = path.join(sessionDir, 'git-objects')
+    await mkdir(objectsDir, { recursive: true })
+    const excludes = isInsideDir(root, sessionDir) ? [toPosix(path.relative(root, sessionDir))] : []
+    return { root, gitDir, repoObjects, objectsDir, excludes }
+  }
+
+  async function snapshotGitTree(gitInfo) {
+    if (!gitInfo) return null
+    const scratch = await mkdtemp(path.join(tmpdir(), 'dsh-em-git-'))
+    try {
+      const indexFile = path.join(scratch, 'index')
+      await copyFile(path.join(gitInfo.gitDir, 'index'), indexFile).catch((error) => {
+        if (error?.code !== 'ENOENT') throw error
+      })
+      const env = {
+        GIT_INDEX_FILE: indexFile,
+        GIT_OBJECT_DIRECTORY: gitInfo.objectsDir,
+        GIT_ALTERNATE_OBJECT_DIRECTORIES: gitInfo.repoObjects,
+      }
+      const pathspec =
+        Array.isArray(gitInfo.excludes) && gitInfo.excludes.length > 0
+          ? ['--', '.', ...gitInfo.excludes.map((entry) => `:(exclude)${entry}`)]
+          : []
+      const added = await runGit(['add', '--all', '--ignore-errors', ...pathspec], { cwd: gitInfo.root, env })
+      if (added.exitCode !== 0 && added.exitCode !== 1) return null
+      const tree = await runGit(['write-tree'], { cwd: gitInfo.root, env })
+      if (tree.exitCode !== 0) return null
+      const oid = tree.stdout.toString('utf8').trim()
+      return /^[0-9a-f]{40}$/i.test(oid) ? oid : null
+    } catch {
+      return null
+    } finally {
+      await rm(scratch, { recursive: true, force: true }).catch(() => {})
+    }
+  }
+
+  async function diffGitTrees(gitInfo, beforeTree, afterTree) {
+    if (!gitInfo || !beforeTree || !afterTree || beforeTree === afterTree) return []
+    const env = {
+      GIT_OBJECT_DIRECTORY: gitInfo.objectsDir,
+      GIT_ALTERNATE_OBJECT_DIRECTORIES: gitInfo.repoObjects,
+    }
+    const res = await runGit(['diff-tree', '-r', '--no-renames', '-z', '--name-status', beforeTree, afterTree], {
+      cwd: gitInfo.root,
+      env,
+    })
+    if (res.exitCode !== 0) return []
+    const parts = res.stdout.toString('utf8').split('\0')
+    if (parts.at(-1) === '') parts.pop()
+    const changes = []
+    for (let i = 0; i + 1 < parts.length; i += 2) {
+      const status = parts[i]
+      const relPath = parts[i + 1]
+      if (!status || !relPath) continue
+      changes.push({ status: status[0], relPath })
+    }
+    return changes
+  }
+
+  async function inspectGitBlob(gitInfo, tree, relPosixPath) {
+    const env = {
+      GIT_OBJECT_DIRECTORY: gitInfo.objectsDir,
+      GIT_ALTERNATE_OBJECT_DIRECTORIES: gitInfo.repoObjects,
+      GIT_LITERAL_PATHSPECS: '1',
+    }
+    const res = await runGit(['ls-tree', '-z', '-l', tree, '--', relPosixPath], { cwd: gitInfo.root, env })
+    if (res.exitCode !== 0) return null
+    const entry = res.stdout.toString('utf8').split('\0')[0] ?? ''
+    const match = /^\d+ (\S+) ([0-9a-f]+) +(\d+)\t/i.exec(entry)
+    if (match === null || match[1] !== 'blob') return null
+    return { oid: match[2], size: Number(match[3]) }
+  }
+
+  async function readGitBlobBytes(gitInfo, oid) {
+    const env = {
+      GIT_OBJECT_DIRECTORY: gitInfo.objectsDir,
+      GIT_ALTERNATE_OBJECT_DIRECTORIES: gitInfo.repoObjects,
+    }
+    const res = await runGit(['cat-file', 'blob', oid], {
+      cwd: gitInfo.root,
+      env,
+      maxBuffer: MAX_CHECKPOINT_FILE_BYTES + 1024 * 1024,
+    })
+    if (res.exitCode !== 0) throw new Error(`git cat-file failed for ${oid}`)
+    return res.stdout
+  }
+
+  async function readFileBounded(absPath, maxBytes = MAX_CHECKPOINT_FILE_BYTES) {
+    let handle
+    try {
+      handle = await open(absPath, 'r')
+    } catch (error) {
+      if (error?.code === 'ENOENT') return { kind: 'absent' }
+      throw error
+    }
+    try {
+      const info = await handle.stat()
+      if (!info.isFile()) return { kind: 'skip' }
+      if (info.size > maxBytes) return { kind: 'oversized', size: info.size }
+      const probe = Buffer.allocUnsafe(maxBytes + 1)
+      let length = 0
+      while (length < probe.length) {
+        const { bytesRead } = await handle.read(probe, length, probe.length - length, length)
+        if (bytesRead === 0) break
+        length += bytesRead
+      }
+      if (length > maxBytes) return { kind: 'oversized', size: length }
+      return { kind: 'bytes', bytes: probe.subarray(0, length) }
+    } finally {
+      await handle.close()
+    }
+  }
+
+  async function storeCheckpointBlob(sessionDir, bytes) {
+    const hash = createHash('sha256').update(bytes).digest('hex')
+    const blobsDir = path.join(sessionDir, 'blobs')
+    await mkdir(blobsDir, { recursive: true })
+    const blobPath = path.join(blobsDir, hash)
+    await writeFile(blobPath, bytes, { flag: 'wx' }).catch((error) => {
+      if (error?.code !== 'EEXIST') throw error
+    })
+    return { kind: 'blob', hash, size: bytes.length }
+  }
+
+  function createTurnRecorder(sessionId, cwd) {
+    const sessionDir = checkpointDirFor(sessionId)
+    let chain = Promise.resolve()
+    let storePromise = null
+    let gitResolved = false
+    let gitInfo = null
+    let activeTurn = null
+
+    async function ensureStore() {
+      if (storePromise === null) {
+        storePromise = (async () => {
+          const existing = await readCheckpointStore(sessionId)
+          if (existing) {
+            if (existing.cwd === undefined && cwd) existing.cwd = cwd
+            if (existing.git && !gitResolved) {
+              gitInfo = existing.git
+              gitResolved = true
+            }
+            return existing
+          }
+          return { version: 1, sessionId, cwd, git: null, turns: [] }
+        })()
+      }
+      return storePromise
+    }
+
+    function enqueue(fn) {
+      const next = chain.then(async () => {
+        try {
+          await fn()
+        } catch (error) {
+          ctx.logger.warn(
+            new Error(`edit-message: checkpoint task failed for "${sessionId}"`, {
+              cause: error instanceof Error ? error : new Error(String(error)),
+            }),
+          )
+        }
+      })
+      chain = next
+      return next
+    }
+
+    return {
+      startTurn(turnNumber, turnStartSeq) {
+        if (sessionDir === null) return
+        enqueue(async () => {
+          const store = await ensureStore()
+          if (cwd) store.cwd = cwd
+          if (!gitResolved && cwd) {
+            gitResolved = true
+            gitInfo = await locateGitRepo(cwd, sessionDir)
+            if (gitInfo) store.git = gitInfo
+          }
+          const gitTree = gitInfo ? await snapshotGitTree(gitInfo) : null
+          const record = {
+            turn: turnNumber,
+            turnStartSeq,
+            cwd: cwd || store.cwd || '',
+            createdAt: Date.now(),
+            gitTree,
+            files: {},
+          }
+          const existingIdx = store.turns.findIndex((item) => item.turnStartSeq === turnStartSeq)
+          if (existingIdx >= 0) store.turns[existingIdx] = record
+          else store.turns.push(record)
+          store.turns.sort((a, b) => a.turnStartSeq - b.turnStartSeq)
+          activeTurn = record
+          await writeCheckpointStore(sessionId, store)
+        })
+      },
+
+      captureFileBefore(absPath) {
+        if (sessionDir === null || typeof absPath !== 'string' || absPath.trim() === '') return Promise.resolve()
+        return enqueue(async () => {
+          const store = await ensureStore()
+          if (activeTurn === null) {
+            activeTurn = store.turns.at(-1) ?? null
+          }
+          if (activeTurn === null) return
+          const resolved = await canonicalizePath(absPath)
+          const activeCwd = activeTurn.cwd || store.cwd || cwd
+          const canonicalCwd = activeCwd ? await canonicalizePath(activeCwd) : ''
+          const inWorkspace = canonicalCwd !== '' && isInsideDir(canonicalCwd, resolved)
+          if (!inWorkspace) {
+            const tempRoots = await getTempRoots()
+            if (tempRoots.some((root) => isInsideDir(root, resolved))) return
+          }
+          const key = normPathKey(resolved)
+          const existingKeys = Object.keys(activeTurn.files)
+          if (existingKeys.some((entryPath) => normPathKey(entryPath) === key)) return
+
+          const readRes = await readFileBounded(resolved)
+          if (readRes.kind === 'skip') return
+          let before
+          if (readRes.kind === 'absent') {
+            before = { kind: 'absent' }
+          } else if (readRes.kind === 'oversized') {
+            before = { kind: 'oversized', size: readRes.size }
+          } else {
+            before = await storeCheckpointBlob(sessionDir, readRes.bytes)
+          }
+          activeTurn.files[resolved] = {
+            display: formatDisplayPath(resolved, activeTurn.cwd || store.cwd || cwd),
+            before,
+          }
+          await writeCheckpointStore(sessionId, store)
+        })
+      },
+
+      settled() {
+        return chain
+      },
+    }
+  }
+
+  function eligibleCheckpointCwd(session) {
+    const header = session?.header
+    if (!header || typeof header.cwd !== 'string' || header.cwd.trim() === '') return undefined
+    if (header.origin === 'subagent' || (header.delegationDepth ?? 0) > 0) return undefined
+    return header.cwd
+  }
+
+  function getOrCreateRecorder(session) {
+    const cwd = eligibleCheckpointCwd(session)
+    if (cwd === undefined) return undefined
+    let recorder = turnRecorders.get(session.id)
+    if (recorder === undefined) {
+      recorder = createTurnRecorder(session.id, cwd)
+      turnRecorders.set(session.id, recorder)
+    }
+    return recorder
+  }
+
+  async function pruneCheckpointsFrom(sessionId, cutSeq) {
+    const recorder = turnRecorders.get(sessionId)
+    if (recorder) await recorder.settled()
+    const store = await readCheckpointStore(sessionId)
+    if (!store) return
+    const kept = store.turns.filter((item) => typeof item.turnStartSeq === 'number' && item.turnStartSeq < cutSeq)
+    if (kept.length === store.turns.length) return
+    store.turns = kept
+    await writeCheckpointStore(sessionId, store)
+    turnRecorders.delete(sessionId)
+  }
+
+  async function planFileRestoration(sessionId, cutSeq, sessionCwd) {
+    const recorder = turnRecorders.get(sessionId)
+    if (recorder) await recorder.settled()
+    const store = await readCheckpointStore(sessionId)
+    if (!store || !Array.isArray(store.turns)) {
+      return { hasCheckpoint: false, items: [] }
+    }
+    const matchingTurns = store.turns
+      .filter((item) => typeof item.turnStartSeq === 'number' && item.turnStartSeq >= cutSeq)
+      .sort((a, b) => a.turnStartSeq - b.turnStartSeq)
+    if (matchingTurns.length === 0) {
+      return { hasCheckpoint: false, items: [] }
+    }
+
+    const baseCwd = sessionCwd || store.cwd || ''
+    const planned = new Map()
+
+    // 1. Direct file-tool captures (covers non-git workspaces and gitignored files)
+    for (const turn of matchingTurns) {
+      const files = turn.files && typeof turn.files === 'object' ? turn.files : {}
+      for (const [absPath, entry] of Object.entries(files)) {
+        const key = normPathKey(absPath)
+        if (planned.has(key)) continue
+        const before = entry?.before
+        if (!before || typeof before.kind !== 'string') continue
+        const display = entry.display || formatDisplayPath(absPath, baseCwd)
+        if (before.kind === 'absent') {
+          const currentStat = await stat(absPath).catch(() => null)
+          if (currentStat !== null && currentStat.isFile()) {
+            planned.set(key, { absPath, display, action: 'delete', oversized: false, source: { kind: 'absent' } })
+          }
+          continue
+        }
+        if (before.kind === 'oversized') {
+          planned.set(key, { absPath, display, action: 'restore', oversized: true, source: { kind: 'oversized' } })
+          continue
+        }
+        if (before.kind === 'blob' && typeof before.hash === 'string') {
+          const current = await readFileBounded(absPath)
+          if (current.kind === 'absent') {
+            planned.set(key, { absPath, display, action: 'recreate', oversized: false, source: before })
+          } else if (current.kind === 'oversized') {
+            planned.set(key, { absPath, display, action: 'restore', oversized: false, source: before })
+          } else if (current.kind === 'bytes') {
+            const currentHash = createHash('sha256').update(current.bytes).digest('hex')
+            if (currentHash !== before.hash) {
+              planned.set(key, { absPath, display, action: 'restore', oversized: false, source: before })
+            }
+          }
+        }
+      }
+    }
+
+    // 2. Git working-tree snapshot diff (catches bash/pwsh/script mutations in git repos)
+    const gitBaselineTurn = matchingTurns.find((turn) => typeof turn.gitTree === 'string' && turn.gitTree.length === 40)
+    if (gitBaselineTurn && store.git) {
+      const currentTree = await snapshotGitTree(store.git)
+      if (currentTree && currentTree !== gitBaselineTurn.gitTree) {
+        const gitDiffs = await diffGitTrees(store.git, gitBaselineTurn.gitTree, currentTree)
+        for (const { status, relPath } of gitDiffs) {
+          const absPath = path.resolve(store.git.root, relPath)
+          const key = normPathKey(absPath)
+          if (planned.has(key)) continue
+          const display = formatDisplayPath(absPath, baseCwd || store.git.root)
+          if (status === 'A') {
+            const currentStat = await stat(absPath).catch(() => null)
+            if (currentStat !== null && currentStat.isFile()) {
+              planned.set(key, { absPath, display, action: 'delete', oversized: false, source: { kind: 'absent' } })
+            }
+            continue
+          }
+          const blob = await inspectGitBlob(store.git, gitBaselineTurn.gitTree, relPath)
+          if (blob === null) continue
+          const action = status === 'D' ? 'recreate' : 'restore'
+          if (blob.size > MAX_CHECKPOINT_FILE_BYTES) {
+            planned.set(key, { absPath, display, action, oversized: true, source: { kind: 'oversized' } })
+          } else {
+            planned.set(key, {
+              absPath,
+              display,
+              action,
+              oversized: false,
+              source: { kind: 'git', oid: blob.oid, git: store.git },
+            })
+          }
+        }
+      }
+    }
+
+    const items = [...planned.values()].sort((a, b) => (a.display < b.display ? -1 : a.display > b.display ? 1 : 0))
+    return { hasCheckpoint: true, items }
+  }
+
+  async function applyFileRestoration(sessionId, filePlan) {
+    const sessionDir = checkpointDirFor(sessionId)
+    const restored = []
+    const skipped = []
+    if (sessionDir === null || !filePlan || !Array.isArray(filePlan.items)) {
+      return { restored, skipped }
+    }
+    for (const item of filePlan.items) {
+      if (item.oversized || item.source?.kind === 'oversized') {
+        skipped.push(item.display)
+        continue
+      }
+      try {
+        if (item.source.kind === 'absent') {
+          await rm(item.absPath, { force: true })
+          restored.push(item.display)
+        } else if (item.source.kind === 'blob') {
+          const bytes = await readFile(path.join(sessionDir, 'blobs', item.source.hash))
+          await mkdir(path.dirname(item.absPath), { recursive: true })
+          await writeFile(item.absPath, bytes)
+          restored.push(item.display)
+        } else if (item.source.kind === 'git') {
+          const bytes = await readGitBlobBytes(item.source.git, item.source.oid)
+          await mkdir(path.dirname(item.absPath), { recursive: true })
+          await writeFile(item.absPath, bytes)
+          restored.push(item.display)
+        }
+      } catch (error) {
+        skipped.push(item.display)
+        ctx.logger.warn(
+          new Error(`edit-message: could not restore "${item.absPath}"`, {
+            cause: error instanceof Error ? error : new Error(String(error)),
+          }),
+        )
+      }
+    }
+    return { restored, skipped }
+  }
+
+  if (typeof ctx.on === 'function') {
+    ctx.on(
+      'session/event',
+      (session, event) => {
+        if (!session?.id || !event?.type) return
+        if (event.type === 'turn/start') {
+          getOrCreateRecorder(session)?.startTurn(event.data?.turn, event.seq)
+        }
+      },
+      { global: true },
+    )
+    ctx.on(
+      'session/disposed',
+      (session) => {
+        if (session?.id) turnRecorders.delete(session.id)
+      },
+      { global: true },
+    )
+    ctx.on(
+      'tools/pre-execute',
+      async (exec, next) => {
+        const session = exec?.agent?.session
+        const recorder = session ? turnRecorders.get(session.id) : undefined
+        if (recorder !== undefined) {
+          toolMutations.set(exec, recorder)
+          await recorder.settled()
+        }
+        return next()
+      },
+      { global: true },
+    )
+    const onFsMutationIntent = async (target, actor, next) => {
+      const intent = await next()
+      const recorder = actor === undefined ? undefined : toolMutations.get(actor)
+      if (recorder !== undefined) {
+        const fsSvc = typeof ctx.get === 'function' ? ctx.get('fs') : undefined
+        const absPath =
+          typeof fsSvc?.processPath === 'function'
+            ? fsSvc.processPath(target)
+            : typeof target === 'string'
+              ? target
+              : undefined
+        if (absPath) await recorder.captureFileBefore(absPath)
+      }
+      return intent
+    }
+    ctx.on('fs/write-intent', onFsMutationIntent, { global: true, prepend: true })
+    ctx.on('fs/edit-intent', onFsMutationIntent, { global: true, prepend: true })
+    ctx.on('fs/delete-intent', onFsMutationIntent, { global: true, prepend: true })
+  }
 
   function isSessionNotFound(error) {
     return (
@@ -466,8 +1052,39 @@ export function apply(ctx) {
     await resumeQuietly(id)
   }
 
+  async function previewRevert(body) {
+    const id = body?.sessionId
+    const userSeq = body?.userSeq
+    const messageId = optionalIdentity(body?.messageId)
+    const messageRpcId = optionalIdentity(body?.messageRpcId)
+    if (typeof id !== 'string' || !ID_PATTERN.test(id)) throw new RewriteFailure('BAD_ID', 'invalid session id')
+    if (!Number.isSafeInteger(userSeq) || userSeq < 0) {
+      throw new RewriteFailure('BAD_SEQ', 'invalid message sequence')
+    }
+    if (messageId === null || messageRpcId === null) {
+      throw new RewriteFailure('BAD_ID', 'invalid message identity')
+    }
+    if (ctx.remoteAccess !== undefined && !ctx.remoteAccess.allows({ kind: 'session', id })) {
+      throw new RewriteFailure('FORBIDDEN', 'session access denied')
+    }
+    const inspected = await inspectSessionOrNotFound(id)
+    const plan = planRewrite(inspected.events, userSeq, { messageId, messageRpcId })
+    const filePlan = await planFileRestoration(id, plan.cutSeq, inspected.meta?.cwd)
+    return {
+      ok: true,
+      sessionId: id,
+      hasCheckpoint: filePlan.hasCheckpoint,
+      changes: filePlan.items.map(({ display, action, oversized }) => ({
+        display,
+        action,
+        ...(oversized ? { oversized: true } : {}),
+      })),
+    }
+  }
+
   async function rewriteUnlocked(body, mode = 'rewrite') {
     const isRevert = mode === 'revert'
+    const restoreFiles = isRevert && body?.restoreFiles === true
     const id = body.sessionId
     const userSeq = body.userSeq
     const text = body.text
@@ -499,6 +1116,7 @@ export function apply(ctx) {
     try {
       const current = await inspectSession(id)
       const plan = planRewrite(current.events, userSeq, { messageId, messageRpcId })
+      const filePlan = restoreFiles ? await planFileRestoration(id, plan.cutSeq, current.meta?.cwd) : null
       backups = await backupSessionDirs(id)
       await clearProjectionCache(id)
       const prefix = preserveModelSelection(clearPendingInbox(plan.prefix), current.events)
@@ -536,6 +1154,21 @@ export function apply(ctx) {
       }
       await persistence.flush()
 
+      let restoredFiles = []
+      let skippedFiles = []
+      if (restoreFiles && filePlan) {
+        const applied = await applyFileRestoration(id, filePlan)
+        restoredFiles = applied.restored
+        skippedFiles = applied.skipped
+      }
+      await pruneCheckpointsFrom(id, plan.cutSeq).catch((error) => {
+        ctx.logger.warn(
+          new Error(`edit-message: could not prune checkpoints for "${id}"`, {
+            cause: error instanceof Error ? error : new Error(String(error)),
+          }),
+        )
+      })
+
       for (const { backup } of backups) {
         await rm(backup, { recursive: true, force: true }).catch((error) => {
           ctx.logger.warn(
@@ -545,7 +1178,16 @@ export function apply(ctx) {
           )
         })
       }
-      return isRevert ? { ok: true, sessionId: id, reverted: true } : { ok: true, sessionId: id }
+      return isRevert
+        ? {
+            ok: true,
+            sessionId: id,
+            reverted: true,
+            restoredCount: restoredFiles.length,
+            restoredFiles,
+            ...(skippedFiles.length > 0 ? { skippedFiles } : {}),
+          }
+        : { ok: true, sessionId: id }
     } catch (error) {
       if (backups !== null) {
         try {
@@ -671,7 +1313,7 @@ export function apply(ctx) {
       }
 
       try {
-        const result = await rewrite(body, mode)
+        const result = mode === 'revert-preview' ? await previewRevert(body) : await rewrite(body, mode)
         return send(res, 200, result)
       } catch (error) {
         if (error instanceof RewriteFailure) {
@@ -706,5 +1348,14 @@ export function apply(ctx) {
         handler: createHandler('revert'),
       }),
     'edit-message: revert route',
+  )
+  ctx.effect(
+    () =>
+      ctx.webServer.register({
+        kind: 'exact',
+        path: REVERT_PREVIEW_ROUTE,
+        handler: createHandler('revert-preview'),
+      }),
+    'edit-message: revert preview route',
   )
 }
