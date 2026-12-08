@@ -10,7 +10,7 @@ function createPowertools(require, archivePlugin, editPlugin) {
   const store = createSettingsStore(localStorage)
   const useSettings = () => useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot)
   const PANEL = 'dsh-powertools'
-  const VERSION = '2.1.24'
+  const VERSION = '2.1.25'
   let context
   let changePage = () => {}
   const openPanel = (page = 'general') => { changePage(page); context.layout.selectPanel(PANEL) }

@@ -10,12 +10,15 @@ window.__ModuleLoader__.load({
       'action.edit': '编辑消息',
       'action.copy': '复制',
       'action.copied': '已复制',
+      'editor.banner': '正在编辑此条消息（发送后将从此处重新生成）',
+      'editor.sendingBanner': '正在重新发送并从此处重新生成…',
       'editor.placeholder': '编辑消息…',
       'editor.cancel': '取消',
       'editor.send': '发送',
       'editor.sending': '发送中…',
       'editor.failed': '重发失败，请重试',
       'editor.busy': '会话正忙，请稍后重试',
+      'editor.busyTurn': '请等待当前轮次结束后再编辑消息。',
       'editor.stale': '这条消息已变化，请刷新后重试',
       'editor.missing': '找不到这条会话',
       'editor.unavailable': '当前无法编辑这条消息',
@@ -30,12 +33,15 @@ window.__ModuleLoader__.load({
       'action.edit': 'Edit message',
       'action.copy': 'Copy',
       'action.copied': 'Copied',
+      'editor.banner': 'Editing message (sending will regenerate from this turn)',
+      'editor.sendingBanner': 'Resending and regenerating from this turn…',
       'editor.placeholder': 'Edit message…',
       'editor.cancel': 'Cancel',
       'editor.send': 'Send',
       'editor.sending': 'Sending…',
       'editor.failed': 'Could not resend. Try again.',
       'editor.busy': 'The conversation is busy. Try again shortly.',
+      'editor.busyTurn': 'Wait for the current turn to finish before editing.',
       'editor.stale': 'This message changed. Refresh and try again.',
       'editor.missing': 'This conversation could not be found.',
       'editor.unavailable': 'This message cannot be edited right now.',
@@ -48,7 +54,22 @@ window.__ModuleLoader__.load({
 
     const STYLE_TAG = '@que2333/dsh-edit-message/EditMessageRow.css'
     const CSS = `
-.dshem-row{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.dshem-row{display:flex;flex-direction:column;align-items:flex-end;gap:6px;width:100%}
+.dshem-row[data-dshem-editing-target]{align-items:stretch!important}
+.dshem-row[data-dshem-editing-target] > :not([data-dshem-editor-slot]){display:none!important}
+[data-dshem-editor-slot]{box-sizing:border-box;width:100%;display:flex;flex-direction:column;gap:6px}
+.dshem-banner{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:10px;border:1px solid var(--dsw-alias-border-l1,rgba(15,23,42,.1));background:var(--dsw-alias-interactive-bg-hover,rgba(15,23,42,.04));color:var(--dsw-alias-label-secondary,#525866);font-size:13px;line-height:1.4;user-select:none}
+body[data-ds-dark-theme] .dshem-banner{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:var(--dsw-alias-label-secondary,#cbd5e1)}
+.dshem-banner-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dshem-banner-cancel{flex-shrink:0;height:26px;padding:0 10px;border-radius:7px;border:1px solid var(--dsw-alias-border-l1,rgba(15,23,42,.12));background:var(--dsw-alias-bg-base,#ffffff);color:var(--dsw-alias-label-primary,#0f172a);font-family:inherit;font-size:12.5px;font-weight:var(--agy-fw-medium,500);line-height:1;cursor:pointer;transition:background-color .12s,border-color .12s,opacity .12s}
+.dshem-banner-cancel:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover,#f3f4f6)}
+.dshem-banner-cancel:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.dshem-banner-cancel:disabled{opacity:.48;cursor:not-allowed}
+body[data-ds-dark-theme] .dshem-banner-cancel{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.08);color:var(--dsw-alias-label-primary,#f8fafc)}
+body[data-ds-dark-theme] .dshem-banner-cancel:hover:not(:disabled){background:rgba(255,255,255,.14)}
+.dshem-composer-mount{width:100%}
+.dshem-composer-mount [data-composer-card]{width:100%!important;max-width:100%!important;margin:0!important}
+.dshem-composer-mount[data-dshem-sending]{opacity:.76;pointer-events:none}
 .dshem-actions{display:flex;align-items:center;gap:4px;height:calc(28px + var(--dsh-content-font-delta,0px))}
 .dshem-time{color:var(--dsw-alias-label-tertiary);font-size:var(--dsh-content-font-size-secondary,12.5px);line-height:calc(24px + var(--dsh-content-font-delta,0px));white-space:nowrap;padding-right:8px;font-variant-numeric:tabular-nums}
 .dshem-action{position:relative;width:calc(28px + var(--dsh-content-font-delta,0px));height:calc(28px + var(--dsh-content-font-delta,0px));border-radius:8px;border:none;background:transparent;color:var(--dsw-alias-label-tertiary);display:inline-flex;align-items:center;justify-content:center;padding:6px;cursor:pointer;transition:background-color .12s,color .12s}
@@ -57,7 +78,7 @@ window.__ModuleLoader__.load({
 .dshem-action:hover,.dshem-action:focus-visible{background:var(--dsw-alias-interactive-bg-hover,#f3f4f6);color:var(--dsw-alias-label-primary)}
 .dshem-action:focus-visible{outline:2px solid #2563eb;outline-offset:1px}
 .dshem-action svg{width:calc(15px + var(--dsh-content-font-delta,0px));height:calc(15px + var(--dsh-content-font-delta,0px));display:block}
-.dshem-editor{box-sizing:border-box;width:100%;background:var(--dsw-alias-bg-base,#ffffff);border:1px solid var(--dsw-alias-border-l1,#e5e7eb);border-radius:14px;padding:13px 16px 12px;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 16px rgba(15,23,42,.06);transition:border-color .14s,box-shadow .14s}
+.dshem-editor{box-sizing:border-box;width:100%;background:var(--dsw-specific-input-major,var(--dsw-alias-bg-base,#ffffff));border:1px solid var(--dsw-alias-border-l2,var(--dsw-alias-border-l1,#e5e7eb));border-radius:var(--dsw-radius-panel,16px);padding:12px 14px 10px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--dsw-elevation-soft,0 4px 16px rgba(15,23,42,.06));transition:border-color .14s,box-shadow .14s}
 .dshem-editor:focus-within{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.14),0 4px 16px rgba(15,23,42,.08)}
 body[data-ds-dark-theme] .dshem-editor{background:#1c1e23;border-color:rgba(255,255,255,.12);box-shadow:0 8px 24px rgba(0,0,0,.35)}
 body[data-ds-dark-theme] .dshem-editor:focus-within{border-color:#3b82f6;box-shadow:0 0 0 2px rgba(59,130,246,.2),0 8px 24px rgba(0,0,0,.4)}
@@ -67,14 +88,13 @@ body[data-ds-dark-theme] .dshem-editor:focus-within{border-color:#3b82f6;box-sha
 .dshem-button{height:30px;padding:0 15px;border-radius:9999px;corner-shape:round;border:1px solid transparent;font-family:inherit;font-size:12.5px;font-weight:var(--agy-fw-medium,500);line-height:1;cursor:pointer;transition:background-color .12s,border-color .12s,color .12s,opacity .12s}
 .dshem-button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 .dshem-button:disabled{opacity:.42;cursor:not-allowed}
-.dshem-cancel{border-color:var(--dsw-alias-border-l1,#e5e7eb);background:var(--dsw-alias-interactive-bg-hover,#f3f4f6);color:var(--dsw-alias-label-secondary)}
-.dshem-cancel:hover:not(:disabled){color:var(--dsw-alias-label-primary);background:var(--dsw-alias-border-l1,#e5e7eb)}
-body[data-ds-dark-theme] .dshem-cancel{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.08)}
 .dshem-send{border-color:#2563eb;background:#2563eb;color:#ffffff}
 .dshem-send:hover:not(:disabled){border-color:#1d4ed8;background:#1d4ed8}
 body[data-ds-dark-theme] .dshem-send{border-color:#3b82f6;background:#3b82f6}
 body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;background:#2563eb}
 .dshem-error{padding:7px 11px;border-radius:9px;border:1px solid rgba(220,38,38,.28);background:rgba(220,38,38,.07);color:var(--dsw-alias-state-error-primary,#dc2626);font-size:12.5px;line-height:17px}
+.dshem-error:empty{display:none}
+.dshem-notice{align-self:flex-end;max-width:100%;padding:5px 10px;border-radius:8px;border:1px solid rgba(220,38,38,.24);background:rgba(220,38,38,.06);color:var(--dsw-alias-state-error-primary,#dc2626);font-size:12px;line-height:16px}
 @media (hover:hover){
   .dshem-actions{opacity:0;transition:opacity 100ms ease}
   .dshem-row:hover .dshem-actions,.dshem-row:focus-within .dshem-actions{opacity:1}
@@ -229,11 +249,435 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
       }
     }
 
+    function findComposerInput(card) {
+      if (!card) return null
+      return (
+        card.querySelector('[data-composer-input]') ||
+        card.querySelector('[contenteditable="true"][role="textbox"]') ||
+        card.querySelector('textarea') ||
+        card.querySelector('[contenteditable="true"]')
+      )
+    }
+
+    function isEditableComposerCard(card) {
+      if (!card || card.isConnected === false) return false
+      if (card.closest('[data-dshem-editor-slot]')) return false
+      const input = findComposerInput(card)
+      if (!input) return false
+      if (input.tagName === 'TEXTAREA' || input.tagName === 'INPUT') return !input.disabled && !input.readOnly
+      const ce = input.getAttribute('contenteditable')
+      if (ce === 'false') return false
+      return input.isContentEditable || ce === 'true' || ce === '' || input.hasAttribute('data-composer-input')
+    }
+
+    /** Locate the conversation's live native composer card nearest to the edited user row. */
+    function findNativeComposer(rowEl) {
+      if (typeof document === 'undefined') return null
+      let scope = rowEl?.parentElement || null
+      while (scope) {
+        const cards = scope.querySelectorAll('[data-composer-card]')
+        for (const card of cards) {
+          if (isEditableComposerCard(card)) return card
+        }
+        scope = scope.parentElement
+      }
+      const fallbackCards = document.querySelectorAll('[data-composer-card]')
+      for (const card of fallbackCards) {
+        if (isEditableComposerCard(card)) return card
+      }
+      return null
+    }
+
+    function extractEditableText(el) {
+      if (!el) return ''
+      if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') {
+        return typeof el.value === 'string' ? el.value : ''
+      }
+      const blocks = el.querySelectorAll(':scope > p, :scope > div')
+      if (blocks.length > 0) {
+        return [...blocks]
+          .map((block) => (block.textContent || '').replace(/\u200B/g, ''))
+          .join('\n')
+      }
+      const raw = typeof el.innerText === 'string' ? el.innerText : (el.textContent || '')
+      return raw.replace(/\r\n/g, '\n').replace(/\u200B/g, '')
+    }
+
+    function readComposerText(card, liveDraft) {
+      if (typeof liveDraft === 'string') return liveDraft
+      return extractEditableText(findComposerInput(card))
+    }
+
+    function writeComposerText(card, text, inputActions) {
+      const value = typeof text === 'string' ? text : ''
+      if (typeof inputActions?.setDraft === 'function') {
+        inputActions.setDraft(value)
+        return true
+      }
+      const el = findComposerInput(card)
+      if (!el) return false
+      if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') {
+        const win = el.ownerDocument?.defaultView || globalThis.window
+        const proto = el.tagName === 'TEXTAREA' ? win?.HTMLTextAreaElement?.prototype : win?.HTMLInputElement?.prototype
+        const setter = proto && Object.getOwnPropertyDescriptor(proto, 'value')?.set
+        if (setter) setter.call(el, value)
+        else el.value = value
+        const EventCtor = win?.Event || globalThis.Event
+        if (EventCtor) el.dispatchEvent(new EventCtor('input', { bubbles: true }))
+        return true
+      }
+      el.textContent = value
+      const win = el.ownerDocument?.defaultView || globalThis.window
+      const EventCtor = win?.Event || globalThis.Event
+      if (EventCtor) el.dispatchEvent(new EventCtor('input', { bubbles: true }))
+      return true
+    }
+
+    function focusComposerAtEnd(card) {
+      const el = findComposerInput(card)
+      if (!el) return
+      try {
+        el.focus({ preventScroll: true })
+      } catch {
+        try {
+          el.focus()
+        } catch {}
+      }
+      if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') {
+        const end = (el.value || '').length
+        try {
+          el.setSelectionRange(end, end)
+        } catch {}
+        return
+      }
+      try {
+        const doc = el.ownerDocument
+        const win = doc?.defaultView || globalThis.window
+        const selection = win?.getSelection?.()
+        if (!selection || typeof doc?.createRange !== 'function') return
+        const range = doc.createRange()
+        range.selectNodeContents(el)
+        range.collapse(false)
+        selection.removeAllRanges()
+        selection.addRange(range)
+      } catch {}
+    }
+
+    function hasOpenPopup(card) {
+      if (typeof document === 'undefined') return false
+      const selectors = [
+        '[role="listbox"]',
+        '[role="menu"]',
+        '[data-select-popup]',
+        '[data-testid="agy-context-popup"]',
+        '[data-testid="agy-stats-popup"]',
+      ]
+      for (const selector of selectors) {
+        const nodes = document.querySelectorAll(selector)
+        for (const node of nodes) {
+          if (!node || node.hidden || node.getAttribute('aria-hidden') === 'true') continue
+          const win = node.ownerDocument?.defaultView || globalThis.window
+          const style = typeof win?.getComputedStyle === 'function' ? win.getComputedStyle(node) : null
+          if (!style || (style.display !== 'none' && style.visibility !== 'hidden')) return true
+        }
+      }
+      if (card && card.querySelector('[aria-expanded="true"][aria-haspopup]')) return true
+      return false
+    }
+
+    function isNativeSendButton(target, card) {
+      const btn = target?.closest?.('button')
+      if (!btn || !card || !card.contains(btn)) return false
+      if (btn.hasAttribute('data-composer-send')) return true
+      if (btn.getAttribute('aria-haspopup')) return false
+      const label = (btn.getAttribute('aria-label') || '').trim()
+      if (/^(停止|Stop|中止|Abort|取消|Cancel)$/i.test(label)) return false
+      if (btn.querySelector('svg rect[x="3"][y="3"][width="10"][height="10"]')) return false
+      if (/(^|\b)(发送|发送消息|队列发送|插队发送|Send|Send message|Queue|Steer|Continue|继续)(\b|$)/i.test(label)) {
+        return true
+      }
+      if (btn.hasAttribute('data-sending') || btn.getAttribute('aria-busy') === 'true') return true
+      const path = btn.querySelector('svg path')
+      if (path && (path.getAttribute('d') || '').startsWith('M8.3125 0.980183')) return true
+      if (typeof btn.className === 'string' && /(?:^|\s|_)primary(?:_|$|\s)/i.test(btn.className)) return true
+      return false
+    }
+
+    function restoreCardHome(record) {
+      if (!record || record.restored) return
+      record.restored = true
+      const { card, homeParent, homeNext, savedDraft, inputActions } = record
+      try {
+        if (card && homeParent && homeParent.isConnected !== false) {
+          if (homeNext && homeNext.parentNode === homeParent) {
+            homeParent.insertBefore(card, homeNext)
+          } else {
+            const dock = homeParent.querySelector(':scope > [data-composer-dock]')
+            if (dock && dock.parentNode === homeParent) homeParent.insertBefore(card, dock)
+            else homeParent.appendChild(card)
+          }
+        }
+      } catch (error) {
+        console.warn('[edit-message] could not restore native composer home:', error)
+      }
+      try {
+        writeComposerText(card, savedDraft, inputActions)
+      } catch {}
+    }
+
+    /** Singleton coordinator ensuring at most one inline edit owns the native composer at a time. */
+    function createInlineEditCoordinator() {
+      let active = null
+
+      function release(token, { notifyOwner = false } = {}) {
+        if (!active) return false
+        if (token !== undefined && active.token !== token) return false
+        const current = active
+        active = null
+        restoreCardHome(current)
+        if (notifyOwner && typeof current.onExternalCancel === 'function') {
+          current.onExternalCancel()
+        }
+        return true
+      }
+
+      return {
+        get active() {
+          return active
+        },
+        cancelActive() {
+          return release(undefined, { notifyOwner: true })
+        },
+        mount({ rowEl, mountEl, initialText, liveDraft, inputActions, onExternalCancel }) {
+          if (active) release(undefined, { notifyOwner: true })
+          const card = findNativeComposer(rowEl)
+          const homeParent = card?.parentNode || null
+          if (!card || !homeParent || homeParent.isConnected === false || !mountEl) return null
+          const homeNext = card.nextSibling || null
+          const savedDraft = readComposerText(card, liveDraft)
+          const token = Symbol('dshem-inline-edit')
+          const record = {
+            token,
+            card,
+            homeParent,
+            homeNext,
+            savedDraft,
+            inputActions,
+            onExternalCancel,
+            restored: false,
+          }
+          active = record
+          mountEl.appendChild(card)
+          writeComposerText(card, initialText, inputActions)
+          focusComposerAtEnd(card)
+          if (typeof requestAnimationFrame === 'function') {
+            requestAnimationFrame(() => {
+              if (active === record && card.isConnected) focusComposerAtEnd(card)
+            })
+          }
+          return record
+        },
+        release(token) {
+          return release(token, { notifyOwner: false })
+        },
+      }
+    }
+
+    const NOOP_SELECTOR = () => undefined
+
     /**
-     * User-message row: shipped content Factory, copy/edit actions, and an inline
-     * editor. Replaces the Chat `user` keyed node renderer.
+     * Bridges the relocated native DSH composer card into the edited user message
+     * row, mirroring Agy Powertools' inline edit banner, Escape/Enter/Send
+     * interception, draft preservation, and safe home restoration on unmount.
      */
-    function EditMessageRow({ node, sessionId, renderFactorySlot, loadImage, useAccess, useChat, rewriteMessage, t }) {
+    function NativeInlineEditHost({
+      rowRef,
+      sessionId,
+      initialText,
+      sending,
+      error,
+      sessionBusy,
+      useInput,
+      inputActions,
+      coordinator,
+      onCancel,
+      onSubmitText,
+      onBusyFeedback,
+      onFallback,
+      t,
+    }) {
+      const slotRef = React.useRef(null)
+      const mountRef = React.useRef(null)
+      const recordRef = React.useRef(null)
+      const selectInput = typeof useInput === 'function' ? useInput : NOOP_SELECTOR
+      const liveDraft = selectInput((s) => s?.draft)
+      const inputPhase = selectInput((s) => s?.phase)
+      const inputBusy = inputPhase === 'adjudicating' || inputPhase === 'submitting' || inputPhase === 'sending'
+
+      const latestRef = React.useRef({
+        liveDraft,
+        inputActions,
+        sending,
+        sessionBusy,
+        inputBusy,
+        onCancel,
+        onSubmitText,
+        onBusyFeedback,
+      })
+      latestRef.current = {
+        liveDraft,
+        inputActions,
+        sending,
+        sessionBusy,
+        inputBusy,
+        onCancel,
+        onSubmitText,
+        onBusyFeedback,
+      }
+
+      const initialLiveDraftRef = React.useRef(liveDraft)
+
+      React.useLayoutEffect(() => {
+        const mountEl = mountRef.current
+        const rowEl = rowRef.current
+        if (!mountEl || !rowEl) return undefined
+        const record = coordinator.mount({
+          rowEl,
+          mountEl,
+          initialText,
+          liveDraft: initialLiveDraftRef.current,
+          inputActions: latestRef.current.inputActions,
+          onExternalCancel: () => latestRef.current.onCancel({ external: true }),
+        })
+        if (!record) {
+          onFallback()
+          return undefined
+        }
+        recordRef.current = record
+        try {
+          slotRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' })
+        } catch {}
+
+        const submitFromNative = (event) => {
+          const cur = latestRef.current
+          if (cur.sending) {
+            event.preventDefault()
+            event.stopPropagation()
+            event.stopImmediatePropagation?.()
+            return
+          }
+          event.preventDefault()
+          event.stopPropagation()
+          event.stopImmediatePropagation?.()
+          if (cur.sessionBusy || cur.inputBusy) {
+            cur.onBusyFeedback()
+            return
+          }
+          const editedText = readComposerText(record.card, cur.liveDraft)
+          if (editedText.trim() === '') return
+          void cur.onSubmitText(editedText)
+        }
+
+        const onKeyDownCapture = (event) => {
+          const cur = latestRef.current
+          const inputEl = findComposerInput(record.card)
+          const composing =
+            event.isComposing === true ||
+            event.keyCode === 229 ||
+            Boolean(inputEl?.hasAttribute?.('data-composer-composing'))
+          if (composing) return
+          if (event.key === 'Escape' && !event.defaultPrevented && !hasOpenPopup(record.card)) {
+            event.preventDefault()
+            event.stopPropagation()
+            event.stopImmediatePropagation?.()
+            if (!cur.sending) cur.onCancel()
+            return
+          }
+          const isSubmitCombo = !event.shiftKey && !event.altKey && !event.repeat
+          if (event.key === 'Enter' && isSubmitCombo && !hasOpenPopup(record.card)) {
+            const target = event.target
+            const inEditor =
+              target === inputEl ||
+              Boolean(target?.closest?.('[data-composer-input],[contenteditable="true"],textarea'))
+            if (inEditor) submitFromNative(event)
+          }
+        }
+
+        const onClickCapture = (event) => {
+          if (event.target?.closest?.('[data-testid="agy-edit-cancel"]')) return
+          const btn = event.target?.closest?.('button')
+          if (btn && !btn.disabled && isNativeSendButton(btn, record.card)) {
+            submitFromNative(event)
+          }
+        }
+
+        const slotEl = slotRef.current
+        slotEl?.addEventListener('keydown', onKeyDownCapture, true)
+        slotEl?.addEventListener('click', onClickCapture, true)
+
+        return () => {
+          slotEl?.removeEventListener('keydown', onKeyDownCapture, true)
+          slotEl?.removeEventListener('click', onClickCapture, true)
+          recordRef.current = null
+          coordinator.release(record.token)
+        }
+      }, [coordinator, initialText, onFallback, rowRef, sessionId])
+
+      return h(
+        'div',
+        {
+          ref: slotRef,
+          className: 'dshem-slot',
+          'data-dshem-editor-slot': '',
+          'data-testid': 'agy-inline-edit-host',
+        },
+        h(
+          'div',
+          { className: 'dshem-banner', 'data-testid': 'agy-edit-banner' },
+          h('span', { className: 'dshem-banner-title' }, sending ? t('editor.sendingBanner') : t('editor.banner')),
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'dshem-banner-cancel',
+              'data-testid': 'agy-edit-cancel',
+              disabled: sending,
+              onClick: (event) => {
+                event.stopPropagation()
+                onCancel()
+              },
+            },
+            t('editor.cancel'),
+          ),
+        ),
+        error === null ? null : h('div', { className: 'dshem-error', role: 'alert' }, error),
+        h('div', {
+          ref: mountRef,
+          className: 'dshem-composer-mount',
+          'data-dshem-sending': sending ? '' : undefined,
+        }),
+      )
+    }
+
+    /**
+     * User-message row: shipped content Factory, copy/edit actions, and Agy-matched
+     * in-place native composer editing (with graceful fallback when no composer card
+     * is mounted in DOM). Replaces the Chat `user` keyed node renderer.
+     */
+    function EditMessageRow({
+      node,
+      sessionId,
+      renderFactorySlot,
+      loadImage,
+      useAccess,
+      useChat,
+      useSession,
+      useInput,
+      inputActions,
+      rewriteMessage,
+      coordinator,
+      t,
+    }) {
       const data = node.data
       const prepared = React.useMemo(() => prepareContent(data), [data])
       const text = prepared.text
@@ -255,6 +699,9 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
       const isTurnSettled = useChat(
         (snapshot) => turn !== undefined && snapshot.timeline.turns.get(turn)?.end !== undefined,
       )
+      const selectSession = typeof useSession === 'function' ? useSession : NOOP_SELECTOR
+      const sessionBusy =
+        selectSession((s) => Boolean(s?.running || (Array.isArray(s?.pendingSubmissions) && s.pendingSubmissions.length > 0))) === true
       const anchorSeq = typeof node.anchorSeq === 'number' ? node.anchorSeq : node.seq
       const showEdit =
         canRewrite &&
@@ -267,10 +714,14 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
 
       const [copied, setCopied] = React.useState(false)
       const [editing, setEditing] = React.useState(false)
+      const [editMode, setEditMode] = React.useState('native')
       const [value, setValue] = React.useState('')
       const [sending, setSending] = React.useState(false)
       const [error, setError] = React.useState(null)
+      const [busyNotice, setBusyNotice] = React.useState(null)
+      const rowRef = React.useRef(null)
       const copiedTimer = React.useRef(null)
+      const busyTimer = React.useRef(null)
       const copyPending = React.useRef(false)
       const sendPending = React.useRef(false)
       const inputRef = React.useRef(null)
@@ -278,12 +729,20 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
       React.useEffect(
         () => () => {
           if (copiedTimer.current !== null) clearTimeout(copiedTimer.current)
+          if (busyTimer.current !== null) clearTimeout(busyTimer.current)
         },
         [],
       )
 
+      React.useEffect(() => {
+        setEditing(false)
+        setSending(false)
+        setError(null)
+        setBusyNotice(null)
+      }, [sessionId])
+
       React.useLayoutEffect(() => {
-        if (!editing) return
+        if (!editing || editMode !== 'fallback') return
         const el = inputRef.current
         if (el === null) return
         el.focus()
@@ -291,14 +750,23 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
         try {
           el.setSelectionRange(end, end)
         } catch {}
-      }, [editing])
+      }, [editing, editMode])
 
       React.useLayoutEffect(() => {
         const el = inputRef.current
-        if (!editing || el === null) return
+        if (!editing || editMode !== 'fallback' || el === null) return
         el.style.height = 'auto'
         el.style.height = `${el.scrollHeight}px`
-      }, [editing, value])
+      }, [editing, editMode, value])
+
+      const showBusyNotice = React.useCallback(() => {
+        setBusyNotice(t('editor.busyTurn'))
+        if (busyTimer.current !== null) clearTimeout(busyTimer.current)
+        busyTimer.current = setTimeout(() => {
+          busyTimer.current = null
+          setBusyNotice(null)
+        }, 3500)
+      }, [t])
 
       const onCopy = React.useCallback(() => {
         if (copyPending.current) return
@@ -315,51 +783,75 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
         })
       }, [text])
 
-      const onEdit = React.useCallback(() => {
-        setError(null)
-        setSending(false)
-        setValue(text)
-        setEditing(true)
-      }, [text])
+      const onEdit = React.useCallback(
+        (event) => {
+          event?.stopPropagation?.()
+          if (sessionBusy) {
+            showBusyNotice()
+            return
+          }
+          setBusyNotice(null)
+          setError(null)
+          setSending(false)
+          setValue(text)
+          // Release any previous active inline edit first so the native composer is back at home.
+          coordinator.cancelActive()
+          const hasNativeComposer = findNativeComposer(rowRef.current) !== null
+          setEditMode(hasNativeComposer ? 'native' : 'fallback')
+          setEditing(true)
+        },
+        [coordinator, sessionBusy, showBusyNotice, text],
+      )
 
-      const onCancel = React.useCallback(() => {
-        if (sendPending.current) return
+      const onCancel = React.useCallback(({ external = false } = {}) => {
+        if (!external && sendPending.current) return
         setEditing(false)
         setSending(false)
         setError(null)
       }, [])
 
-      const onSend = React.useCallback(async () => {
-        if (sendPending.current || value.trim() === '') return
-        sendPending.current = true
-        setSending(true)
-        setError(null)
-        try {
-          const started = await rewriteMessage({
-            sessionId,
-            seq: anchorSeq,
-            messageId: data.id,
-            messageRpcId: data.source?.rpcId,
-            text: value,
-            clientTimeZone: clientTimeZone(),
-          })
-          if (started) {
-            setEditing(false)
-            setSending(false)
+      const submitText = React.useCallback(
+        async (nextText) => {
+          if (sendPending.current || typeof nextText !== 'string' || nextText.trim() === '') return
+          if (sessionBusy) {
+            setError(t('editor.busyTurn'))
             return
           }
-          setSending(false)
-          setError(t('editor.failed'))
-        } catch (failure) {
-          console.error('[edit-message] resend failed:', failure)
-          setSending(false)
-          setError(rewriteErrorText(failure, t))
-        } finally {
-          sendPending.current = false
-        }
-      }, [anchorSeq, data.id, data.source?.rpcId, rewriteMessage, sessionId, t, value])
+          sendPending.current = true
+          setSending(true)
+          setError(null)
+          try {
+            const started = await rewriteMessage({
+              sessionId,
+              seq: anchorSeq,
+              messageId: data.id,
+              messageRpcId: data.source?.rpcId,
+              text: nextText,
+              clientTimeZone: clientTimeZone(),
+            })
+            if (started) {
+              setEditing(false)
+              setSending(false)
+              return
+            }
+            setSending(false)
+            setError(t('editor.failed'))
+          } catch (failure) {
+            console.error('[edit-message] resend failed:', failure)
+            setSending(false)
+            setError(rewriteErrorText(failure, t))
+          } finally {
+            sendPending.current = false
+          }
+        },
+        [anchorSeq, data.id, data.source?.rpcId, rewriteMessage, sessionBusy, sessionId, t],
+      )
 
-      const onKeyDown = React.useCallback(
+      const onFallbackSend = React.useCallback(() => {
+        void submitText(value)
+      }, [submitText, value])
+
+      const onFallbackKeyDown = React.useCallback(
         (event) => {
           const native = event.nativeEvent
           if (native !== undefined && (native.isComposing === true || native.keyCode === 229)) return
@@ -370,53 +862,20 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
           }
           if (event.key === 'Enter' && event.shiftKey !== true) {
             event.preventDefault()
-            onSend()
+            onFallbackSend()
           }
         },
-        [onCancel, onSend],
+        [onCancel, onFallbackSend],
       )
 
-      if (editing) {
-        return h(
-          'div',
-          { className: 'dshem-row', 'data-edit-message-row': true, 'data-editing': true },
-          h(
-            'div',
-            { className: 'dshem-editor' },
-            h('textarea', {
-              ref: inputRef,
-              className: 'dshem-input',
-              value,
-              rows: 1,
-              placeholder: t('editor.placeholder'),
-              'aria-label': t('editor.placeholder'),
-              spellCheck: false,
-              onChange: (event) => setValue(event.target.value),
-              onKeyDown,
-            }),
-            error === null ? null : h('div', { className: 'dshem-error', role: 'alert' }, error),
-            h(
-              'div',
-              { className: 'dshem-editor-actions' },
-              h(
-                'button',
-                { type: 'button', className: 'dshem-button dshem-cancel', onClick: onCancel, disabled: sending },
-                t('editor.cancel'),
-              ),
-              h(
-                'button',
-                {
-                  type: 'button',
-                  className: 'dshem-button dshem-send',
-                  onClick: onSend,
-                  disabled: sending || value.trim() === '',
-                },
-                sending ? t('editor.sending') : t('editor.send'),
-              ),
-            ),
-          ),
-        )
-      }
+      const onSwitchToFallback = React.useCallback(() => {
+        setValue(text)
+        setEditMode('fallback')
+      }, [text])
+
+      const onNativeBusyFeedback = React.useCallback(() => {
+        setError(t('editor.busyTurn'))
+      }, [t])
 
       const actions = []
       const time = clockText(data.time, t)
@@ -443,6 +902,7 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
               key: 'edit',
               type: 'button',
               className: 'dshem-action',
+              'data-testid': 'agy-edit-message',
               'data-dshem-tooltip': t('action.edit'),
               'aria-label': t('action.edit'),
               onClick: onEdit,
@@ -452,9 +912,90 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
         )
       }
 
+      const inlineEditorSlot = !editing
+        ? null
+        : editMode === 'native'
+          ? h(NativeInlineEditHost, {
+              rowRef,
+              sessionId,
+              initialText: text,
+              sending,
+              error,
+              sessionBusy,
+              useInput,
+              inputActions,
+              coordinator,
+              onCancel,
+              onSubmitText: submitText,
+              onBusyFeedback: onNativeBusyFeedback,
+              onFallback: onSwitchToFallback,
+              t,
+            })
+          : h(
+              'div',
+              {
+                className: 'dshem-slot',
+                'data-dshem-editor-slot': '',
+                'data-testid': 'agy-inline-edit-host',
+              },
+              h(
+                'div',
+                { className: 'dshem-banner', 'data-testid': 'agy-edit-banner' },
+                h('span', { className: 'dshem-banner-title' }, sending ? t('editor.sendingBanner') : t('editor.banner')),
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'dshem-banner-cancel',
+                    'data-testid': 'agy-edit-cancel',
+                    disabled: sending,
+                    onClick: () => onCancel(),
+                  },
+                  t('editor.cancel'),
+                ),
+              ),
+              error === null ? null : h('div', { className: 'dshem-error', role: 'alert' }, error),
+              h(
+                'div',
+                { className: 'dshem-editor' },
+                h('textarea', {
+                  ref: inputRef,
+                  className: 'dshem-input',
+                  value,
+                  rows: 1,
+                  placeholder: t('editor.placeholder'),
+                  'aria-label': t('editor.placeholder'),
+                  spellCheck: false,
+                  onChange: (event) => setValue(event.target.value),
+                  onKeyDown: onFallbackKeyDown,
+                }),
+                h(
+                  'div',
+                  { className: 'dshem-editor-actions' },
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'dshem-button dshem-send',
+                      onClick: onFallbackSend,
+                      disabled: sending || value.trim() === '',
+                    },
+                    sending ? t('editor.sending') : t('editor.send'),
+                  ),
+                ),
+              ),
+            )
+
       return h(
         'div',
-        { className: 'dshem-row', 'data-edit-message-row': true },
+        {
+          ref: rowRef,
+          className: 'dshem-row',
+          'data-edit-message-row': true,
+          'data-dshem-editing-target': editing ? '' : undefined,
+          'data-editing': editing ? true : undefined,
+        },
+        inlineEditorSlot,
         renderFactorySlot('conversation.chat.user.content', {
           content: prepared.content,
           loadImage,
@@ -462,6 +1003,7 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
           interactive: true,
         }),
         h('div', { className: 'dshem-actions', 'data-clock': 'start' }, actions),
+        busyNotice === null ? null : h('div', { className: 'dshem-notice', role: 'status' }, busyNotice),
       )
     }
 
@@ -519,7 +1061,9 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
     return {
       inject: ['slots', 'locale', 'sessions', 'uiWorkspace'],
       apply(ctx) {
+        const coordinator = createInlineEditCoordinator()
         ctx.effect(insertStyle, 'edit-message: user row styles')
+        ctx.effect(() => () => coordinator.cancelActive(), 'edit-message: restore inline composer')
         ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'edit-message: dictionaries')
 
         async function refreshSession(sessionId) {
@@ -580,7 +1124,7 @@ body[data-ds-dark-theme] .dshem-send:hover:not(:disabled){border-color:#2563eb;b
               key: 'user',
               priority: -1,
               locale: NS,
-              inject: () => ({ rewriteMessage }),
+              inject: () => ({ rewriteMessage, coordinator }),
             },
             EditMessageRowGuard,
           ),

@@ -347,3 +347,221 @@ test('plugin controls avoid native selects/color/dialogs and raw text icon glyph
     assert.doesNotMatch(text, /['"][×✕✓●○]['"]/, `${fileUrl.pathname} should use vector SVG icons instead of raw text glyphs`)
   }
 })
+
+test('edit-message relocates the native DSH composer in place like AGY, preserves bottom draft, and intercepts send/cancel', async () => {
+  const dom = new JSDOM('<html><head><title>DSH</title></head><body><div id="root"></div></body></html>', { url: 'https://dsh.test', runScripts: 'outside-only', pretendToBeVisual: true })
+  const saved = new Map()
+  for (const key of ['window', 'document', 'navigator', 'HTMLElement', 'MutationObserver', 'Event', 'KeyboardEvent']) {
+    saved.set(key, Object.getOwnPropertyDescriptor(globalThis, key))
+    Object.defineProperty(globalThis, key, { configurable: true, value: dom.window[key] })
+  }
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true
+  let editClient
+  const entries = [], effects = [], dictionaries = new Map(), rewrites = []
+  let failNextRewrite = false
+  let resynced = 0
+  dom.window.fetch = async (url, options = {}) => {
+    if (url === '/edit-message/rewrite') {
+      const payload = JSON.parse(options.body)
+      rewrites.push(payload)
+      if (failNextRewrite) {
+        failNextRewrite = false
+        return { ok: false, status: 409, json: async () => ({ ok: false, code: 'BUSY' }) }
+      }
+      return { ok: true, status: 200, json: async () => ({ ok: true, sessionId: payload.sessionId }) }
+    }
+    return { ok: true, status: 200, json: async () => ({ ok: true }) }
+  }
+  dom.window.__ModuleLoader__ = { load(mod) { editClient = mod.factory(id => id === 'react' ? React : {}) } }
+  vm.runInContext(readFileSync(new URL('../edit-message/client.js', import.meta.url), 'utf8'), dom.getInternalVMContext())
+  const ctx = {
+    sessions: {
+      refresh: async () => {},
+      manager: { get: () => ({ removed: true, async resync() { resynced += 1 } }) },
+    },
+    locale: {
+      register: (ns, dict) => { dictionaries.set(ns, dict.zh); return () => dictionaries.delete(ns) },
+      bind: ns => (key, args = {}) => {
+        let text = dictionaries.get(ns)?.[key] ?? key
+        for (const [k, v] of Object.entries(args)) text = text.replaceAll(`{${k}}`, v)
+        return text
+      },
+    },
+    effect(fn) { const dispose = fn(); const cb = typeof dispose === 'function' ? dispose : () => {}; effects.push(cb); return cb },
+    slots: {
+      register(options, component) { const e = { options, component }; entries.push(e); const d = () => { const i = entries.indexOf(e); if (i >= 0) entries.splice(i, 1) }; effects.push(d); return d },
+      inject(_name, fn) { const d = fn(); effects.push(d); return d },
+    },
+  }
+  editClient.apply(ctx)
+  const editEntry = entries.find(e => e.options.name === 'conversation.chat.node' && e.options.key === 'user')
+  assert.ok(editEntry)
+
+  // Live reactive draft store & session state mimicking DSH InputBar
+  const inputListeners = new Set()
+  const inputState = { draft: '未发送的底部草稿', phase: 'plain' }
+  const setDraft = text => {
+    inputState.draft = text
+    const inputEl = document.querySelector('[data-composer-input]')
+    if (inputEl) inputEl.textContent = text
+    for (const fn of inputListeners) fn()
+  }
+  const useInput = selector => {
+    const [, tick] = React.useReducer(x => x + 1, 0)
+    React.useEffect(() => { inputListeners.add(tick); return () => inputListeners.delete(tick) }, [])
+    return selector(inputState)
+  }
+  const sessionState = { running: false, pendingSubmissions: [] }
+  const sessionListeners = new Set()
+  const useSession = selector => {
+    const [, tick] = React.useReducer(x => x + 1, 0)
+    React.useEffect(() => { sessionListeners.add(tick); return () => sessionListeners.delete(tick) }, [])
+    return selector(sessionState)
+  }
+
+  let normalSendClicks = 0
+  const node1 = {
+    key: 'u1', seq: 1, anchorSeq: 1, location: { kind: 'turn', turn: { turn: 1 } },
+    data: { id: 'm1', time: Date.now() - 60000, source: { kind: 'user', rpcId: 'rpc-1' }, content: [{ type: 'text', text: '第一条原始消息' }] },
+  }
+  const node2 = {
+    key: 'u2', seq: 4, anchorSeq: 4, location: { kind: 'turn', turn: { turn: 2 } },
+    data: { id: 'm2', time: Date.now() - 30000, source: { kind: 'user', rpcId: 'rpc-2' }, content: [{ type: 'text', text: '第二条原始消息' }] },
+  }
+  const chatSnapshot = {
+    nodes: new Map([['u1', { ...node1, kind: 'user' }], ['u2', { ...node2, kind: 'user' }]]),
+    locations: { getTurn: t => (t === 1 ? ['u1'] : ['u2']) },
+    timeline: { turns: new Map([[1, { end: 2 }], [2, { end: 5 }]]) },
+  }
+  const t = ctx.locale.bind(editEntry.options.locale)
+  const injected = editEntry.options.inject()
+  const rowProps = node => ({
+    ...injected,
+    node,
+    sessionId: 'session-inline',
+    renderFactorySlot: (_slot, p) => React.createElement('div', { className: 'user-bubble' }, p.content.text),
+    loadImage: () => null,
+    useAccess: () => true,
+    useChat: fn => fn(chatSnapshot),
+    useSession,
+    useInput,
+    inputActions: { setDraft },
+    t,
+  })
+
+  function MockConversation() {
+    const draft = useInput(s => s.draft)
+    return React.createElement('div', { className: 'mock-conversation' },
+      React.createElement('div', { className: 'mock-chat' },
+        React.createElement(editEntry.component, rowProps(node1)),
+        React.createElement(editEntry.component, rowProps(node2)),
+      ),
+      React.createElement('div', { className: 'mock-composer-home', 'data-testid': 'composer-home' },
+        React.createElement('div', { 'data-composer-card': '', className: 'InputBar_card' },
+          React.createElement('div', {
+            'data-composer-input': '',
+            contentEditable: true,
+            suppressContentEditableWarning: true,
+            role: 'textbox',
+            'aria-multiline': 'true',
+          }, draft),
+          React.createElement('button', {
+            type: 'button',
+            className: 'InputBar_primary',
+            'aria-label': '发送',
+            disabled: draft.trim() === '',
+            onClick: () => { normalSendClicks += 1 },
+          }, React.createElement('svg', { viewBox: '0 0 16 16' },
+            React.createElement('path', { d: 'M8.3125 0.980183L14.707 6.83468Z' }),
+          )),
+        ),
+        React.createElement('div', { 'data-composer-dock': '' }, 'Context 10%'),
+      ),
+    )
+  }
+
+  const root = createRoot(document.getElementById('root'))
+  try {
+    await act(async () => root.render(React.createElement(MockConversation)))
+    const home = document.querySelector('[data-testid="composer-home"]')
+    const card = document.querySelector('[data-composer-card]')
+    assert.equal(card.parentNode, home, 'native composer starts in home container')
+    const editButtons = [...document.querySelectorAll('[data-testid="agy-edit-message"]')]
+    assert.equal(editButtons.length, 2)
+
+    // 1. Clicking edit moves native composer in place, hides bubble via attribute, shows AGY banner, loads message text
+    await act(async () => editButtons[0].click())
+    const host1 = document.querySelector('[data-testid="agy-inline-edit-host"]')
+    assert.ok(host1, 'inline edit host mounts inside message row')
+    assert.ok(host1.contains(card), 'native [data-composer-card] is relocated inside inline edit host')
+    assert.match(document.querySelector('[data-testid="agy-edit-banner"]').textContent, /正在编辑此条消息/)
+    assert.equal(inputState.draft, '第一条原始消息', 'message text is loaded into native composer')
+
+    // 2. Clicking edit on message #2 cleanly cancels #1 and moves composer to #2 preserving bottom draft
+    await act(async () => editButtons[1].click())
+    assert.equal(document.querySelectorAll('[data-testid="agy-inline-edit-host"]').length, 1, 'only one inline edit host exists')
+    assert.equal(inputState.draft, '第二条原始消息', 'second message text is loaded into native composer')
+    assert.ok(document.querySelector('[data-testid="agy-inline-edit-host"]').contains(card))
+
+    // 3. Clicking Cancel restores composer to home (before dock) and restores saved bottom draft
+    await act(async () => document.querySelector('[data-testid="agy-edit-cancel"]').click())
+    assert.equal(document.querySelector('[data-testid="agy-inline-edit-host"]'), null)
+    assert.equal(card.parentNode, home, 'composer returns to home parent on cancel')
+    assert.equal(card.nextSibling, home.querySelector('[data-composer-dock]'), 'composer returns before dock sibling')
+    assert.equal(inputState.draft, '未发送的底部草稿', 'bottom draft is restored untouched on cancel')
+
+    // 4. Open again, test Escape cancels and restores bottom draft
+    await act(async () => editButtons[0].click())
+    assert.equal(inputState.draft, '第一条原始消息')
+    await act(async () => {
+      document.querySelector('[data-composer-input]').dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    })
+    assert.equal(document.querySelector('[data-testid="agy-inline-edit-host"]'), null)
+    assert.equal(card.parentNode, home)
+    assert.equal(inputState.draft, '未发送的底部草稿')
+
+    // 5. Open again, edit text, fail first rewrite -> stays inline with edited text & error; retry via Send button -> succeeds & restores home + bottom draft
+    await act(async () => editButtons[0].click())
+    await act(async () => setDraft('修改后的第一条消息'))
+    failNextRewrite = true
+    await act(async () => {
+      document.querySelector('[data-composer-input]').dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))
+    })
+    await act(async () => Promise.resolve())
+    assert.equal(rewrites.length, 1)
+    assert.equal(rewrites[0].text, '修改后的第一条消息')
+    assert.equal(normalSendClicks, 0, 'native normal send never fires while inline editing')
+    assert.ok(document.querySelector('[data-testid="agy-inline-edit-host"]'), 'failed rewrite keeps inline edit open')
+    assert.equal(inputState.draft, '修改后的第一条消息', 'failed rewrite preserves edited draft')
+    assert.match(document.querySelector('[role="alert"]').textContent, /会话正忙/)
+
+    // Retry by clicking the relocated native blue Send button
+    await act(async () => {
+      card.querySelector('button[aria-label="发送"]').click()
+    })
+    await act(async () => Promise.resolve())
+    assert.equal(rewrites.length, 2)
+    assert.equal(rewrites[1].text, '修改后的第一条消息')
+    assert.equal(normalSendClicks, 0, 'clicking native Send button during inline edit intercepts normal send')
+    assert.equal(document.querySelector('[data-testid="agy-inline-edit-host"]'), null, 'successful rewrite closes inline edit')
+    assert.equal(card.parentNode, home, 'composer returns home after successful rewrite')
+    assert.equal(inputState.draft, '未发送的底部草稿', 'bottom draft is restored after successful rewrite')
+    assert.equal(resynced, 1)
+
+    // 6. Busy session refuses starting inline edit with AGY-style notice
+    sessionState.running = true
+    await act(async () => { for (const fn of sessionListeners) fn() })
+    await act(async () => editButtons[0].click())
+    assert.equal(document.querySelector('[data-testid="agy-inline-edit-host"]'), null)
+    assert.match(document.body.textContent, /请等待当前轮次结束后再编辑消息/)
+    sessionState.running = false
+    await act(async () => { for (const fn of sessionListeners) fn() })
+
+    await act(async () => root.unmount())
+    effects.reverse().forEach(fn => fn())
+  } finally {
+    dom.window.close()
+    for (const [key, desc] of saved) { if (desc) Object.defineProperty(globalThis, key, desc); else delete globalThis[key] }
+    delete globalThis.IS_REACT_ACT_ENVIRONMENT
+  }
+})
