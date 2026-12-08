@@ -5,7 +5,7 @@
     "en": "DSH Powertools"
   },
   "description": {
-        "zh": "DSH 外观、侧栏、统计与会话增强工具。",
+    "zh": "DSH 外观、侧栏、统计与会话增强工具。",
     "en": "Appearance, sidebar, conversation enhancements and telemetry for DSH."
   },
   "metadata": {
@@ -49,7 +49,7 @@
         "en": "dsh-powertools"
       },
       "description": {
-          "zh": "左侧 Powertools 设置入口，统一外观、侧栏、统计与会话增强，内含已归档聊天和消息编辑，各功能独立开关。",
+        "zh": "左侧 Powertools 设置入口，统一外观、侧栏、统计与会话增强，内含已归档聊天和消息编辑，各功能独立开关。",
         "en": "A sidebar settings hub for appearance, layout, conversations and telemetry, with integrated archived chats and message editing."
       },
       "author": "que2333",
@@ -74,10 +74,19 @@
           "message-editing"
         ],
         "sortKeys": {
-          "published": 1796692766
+          "published": 1796721098
         }
       },
       "versions": [
+        {
+          "version": "2.1.25",
+          "publishTimestamp": 1796721098,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/que2333/dsh-agent-features",
+            "commit": "02ea9a14e8256d06e7877d9ee7ced4f210f84b12"
+          }
+        },
         {
           "version": "2.1.24",
           "publishTimestamp": 1796692766,
